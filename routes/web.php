@@ -19,7 +19,7 @@ Route::get('/', function () {
 });
 
 // routes guia_telefonica
-Route::get('/guia', [GuiaTelefonicaController::class, 'index'])->name('guia');
+Route::get('/guiatelefonica', [GuiaTelefonicaController::class, 'index'])->name('guiatelefonica');
 
 Route::get('/guardado', 'App\Http\Controllers\GuiaTelefonicaController@exitoso')->name('guardado');
 
