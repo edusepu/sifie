@@ -18,6 +18,16 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// routes guia_telefonica
+Route::get('/guia', [GuiaTelefonicaController::class, 'index'])->name('guia');
+
+Route::get('/guardado', 'App\Http\Controllers\GuiaTelefonicaController@exitoso')->name('guardado');
+
+Route::put('/guia/{id}', 'App\Http\Controllers\GuiaTelefonicaController@update')->name('actualizar');
+
+
+
+
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
