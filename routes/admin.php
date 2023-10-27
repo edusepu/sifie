@@ -1,0 +1,19 @@
+<?php
+
+use App\Http\Controllers\Admin\DepartamentoController;
+use App\Http\Controllers\Admin\HomeController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\TarjetasEstadoController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('', [HomeController::class, 'index'])->name('index');
+
+//Route::resource('departamentos', DepartamentoController::class);
+Route::resource('departamentos', DepartamentoController::class)->except(['edit']);
+//Route::get('departamentos/{departamento}/edit', DepartamentoController::class)->name('departamentos.edit');
+//Route::get('admin.departamentos.edit/{id}', [DepartamentoController::class, 'edit'])->name('departamentos.edit');
+Route::get('departamentos/edit/{id}',  [DepartamentoController::class, 'edit'])->name('departamentos.edit');
+Route::resource('tarjetasEstados', TarjetasEstadoController::class);
+
+
+
