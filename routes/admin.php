@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DepartamentoController;
+use App\Http\Controllers\Admin\GradoController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\TarjetasEstadoController;
@@ -14,6 +15,7 @@ Route::resource('departamentos', DepartamentoController::class)->except(['edit']
 //Route::get('admin.departamentos.edit/{id}', [DepartamentoController::class, 'edit'])->name('departamentos.edit');
 Route::get('departamentos/edit/{id}',  [DepartamentoController::class, 'edit'])->name('departamentos.edit');
 Route::resource('tarjetasEstados', TarjetasEstadoController::class);
+Route::resource('grados', GradoController::class);
 
 
 
