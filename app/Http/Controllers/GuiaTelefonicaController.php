@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Guia_Telefonica;
+use App\Models\Guiatelefonica;
+
 class GuiaTelefonicaController extends Controller
 {
     public function index()
     {
-        $datos = Guia_Telefonica::all();
-        return view('welcome', compact('datos'));
+        $datos = Guiatelefonica::all();
+        return view('guia_telefonica_views.welcome', compact('datos'));
     }
 
 
@@ -20,7 +21,7 @@ public function exitoso()
    
 public function update(Request $request, $id){
 
-    $dato = Guia_Telefonica::find($id);
+    $dato = Guiatelefonica::find($id);
     
     $dato->numero = $request->input('numero');
     $dato->grado_cat = $request->input('grado_cat');
@@ -31,6 +32,4 @@ public function update(Request $request, $id){
     return redirect()->route('guia');
 
 }
-   
-
 }

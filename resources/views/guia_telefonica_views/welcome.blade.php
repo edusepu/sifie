@@ -1,35 +1,16 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>Guia Telefónica</title>
+@extends('adminlte::page')
+@push('css')
+ <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}">
+ <link rel="stylesheet" href="css/guia_telefonica_style/style.css">
 
-        <!-- Fonts -->
-        <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.css" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
-
-
-        <link rel="stylesheet" href="css/style.css">
-        <link rel="stylesheet" href="//cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.css">
-    </head>
-  
+@endpush
+@section('content')
 
     <body >
-        <header class="encabezado-imagen">
-            
-                <img src="{{ asset('images/banner.jpg') }}" alt="imagen de encabezado" >
-                     
-        </header>
+
            
-        <table  class="table table-striped table-bordered table-hover nowrap" 
+        <table  class="table table-striped tablaIndex table-bordered table-hover nowrap" 
                 style="width:100%" 
                 id="guia-telefonica">
         
@@ -99,16 +80,20 @@
        
         </table>
        
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-        <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.js"></script>
-
-        <script src="js/table-filter.js"></script>
-
-        <script src="//cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.js"></script>
-
-        <script> console.log('Hi!'); </script>
+               
         
     </body>
-    @include('modal_editar')
-</html>
+    @include('guia_telefonica_views/modal_editar')
+
+@endsection
+@push('js')
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{{ asset('js/datatables.min.js') }}"></script>
+
+    <script src="js/guia_telefonica_js/table-filter.js"></script>
+
+
+    <script> console.log('Hi!'); </script>
+
+    
+@endpush

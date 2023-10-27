@@ -1,20 +1,9 @@
 var $j = jQuery.noConflict();
 jQuery(document).ready(function() {
-    
-    jQuery('#guia-telefonica').DataTable({
-         "bPaginate": false,
-         "language": {
-            "zeroRecords": "No se han encontrado resultados "
-          },
-          responsive: true,
-          "columnDefs":[
-            {
-                "targets": [],
-                "visible": false,
-            }            
-             
-        ]
-    } );
+  $j(document).ready(function() {
+    $j('.tablaIndex').DataTable();
+});
+
     
     jQuery('#buscar').on('click', function() {
       
