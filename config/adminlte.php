@@ -232,7 +232,7 @@ return [
     |
     */
 
-    'right_sidebar' => false,
+    'right_sidebar' => true,
     'right_sidebar_icon' => 'fas fa-cogs',
     'right_sidebar_theme' => 'dark',
     'right_sidebar_slide' => true,
@@ -321,46 +321,37 @@ return [
         ['header' => 'Administración'],
         [
             'text'    => 'Tablas',
-            'icon'    => 'fas fa-fw fa-share',
+            'icon'    => 'fa fa-cog fa-fw',
+            'right_sidebar' => true,
             'submenu' => [
                 [
                     'text' => 'Departamentos',
                     'url'  => 'admin/departamentos',
+                    'icon' => 'far fa-chart-bar',
                 ],                [
                     'text' => 'Estados',
                     'url'  => 'admin/tarjetasEstados',
-                ],
-                /* [
-                    'text'    => 'level_one',
-                    'url'     => '#',
-                    'submenu' => [
-                        [
-                            'text' => 'level_two',
-                            'url'  => '#',
-                        ],
-                        [
-                            'text'    => 'level_two',
-                            'url'     => '#',
-                            'submenu' => [
-                                [
-                                    'text' => 'level_three',
-                                    'url'  => '#',
-                                ],
-                                [
-                                    'text' => 'level_three',
-                                    'url'  => '#',
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-                [
-                    'text' => 'level_one',
-                    'url'  => '#',
-                ], */
+                ],                [
+                    'text' => 'Grados',
+                    'url'  => 'admin/grados',
+                ],                
             ],
         ],
-        /* ['header' => 'labels'],
+        ['header' => 'Solicitud de Tarjeta'],
+        [
+            'text'    => 'Carga',
+            'icon'    => 'fa fa-id-card',  
+            'url'  => 'admin/departamentos',                                 
+        ],
+        [
+            'text'    => 'Estado Solicitudes',
+            'icon'    => 'fa fa-list-alt',  
+            'url'  => 'admin/tarjetasEstados',     
+            'label'       => 4,   
+            'label_color' => 'success',                     
+        ],
+
+       /*  ['header' => 'labels'],
         [
             'text'       => 'important',
             'icon_color' => 'red',
@@ -377,6 +368,7 @@ return [
             'url'        => '#',
         ], */
     ],
+
 
     /*
     |--------------------------------------------------------------------------
