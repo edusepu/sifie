@@ -8,10 +8,10 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
+            <form id="edistarForm" action="{{ route('guiatelefonica.update', $dato->id) }}" method="POST">
+
             <div class="modal-body">
-               
-                <form id="editarForm" action="{{ route('actualizar', $dato->id) }}" method="POST">
-                    @csrf
+                    
                     @method('PUT')
                     <div class="form-group">
                         <label for="id{{$dato->id}}">Id:</label>
@@ -32,6 +32,10 @@
                     <div class="form-group">
                         <label for="cargo_puesto">Cargo/Puesto:</label>
                         <input type="text" id="cargo_puesto{{$dato->cargo_puesto}}" name="cargo_puesto" class="form-control" value="{{$dato->cargo_puesto}}">
+                    </div>
+                    <div class="form-group">
+                        <label for="departamento">Departamento: </label>
+                        {!! Form::select('id_departamento', $departamentos, null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
                     </div>
                 
                 </div>
