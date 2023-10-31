@@ -1,7 +1,7 @@
 var $j = jQuery.noConflict();
 jQuery(document).ready(function() {
   $j(document).ready(function() {
-    $j('.tablaIndex').DataTable();
+    $j('.guia-telefonica').DataTable();
 });
 
     
