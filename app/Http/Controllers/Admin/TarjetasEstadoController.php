@@ -97,3 +97,4 @@ class TarjetasEstadoController extends Controller
         return redirect()->route('tarjetasEstados.index')->with('success', $mensaje);
     }
 }
+

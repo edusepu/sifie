@@ -63,7 +63,7 @@ return [
     |
     */
 
-    'logo' => '<b>Admin</b>LTE',
+    'logo' => '<b>SIFIE</b>',
     'logo_img' => 'vendor/adminlte/dist/img/AdminLTELogo.png',
     'logo_img_class' => 'brand-image img-circle elevation-3',
     'logo_img_xl' => null,
@@ -253,7 +253,7 @@ return [
     */
 
     'use_route_url' => false,
-    'dashboard_url' => 'admin',
+    'dashboard_url' => '/',
     'logout_url' => 'logout',
     'login_url' => 'login',
     'register_url' => 'register',
@@ -328,27 +328,33 @@ return [
                     'text' => 'Departamentos',
                     'url'  => 'admin/departamentos',
                     'icon' => 'far fa-chart-bar',
-                ],                [
+                ],
+                [
                     'text' => 'Estados',
                     'url'  => 'admin/tarjetasEstados',
-                ],                [
+                ],
+                [
                     'text' => 'Grados',
                     'url'  => 'admin/grados',
-                ],                
+                ],
+                [
+                    'text' => 'Tipo Persona',
+                    'url'  => 'admin/tipoPersonas',
+                ],
             ],
         ],
         ['header' => 'Solicitud de Tarjeta'],
         [
             'text'    => 'Carga',
-            'icon'    => 'fa fa-id-card',  
-            'url'  => 'admin/departamentos',                                 
+            'icon'    => 'fa fa-id-card',
+            'url'  => 'admin/departamentos',
         ],
         [
             'text'    => 'Estado Solicitudes',
-            'icon'    => 'fa fa-list-alt',  
-            'url'  => 'admin/tarjetasEstados',     
-            'label'       => 4,   
-            'label_color' => 'success',                     
+            'icon'    => 'fa fa-list-alt',
+            'url'  => 'admin/tarjetasEstados',
+            'label'       => 4,
+            'label_color' => 'success',
         ],
 
        /*  ['header' => 'labels'],

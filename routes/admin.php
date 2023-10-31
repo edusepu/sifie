@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\GradoController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\TarjetasEstadoController;
+use App\Http\Controllers\admin\TipoPersonaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('', [HomeController::class, 'index'])->name('index');
@@ -16,6 +17,7 @@ Route::resource('departamentos', DepartamentoController::class)->except(['edit']
 Route::get('departamentos/edit/{id}',  [DepartamentoController::class, 'edit'])->name('departamentos.edit');
 Route::resource('tarjetasEstados', TarjetasEstadoController::class);
 Route::resource('grados', GradoController::class);
+Route::resource('tipoPersonas', TipoPersonaController::class);
 
 
 
