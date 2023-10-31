@@ -327,42 +327,37 @@ return [
                 [
                     'text' => 'Departamentos',
                     'url'  => 'admin/departamentos',
+                    'icon' => 'far fa-chart-bar',
                 ],
                 [
                     'text' => 'Estados',
                     'url'  => 'admin/tarjetasEstados',
                 ],
-                /* [
-                    'text'    => 'level_one',
-                    'url'     => '#',
-                    'submenu' => [
-                        [
-                            'text' => 'level_two',
-                            'url'  => '#',
-                        ],
-                        [
-                            'text'    => 'level_two',
-                            'url'     => '#',
-                            'submenu' => [
-                                [
-                                    'text' => 'level_three',
-                                    'url'  => '#',
-                                ],
-                                [
-                                    'text' => 'level_three',
-                                    'url'  => '#',
-                                ],
-                            ],
-                        ],
-                    ],
+                [
+                    'text' => 'Grados',
+                    'url'  => 'admin/grados',
                 ],
                 [
-                    'text' => 'level_one',
-                    'url'  => '#',
-                ], */
+                    'text' => 'Tipo Persona',
+                    'url'  => 'admin/tipoPersonas',
+                ],
             ],
         ],
-        /* ['header' => 'labels'],
+        ['header' => 'Solicitud de Tarjeta'],
+        [
+            'text'    => 'Carga',
+            'icon'    => 'fa fa-id-card',
+            'url'  => 'admin/departamentos',
+        ],
+        [
+            'text'    => 'Estado Solicitudes',
+            'icon'    => 'fa fa-list-alt',
+            'url'  => 'admin/tarjetasEstados',
+            'label'       => 4,
+            'label_color' => 'success',
+        ],
+
+       /*  ['header' => 'labels'],
         [
             'text'       => 'important',
             'icon_color' => 'red',
@@ -379,6 +374,8 @@ return [
             'url'        => '#',
         ], */
     ],
+
+
 
 
     /*
