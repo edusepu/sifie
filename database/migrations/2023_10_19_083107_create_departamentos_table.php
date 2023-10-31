@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('departamentos', function (Blueprint $table) {
             $table->id();
-            $table->string('descripcion', 50);
+            $table->string('descripcion', 70);
             $table->boolean('activo')->default(1);
             $table->timestamps();
         });

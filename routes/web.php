@@ -18,12 +18,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// routes guia_telefonica
-Route::get('/guiatelefonica', [GuiaTelefonicaController::class, 'index'])->name('guiatelefonica');
-
-Route::get('/guardado', 'App\Http\Controllers\GuiaTelefonicaController@exitoso')->name('guardado');
-
-Route::put('/guia/{id}', 'App\Http\Controllers\GuiaTelefonicaController@update')->name('actualizar');
 
 
 
@@ -39,3 +33,10 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// routes guia_telefonica
+Route::get('/guiatelefonica', [GuiaTelefonicaController::class, 'index'])->name('guiatelefonica');
+
+Route::get('/guardado', 'App\Http\Controllers\GuiaTelefonicaController@exitoso')->name('guardado');
+
+Route::put('/guia/{id}', 'App\Http\Controllers\GuiaTelefonicaController@update')->name('actualizar');
