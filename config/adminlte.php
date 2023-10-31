@@ -327,7 +327,6 @@ return [
                 [
                     'text' => 'Departamentos',
                     'url'  => 'admin/departamentos',
-                    'icon' => 'far fa-chart-bar',
                 ],
                 [
                     'text' => 'Estados',
