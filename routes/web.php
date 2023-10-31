@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\GuiaTelefonicaController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -17,6 +17,16 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// routes guia_telefonica
+Route::get('/guiatelefonica', [GuiaTelefonicaController::class, 'index'])->name('guiatelefonica');
+
+Route::get('/guardado', 'App\Http\Controllers\GuiaTelefonicaController@exitoso')->name('guardado');
+
+Route::put('/guia/{id}', 'App\Http\Controllers\GuiaTelefonicaController@update')->name('actualizar');
+
+
+
 
 Route::get('/dashboard', function () {
     return view('dashboard');

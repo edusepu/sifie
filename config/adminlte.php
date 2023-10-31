@@ -332,31 +332,37 @@ return [
                     'text' => 'Estados',
                     'url'  => 'admin/tarjetasEstados',
                 ],
-                [
-                    'text' => 'Grados',
-                    'url'  => 'admin/grados',
+                /* [
+                    'text'    => 'level_one',
+                    'url'     => '#',
+                    'submenu' => [
+                        [
+                            'text' => 'level_two',
+                            'url'  => '#',
+                        ],
+                        [
+                            'text'    => 'level_two',
+                            'url'     => '#',
+                            'submenu' => [
+                                [
+                                    'text' => 'level_three',
+                                    'url'  => '#',
+                                ],
+                                [
+                                    'text' => 'level_three',
+                                    'url'  => '#',
+                                ],
+                            ],
+                        ],
+                    ],
                 ],
                 [
-                    'text' => 'Tipo Persona',
-                    'url'  => 'admin/tipoPersonas',
-                ],
+                    'text' => 'level_one',
+                    'url'  => '#',
+                ], */
             ],
         ],
-        ['header' => 'Solicitud de Tarjeta'],
-        [
-            'text'    => 'Carga',
-            'icon'    => 'fa fa-id-card',
-            'url'  => 'admin/departamentos',
-        ],
-        [
-            'text'    => 'Estado Solicitudes',
-            'icon'    => 'fa fa-list-alt',
-            'url'  => 'admin/tarjetasEstados',
-            'label'       => 4,
-            'label_color' => 'success',
-        ],
-
-       /*  ['header' => 'labels'],
+        /* ['header' => 'labels'],
         [
             'text'       => 'important',
             'icon_color' => 'red',
