@@ -11,15 +11,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('guia_telefonica', function (Blueprint $table) {
+        Schema::create('guiatelefonica', function (Blueprint $table) {
             $table->id();
             $table->string('numero');
             $table->string('grado_cat',40);
             $table->string('apellido_nombre',40);
             $table->string('cargo_puesto');
-            $table->bigInteger('id_departamento');
+
+            $table->bigInteger('id_departamento')->unsigned();
 
             $table->timestamps();
+
+            $table->foreign('id_departamento')->references('id')->on('departamentos');
         });
     }
 
@@ -28,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('guia_telefonica');
+        Schema::dropIfExists('guiatelefonica');
     }
 };

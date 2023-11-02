@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('descripcion', 70);
             $table->boolean('activo')->default(1);
             $table->timestamps();
+
+           
         });
     }
 

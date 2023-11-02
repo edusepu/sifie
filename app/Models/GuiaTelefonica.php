@@ -5,9 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Guiatelefonica extends Model
+class GuiaTelefonica extends Model
 {
     use HasFactory;
+    protected $table = 'guiatelefonica';
 
-    protected $table = 'guia_telefonica';
+    
+    function descripcionDepartamento()
+    {
+        return $this->hasOne(Departamento::class, 'id','id_departamento');
+    }
 }
+

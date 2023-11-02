@@ -1,4 +1,3 @@
-
  <!DOCTYPE html>
  <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
      <head>
@@ -8,24 +7,12 @@
          <title>Guia Telefónica</title>
  
          <!-- Fonts -->
-          
-         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-
-
-        
          <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}">
-         <link rel="stylesheet" href="css/guia_telefonica_style/style.css">
+         <link rel="stylesheet" href="{{ asset('css/guia_telefonica_style/style.css')}}">
+         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+         <link rel="stylesheet" href="https://cdn.datatables.net/rowgroup/1.4.1/css/rowGroup.dataTables.min.css">
 
-
-         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-         <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
-         <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
- 
- 
- 
-         <link rel="stylesheet" href="css/style.css">
-         <link rel="stylesheet" href="//cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.css">
-     </head>
+         </head>
     <body >
         <header class="encabezado-imagen">
             
@@ -60,6 +47,11 @@
                 <input class="input-text" type="text" id="cargo-puesto">
                 </div>
 
+                <div class="d-flex b-4">
+                    <label class="label-text" for="departamento">Departamento: </label><br>
+                    <input class="input-text" type="text" id="departamento">
+                    </div>
+
                 
                 
             </div>
@@ -80,17 +72,19 @@
                     <th >Grado/Categoria</th>
                     <th >Apellido/Nombre</th>
                     <th >Cargo/Puesto</th>
+                    <th>Departamento</th>
                     <th>Accion</th>
                 </tr>
             </thead>
             
             @foreach($datos as $dato)
-                <tr>
+                <tr id="guia-telefonica">
                     <td> {{ $dato->id }} </td>
                     <td> {{ $dato->numero }} </td>
                     <td> {{ $dato->grado_cat }} </td>
                     <td> {{ $dato->apellido_nombre }} </td>
                     <td> {{ $dato->cargo_puesto }} </td>
+                    <td>{{$dato->descripcionDepartamento->descripcion}}</td>
                     <td class="center-object">
                         <button type="button" class="btn btn-primary m-0 btn-editar" data-id="{{ $dato->id }}" >Editar</button>
                     </td>
@@ -108,11 +102,10 @@
     </body>
     @include('guia_telefonica_views/modal_editar')
 
-
-
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="{{ asset('js/datatables.min.js') }}"></script>
+    <script src="https://cdn.datatables.net/rowgroup/1.4.1/js/dataTables.rowGroup.min.js"></script>
     <script src="js/guia_telefonica_js/table-filter.js"></script>
-    <script> console.log('Hi!'); </script>
-
+   
+ <script> console.log('Hi!'); </script>
     
