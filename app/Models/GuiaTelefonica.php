@@ -9,6 +9,7 @@ class GuiaTelefonica extends Model
 {
     use HasFactory;
     protected $table = 'guiatelefonica';
+    protected $fillable = ['numero','grado_cat','apellido_nombre','cargo_puesto','id_departamento'];
 
     
     function descripcionDepartamento()

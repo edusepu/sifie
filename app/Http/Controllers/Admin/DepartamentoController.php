@@ -23,7 +23,7 @@ class DepartamentoController extends Controller
      */
     public function create()
     {
-        return view('admin.departamentos.create');
+        return view('modal_nuevo.blade');
     }
 
     /**
