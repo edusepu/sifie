@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Admin\Grado;
-use App\Models\admin\TipoPersona;
+use App\Models\Grado;
+use App\Models\TipoPersona;
 use App\Models\tarjetasIngreso\SolicitudTarjeta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -96,7 +96,6 @@ class SolicitudTarjetaController extends Controller
             return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud creada con éxito.');
 
          } catch (\Exception $e) {
-dd($e->getMessage());
              DB::rollback();
             return  redirect()->route('solicitudTarjeta.index')->with('error', $e->getMessage());
 
