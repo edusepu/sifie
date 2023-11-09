@@ -17,7 +17,8 @@ return new class extends Migration
             $table->string('grado_cat',40);
             $table->string('apellido_nombre',40);
             $table->string('cargo_puesto');
-            $table->bigInteger('id_departamento');
+
+            $table->bigInteger('id_departamento')->unsigned();
 
             $table->timestamps();
         }); */
@@ -28,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('guia_telefonica');
+        Schema::dropIfExists('guiatelefonica');
     }
 };
