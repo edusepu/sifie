@@ -46,7 +46,6 @@
                     </tr>
                 </thead>
                 <tbody class="text-sm">
-                    @dump($datos)
                     @foreach ($datos as $data)
                     <tr>
                             <td class="px-3">{{ $data->id }}</td>

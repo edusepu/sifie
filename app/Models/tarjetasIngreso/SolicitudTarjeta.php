@@ -2,7 +2,7 @@
 
 namespace App\Models\tarjetasIngreso;
 
-use App\Models\Admin\Grado;
+use App\Models\Grado;
 use App\Models\TarjetasEstado;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
