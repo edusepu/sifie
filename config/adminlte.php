@@ -327,7 +327,6 @@ return [
                 [
                     'text' => 'Departamentos',
                     'url'  => 'admin/departamentos',
-                    'icon' => 'far fa-chart-bar',
                 ],
                 [
                     'text' => 'Estados',
@@ -341,18 +340,22 @@ return [
                     'text' => 'Tipo Persona',
                     'url'  => 'admin/tipoPersonas',
                 ],
+                [
+                    'text' => 'Usuarios',
+                    'url'  => 'admin/usuarios',
+                ],
             ],
         ],
         ['header' => 'Solicitud de Tarjeta'],
         [
             'text'    => 'Carga',
             'icon'    => 'fa fa-id-card',
-            'url'  => 'admin/departamentos',
+            'url'  => 'solicitudTarjeta/create',
         ],
         [
             'text'    => 'Estado Solicitudes',
             'icon'    => 'fa fa-list-alt',
-            'url'  => 'admin/tarjetasEstados',
+            'url'  => 'solicitudTarjeta',
             'label'       => 4,
             'label_color' => 'success',
         ],

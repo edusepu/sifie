@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\TarjetasEstadoController;
 use App\Http\Controllers\admin\TipoPersonaController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('', [HomeController::class, 'index'])->name('index');
@@ -18,6 +19,7 @@ Route::get('departamentos/edit/{id}',  [DepartamentoController::class, 'edit'])-
 Route::resource('tarjetasEstados', TarjetasEstadoController::class);
 Route::resource('grados', GradoController::class);
 Route::resource('tipoPersonas', TipoPersonaController::class);
+Route::resource('usuarios', UserController::class);
 
 
 

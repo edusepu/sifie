@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('descripcion', 50);
             $table->integer('dependencia_id');
+            $table->string('color','10')->nullable();
             $table->boolean('activo')->default(true);
             $table->timestamps();
         });

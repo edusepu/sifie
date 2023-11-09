@@ -8,6 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class TipoPersona extends Model
 {
     use HasFactory;
-    protected $fillable = ['descripcion', 'dependencia_id', 'activo'];
+    protected $fillable = ['descripcion', 'dependencia_id', 'color','activo'];
 
 }

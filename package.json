@@ -17,6 +17,8 @@
     },
     "dependencies": {
         "datatables.net-dt": "^1.13.6",
+        "datatables.net-rowgroup": "^1.4.1",
+        "jquery": "^3.7.1",
         "popper.js": "^1.16.1"
     }
 }

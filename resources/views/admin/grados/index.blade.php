@@ -3,6 +3,7 @@
 @section('title', 'Administración Grados')
 @push('css')
  <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}">
+ <link rel="stylesheet" href="https://cdn.datatables.net/rowgroup/1.4.1/css/rowGroup.dataTables.min.css">
 @endpush
 @section('content_header')
     <h1>Administración de Grados</h1>
@@ -36,6 +37,7 @@
                         <th class="p-3">{{ __('Id') }}</th>
                         <th class="p-3">{{ __('Nombre') }}</th>
                         <th class="p-3">{{ __('Abreviatura') }}</th>
+                        <th class="p-3">{{ __('Escalafón') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
                         <th></th>
                     </tr>
@@ -48,6 +50,9 @@
                                 {{ $data->descripcion }}</td>
                                 <td before={{ __('Abreviatura') . ':' }}>
                                     {{ $data->abreviatura }}</td>
+                                    <td before="{{ __('Escalafón') . ':' }}">
+                                        {{ $data->escalafon == 1 ? 'OFICIALES' : ($data->escalafon == 2 ? 'SUBOFICIALES' : 'SSVV') }}
+                                    </td>
                                 <td>
                                 @if($data->activo==0)
                                     <span class="badge badge-danger">Eliminado</span>
@@ -83,12 +88,17 @@
 @push('js')
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="{{ asset('js/datatables.min.js') }}"></script>
-
+    <script src="https://cdn.datatables.net/rowgroup/1.4.1/js/dataTables.rowGroup.min.js"></script>
     <script>
         var $j = jQuery.noConflict();
-        $j(document).ready(function() {
-            $j('.tablaIndex').DataTable();
+                $j('.tablaIndex').DataTable({
+                "rowGroup": {
+                dataSrc: 3 // Índice de la columna por la que se agruparán las filas
+            }
         });
+     /*    $j(document).ready(function() {
+            $j('.tablaIndex').DataTable();
+        }); */
         $j(document).on('click', '.showModalNew', function () {
             var url = $(this).data('attr');
             $.get(url, function (data) {

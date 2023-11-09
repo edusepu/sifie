@@ -14,12 +14,12 @@ class TarjetasEstadosSeeder extends Seeder
     public function run(): void
     {
         $estados = [
-            ['descripcion' => 'Solicitada', 'activo' => 1],
-            ['descripcion' => 'En Revisión', 'activo' => 1],
-            ['descripcion' => 'Aprobada', 'activo' => 1],
-            ['descripcion' => 'Rechazada', 'activo' => 1],
-            ['descripcion' => 'Impresa', 'activo' => 1],
-            ['descripcion' => 'Entregada', 'activo' => 1],
+            ['descripcion' => 'Solicitada', 'color' =>'#17a2b8' ,'activo' => 1],
+            ['descripcion' => 'En Revisión', 'color' =>'#ffc107' , 'activo' => 1],
+            ['descripcion' => 'Aprobada', 'color' =>'#28a745' , 'activo' => 1],
+            ['descripcion' => 'Rechazada', 'color' =>'#dc3545' , 'activo' => 1],
+            ['descripcion' => 'Impresa', 'color' =>'#007bff' , 'activo' => 1],
+            ['descripcion' => 'Entregada', 'color' =>'#28a745' , 'activo' => 1],
         ];
 
         foreach ($estados as $estado) {

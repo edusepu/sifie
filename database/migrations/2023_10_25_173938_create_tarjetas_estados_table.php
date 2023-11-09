@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('tarjetas_estados', function (Blueprint $table) {
             $table->id();
             $table->string('descripcion', 30);
+            $table->string('color','10')->nullable();
             $table->boolean('activo')->default(1);
             $table->timestamps();
         });
