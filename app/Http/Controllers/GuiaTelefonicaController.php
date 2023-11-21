@@ -5,20 +5,23 @@ namespace App\Http\Controllers;
 use App\Models\Departamento;
 use Illuminate\Http\Request;
 use App\Models\GuiaTelefonica;
+use Illuminate\Support\Facades\Auth;
+
 use Illuminate\Support\Facades\DB;
 
 class GuiaTelefonicaController extends Controller
 {
-    
+
     public function index()
     {
+       
         $datos = GuiaTelefonica::all();
         $departamentos = Departamento::where('activo', 1)->get()->pluck("descripcion", "id");
 
         return view('guia_telefonica_views.welcome', compact('datos','departamentos'));
     }
 
-   
+
 public function update(Request $request, $id){
 
     try {
@@ -31,14 +34,14 @@ public function update(Request $request, $id){
         ]);
 
         DB::beginTransaction();
-        
+
         $dato = GuiaTelefonica::find($id);
         $dato->update($request->input());
-    
+
         $dato->save();
         DB::commit();
         return redirect()->route('guiatelefonica.index');
-   
+
     }
      catch (\Exception $e) {
          DB::rollback();
@@ -49,7 +52,7 @@ public function update(Request $request, $id){
 }
 
 public function store(Request $request){
-    
+
     try {
         $request->validate([
             'numero' => 'required|min:4',
@@ -59,7 +62,7 @@ public function store(Request $request){
             'id_departamento' => 'required',
         ]);
         DB::beginTransaction();
-        
+
     $registro = new GuiaTelefonica;
     $registro->numero = $request->input('numero');
     $registro->grado_cat = $request->input('grado_cat');
@@ -67,12 +70,12 @@ public function store(Request $request){
     $registro->cargo_puesto = $request->input('cargo_puesto');
     $registro->id_departamento = $request->input('id_departamento');
 
-    
+
     $registro->save();
     DB::commit();
- 
-    
-   
+
+
+
     }
      catch (\Exception $e) {
          DB::rollback();

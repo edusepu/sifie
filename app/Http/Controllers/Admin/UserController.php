@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
@@ -14,6 +15,15 @@ class UserController extends Controller
      */
     public function index()
     {
+      /*   $user = Auth::user();
+
+        // Obtén los roles y permisos del usuario
+        $roles = $user->getRoleNames();
+        $permissions = $user->getAllPermissions(); */
+
+        // Dump de roles y permisos
+       /*  dump('Roles:', $roles);
+        dump('Permisos:', $permissions); */
         $usuarios = User::all();
         return view('admin.usuarios.index', compact('usuarios'));
     }
@@ -60,7 +70,10 @@ class UserController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $usuario = User::find($id);
+        $usuario->roles()->sync($request->roles);
+
+        return redirect()->route('usuarios.index')->with('info', 'Se asignaron los roles correctamente');
     }
 
     /**

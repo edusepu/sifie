@@ -318,15 +318,18 @@ return [
             'label'       => 4,
             'label_color' => 'success',
         ], */
-        ['header' => 'Administración'],
+        ['header' => 'Administración', 'can' => 'admin.home'],
         [
             'text'    => 'Tablas',
             'icon'    => 'fa fa-cog fa-fw',
             'right_sidebar' => true,
+             'can' => 'admin.home',
+
             'submenu' => [
                 [
                     'text' => 'Departamentos',
                     'url'  => 'admin/departamentos',
+
                 ],
                 [
                     'text' => 'Estados',
@@ -346,16 +349,18 @@ return [
                 ],
             ],
         ],
-        ['header' => 'Solicitud de Tarjeta'],
+        ['header' => 'Solicitud de Tarjeta', 'can' => 'tarjetas.ver'],
         [
             'text'    => 'Carga',
             'icon'    => 'fa fa-id-card',
             'url'  => 'solicitudTarjeta/create',
+            'can' => 'tarjetas.abm'
         ],
         [
             'text'    => 'Estado Solicitudes',
             'icon'    => 'fa fa-list-alt',
             'url'  => 'solicitudTarjeta',
+            'can' => 'tarjetas.ver',
             'label'       => 4,
             'label_color' => 'success',
         ],

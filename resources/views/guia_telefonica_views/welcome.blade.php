@@ -17,18 +17,18 @@
         <link rel="stylesheet" href="css/style.css">
         <link rel="stylesheet" href="//cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.css">
     </head>
-  
+
     <body >
         <header class="encabezado-imagen">
-            
+
             <img src="{{ asset('images_guiatelefonica/banner.jpg') }}" alt="imagen de encabezado" >
-                 
+
         </header>
-           
-        <table  class="table table-striped tablaIndex table-bordered table-hover nowrap" 
-                style="width:100%" 
+
+        <table  class="table table-striped tablaIndex table-bordered table-hover nowrap"
+                style="width:100%"
                 id="guia-telefonica">
-        
+
             <div class="input-search ">
 
                 <div class="d-flex b-1">
@@ -46,7 +46,7 @@
                 <input class="input-text" type="text" id="apellido-nombre">
                 </div>
 
-                
+
                 <div class="d-flex b-4">
                 <label class="label-text" for="cargo-puesto">Cargo/Puesto: </label><br>
                 <input class="input-text" type="text" id="cargo-puesto">
@@ -56,7 +56,7 @@
                     <label class="label-text" for="departamento">Departamento: </label><br>
                     <input class="input-text" type="text" id="departamento">
                     </div>
-                
+
             </div>
             <div class="d-flex button-group">
                 <div >
@@ -66,13 +66,14 @@
                 <div >
                     <button type="button" id="limpiar" class="btn btn-primary">Limpiar</button>
                 </div>
-
-                <div >
-                    <button type="button" id="btn-nuevo" class="btn btn-primary btn-nuevo">Nuevo</button>
-                </div>
+                @can('guia.abm')
+                    <div >
+                        <button type="button" id="btn-nuevo" class="btn btn-primary btn-nuevo">Nsssuevo</button>
+                    </div>
+                @endcan
 
             </div>
-            
+
             <thead>
                 <tr>
                     <th >Id</th>
@@ -81,10 +82,12 @@
                     <th >Apellido/Nombre</th>
                     <th >Cargo/Puesto</th>
                     <th>Departamento</th>
+                    @can('guia.abm')
                     <th>Accion</th>
+                    @endcan
                 </tr>
             </thead>
-            
+
             @foreach($datos as $dato)
                 <tr id="guia-telefonica">
                     <td> {{ $dato->id }} </td>
@@ -93,6 +96,7 @@
                     <td> {{ $dato->apellido_nombre }} </td>
                     <td> {{ $dato->cargo_puesto }} </td>
                     <td>{{$dato->descripcionDepartamento->descripcion}}</td>
+                    @can('guia.abm')
                     <td class="center-object">
                          <button type="button" class="btn btn-primary m-0 btn-editar" data-id="{{ $dato->id }}" >Editar</button>
                          {{-- <button type="button" class="btn btn-danger m-0 btn-eliminar"  >Eliminar</button> --}}
@@ -102,24 +106,24 @@
                             <button type="submit" class="btn btn-danger m-0 btn-eliminar">Eliminar</button>
                         </form>
                         </td>
-            
+                    @endcan
                 </tr>
-                
-        
-             @endforeach 
-            
 
-       
+
+             @endforeach
+
+
+
         </table>
-       
+
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
         <script src="{{ asset('js/datatables.min.js') }}"></script>
         <script src="https://cdn.datatables.net/rowgroup/1.4.1/js/dataTables.rowGroup.min.js"></script>
         <script src="js/table-filter.js"></script>
-        
+
     </body>
      @include('guia_telefonica_views/modal_editar')
-     @include('guia_telefonica_views/modal_nuevo')  
-    
+     @include('guia_telefonica_views/modal_nuevo')
+
  <script> console.log('Hi!'); </script>
-    
+

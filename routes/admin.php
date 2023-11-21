@@ -9,17 +9,20 @@ use App\Http\Controllers\Admin\TipoPersonaController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('', [HomeController::class, 'index'])->name('index');
+/* Route::middleware(['can:admin.home'])->group(function () { */
+    Route::get('', [HomeController::class, 'index'])->name('index');
 
-//Route::resource('departamentos', DepartamentoController::class);
-Route::resource('departamentos', DepartamentoController::class)->except(['edit']);
-//Route::get('departamentos/{departamento}/edit', DepartamentoController::class)->name('departamentos.edit');
-//Route::get('admin.departamentos.edit/{id}', [DepartamentoController::class, 'edit'])->name('departamentos.edit');
-Route::get('departamentos/edit/{id}',  [DepartamentoController::class, 'edit'])->name('departamentos.edit');
-Route::resource('tarjetasEstados', TarjetasEstadoController::class);
-Route::resource('grados', GradoController::class);
-Route::resource('tipoPersonas', TipoPersonaController::class);
-Route::resource('usuarios', UserController::class);
+    //Route::resource('departamentos', DepartamentoController::class);
+    Route::resource('departamentos', DepartamentoController::class)->except(['edit']);
+    //Route::get('departamentos/{departamento}/edit', DepartamentoController::class)->name('departamentos.edit');
+    //Route::get('admin.departamentos.edit/{id}', [DepartamentoController::class, 'edit'])->name('departamentos.edit');
+    Route::get('departamentos/edit/{id}',  [DepartamentoController::class, 'edit'])->name('departamentos.edit');
+    Route::resource('tarjetasEstados', TarjetasEstadoController::class);
+    Route::resource('grados', GradoController::class);
+    Route::resource('tipoPersonas', TipoPersonaController::class);
+    Route::resource('usuarios', UserController::class);
+
+/* }); */
 
 
 

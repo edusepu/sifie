@@ -4,6 +4,7 @@ namespace App\Models\tarjetasIngreso;
 
 use App\Models\Grado;
 use App\Models\TarjetasEstado;
+use App\Models\TipoPersona;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,6 +19,10 @@ class SolicitudTarjeta extends Model
     }
     public function estado(){
         return $this->hasOne(TarjetasEstado::class, 'id', 'estado_id');
+    }
+
+    public function tipoPersona(){
+        return $this->hasOne(TipoPersona::class, 'id', 'tipo_persona_id');
     }
 
     public function setNombreAttribute($value)

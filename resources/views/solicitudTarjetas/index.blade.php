@@ -28,9 +28,11 @@
                 <div class="col-8 col-lg-8">
                     <h4>{{ __('Listado de Solicitudes') }}</h4>
                 </div>
+                @can('tarjetas.abm')
                 <div class="col-4 col-lg-4 text-right">
                     <a class="btn btn-primary me-2 ms-2" href="{{ route('solicitudTarjeta.create') }}">{{ __('Nueva Solicitud') }}</a>
                 </div>
+                @endcan
             </div>
         </div>
 
@@ -48,28 +50,34 @@
                 <tbody class="text-sm">
                     @foreach ($datos as $data)
                     <tr>
-                            <td class="px-3">{{ $data->id }}</td>
+                            <td class="">{{ $data->id }}</td>
                             <td>{{ $data->grado ? $data->grado->abreviatura : '' }} {{ $data->nombre }}  {{ $data->apellido }}</td>
                                 <td before={{ __('DNI') . ':' }}>
                                     {{ $data->dni }}</td>
                                 <td>
-                                @if($data->activo==0)
-                                    <span class="badge-success">{{$data->estado->descripcion}}</span>
-                                @else
+
+                               {{--  @if($data->activo==0) --}}
+                                    <span style="font-size: 0.8rem; color: #eeeeee;   background-color: {{$data->estado->color}};" class="badge">{{$data->estado->descripcion}}</span>
+
+                                    {{-- @else
                                     <span class="badge badge-success">Activo</span>
-                                @endif
+                                @endif --}}
                                 </td>
+
                             <td class="text-right">
-                                <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('grados.edit',$data->id) }}">Editar</a>
-                                <form method="POST" action="{{ route('grados.destroy', $data->id) }}" style="display:inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    @if (!$data->activo)
-                                        <button type="submit" class="btn btn-success btn-sm">Activar</button>
-                                    @else
-                                        <button type="submit" class="btn btn-danger btn-sm text-white">Eliminar</button>
+                                @can('tarjetas.ver')
+                                    <a class="btn btn-warning btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$data->id) }}">Ver</a>
+                                @endcan
+                                @can('tarjetas.abm')
+                                    @if ($data->estado_id==1)
+                                    <a class="btn btn-success btn-sm" href="{{ route('solicitudTarjeta.edit',$data->id) }}">{{ __('Editar') }}</a>
+                                    <form method="POST" action="{{ route('solicitudTarjeta.destroy', $data->id) }}" style="display:inline">
+                                        @csrf
+                                        @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm text-white">Eliminar</button>
+                                    </form>
                                     @endif
-                                </form>
+                                @endcan
                             </td>
                         </tr>
                     @endforeach
@@ -77,7 +85,7 @@
             </table>
         </div>
     </div>
-    @include('layouts.modalCreate', ['titulo' => 'Nuevo Grado', 'vista' => 'admin.grados.create'])
+    @include('layouts.modalCreate', ['titulo' => 'Nuevo Grado', 'vista' => 'solicitudTarjetas.show'])
     <div id="modal-edit-content"></div>
 
 

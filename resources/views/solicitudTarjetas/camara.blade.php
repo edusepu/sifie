@@ -16,6 +16,10 @@
                         <button type="button" class="btn btn-primary" value="Take Snapshot" data-dismiss="modal" aria-label="Cerrar" onClick="take_snapshot()">
                             Tomar Foto
                         </button>
+                        <input type="file" name="fileInput" id="fileInput" style="display: none;">
+                        <button type="button" class="btn btn-primary m-2" onclick="openFileInput()">
+                            Cargar desde PC
+                        </button>
                     </div>
                 </div>
             </div>
@@ -24,7 +28,25 @@
 </div>
 
 
+<script>
+    function openFileInput() {
+        document.getElementById('fileInput').click();
+    }
 
+    document.getElementById('fileInput').addEventListener('change', function (e) {
+        var file = e.target.files[0];
+
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('results').innerHTML = '<img src="' + e.target.result + '" alt="Usuario" style="width: 50%;">';
+                document.getElementById('image').value = e.target.result;
+                $('#camaraModal').modal('hide');
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
 
 
 

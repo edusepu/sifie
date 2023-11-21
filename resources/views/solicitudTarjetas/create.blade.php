@@ -65,15 +65,13 @@
                         <div class="col-12">
                             <div class="" style="text-align: center">
                                 <br/>
-
-                                    <div id="results">
-                                        <img src="{{ asset('imagenes/usuario.png') }}" alt="Usuario" style="width: 50%;">
-                                    </div>
-                                    <button type="button" class="btn btn-primary m-2" data-toggle="modal" data-target="#camaraModal">
-                                        Capturar Foto
-                                    </button>
-
+                                <div id="results">
+                                    <img src="{{ asset('imagenes/usuario.png') }}" alt="Usuario" style="width: 50%;">
                                 </div>
+                                <button type="button" class="btn btn-primary m-2" data-toggle="modal" data-target="#camaraModal">
+                                    Capturar Foto
+                                </button>
+                            </div>
                         </div>
                         <div class="col-12">
                             <div id="results"></div>
@@ -99,7 +97,7 @@
                 <div class="col-lg-7">
 
                     <div class="card" style="padding: 20px">
-                        {!! Form::label('ticket', 'Adjuntar Ticket de Pago', ['class' => 'form-label', 'style' => 'padding: 5px']) !!}
+                        {!! Form::label('ticket', 'Adjuntar Ticket de Pago (PDF, JPG, PNG)', ['class' => 'form-label', 'style' => 'padding: 5px']) !!}
                         {!! Form::file('ticket', ['class' => '', 'id' => 'ticket', 'aria-label' => 'Upload']) !!}
                     </div>
 

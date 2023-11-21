@@ -14,7 +14,7 @@ class TarjetasEstadosSeeder extends Seeder
     public function run(): void
     {
         $estados = [
-            ['descripcion' => 'Solicitada', 'color' =>'#17a2b8' ,'activo' => 1],
+            ['descripcion' => 'Creada', 'color' =>'#17a2b8' ,'activo' => 1],
             ['descripcion' => 'En Revisión', 'color' =>'#ffc107' , 'activo' => 1],
             ['descripcion' => 'Aprobada', 'color' =>'#28a745' , 'activo' => 1],
             ['descripcion' => 'Rechazada', 'color' =>'#dc3545' , 'activo' => 1],

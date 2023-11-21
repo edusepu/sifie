@@ -1,6 +1,65 @@
-@extends('layouts.app')
+<div class="modal-body">
 
-@section('content')
 
-@endsection
+    <div class="card">
+
+        <div>
+            <div class="card-header" style=" color: #eeeeee;   background-color: {{$data->estado->color}};">
+                <h5>Estado: <strong>{{$data->estado->descripcion}}</strong>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row justify-content-center align-items-center" style="text-align: center">
+                    <div class="col-6">
+                        <img src="{{ asset('storage/fotos/'.$data->id.'.jpg') }}" alt="Usuario" style="width: 100%;">
+                    </div>
+                    @if(file_exists(public_path('storage/firmas/firma_' . $data->id . '.png')))
+                        <div class="col-6" style="border: 1px solid black; padding: 10px;">
+                            <strong>Firma</strong>
+                            <img src="{{ asset('storage/firmas/firma_'.$data->id.'.png') }}" alt="Usuario" style="width: 100%;">
+                        </div>
+                    @endif
+                </div>
+            </div>
+            <div class="card-footer">
+                {{ $data->tipoPersona->descripcion }}
+                <div>
+                    <strong>Solicitante:</strong> {{ $data->grado?$data->grado->descripcion:''}} {{ $data->nombre }} {{ $data->apellido }}
+                </div>
+                <div>
+                    <strong>DNI:</strong> {{ $data->dni }}
+                </div>
+                <div>
+                    <strong>Email:</strong> {{ $data->email }}
+                </div>
+                <div>
+                    <strong>Celular:</strong> {{ $data->celular }}
+                </div>
+            </div>
+        </div>
+    </div>
+<div class="modal-footer d-flex justify-content-center">
+    @can('tarjetas.abm')
+        @if ($data->estado_id==1)
+        {!! link_to_route('tarjeta.elevar', 'Confirmar', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+        @endif
+        @if ($data->estado_id==5||$data->estado_id==6)
+        {!! link_to_route('tarjeta.entregar', 'Entregar Tarjeta', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+        @endif
+    @endcan
+    @can('tarjetas.aprobar')
+        @if ($data->estado_id==2)
+            {!! link_to_route('tarjeta.confirmar', 'Aprobar', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+            {!! link_to_route('tarjeta.rechazar', 'Rechazar', ['id' => $data->id], ['class' => 'btn btn-danger']) !!}
+        @endif
+    @endcan
+    @can('tarjetas.imprimir')
+        @if ($data->estado_id==3)
+            {!! link_to_route('tarjeta.confirmar-impresion', 'Tarjeta Lista', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+        @endif
+    @endcan
+    <div>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+    </div>
+</div>
 

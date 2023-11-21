@@ -27,7 +27,7 @@
                 </div>
             </div>
         </div>
-
+      
         <div class="card-body">
             <table class="table table-striped tablaIndex">
                 <thead class="text-sm">
@@ -49,6 +49,9 @@
                                 {{ $data->name }}</td>
 
                                     <td before="{{ __('Roles') . ':' }}">
+                                        @foreach ($data->roles as $item)
+                                            <span class="badge badge-success">{{ $item->name }}</span>
+                                        @endforeach
                                     </td>
 
                             <td class="text-right">
