@@ -23,12 +23,30 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
+    /* public function store(LoginRequest $request): RedirectResponse
+    {
+        $request->authenticate();
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(RouteServiceProvider::HOME);
+    } */
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
 
         $request->session()->regenerate();
 
+        // Después de la autenticación, obtenemos al usuario autenticado.
+        $user = Auth::user();
+
+        // Verificamos si el correo electrónico ya ha sido verificado manualmente.
+        if (!$user->mail) {
+            // El correo electrónico no ha sido verificado manualmente, redirige al usuario a la vista para ingresarlo manualmente.
+            return redirect()->route('solicitar.email');
+        }
+
+        // Si el correo electrónico ya ha sido verificado manualmente, redirige al usuario a la página de inicio.
         return redirect()->intended(RouteServiceProvider::HOME);
     }
 

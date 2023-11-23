@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\EmailController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GuiaTelefonicaController;
@@ -31,3 +32,7 @@ Route::middleware('auth')->group(function () {
 require __DIR__.'/auth.php';
 
 Route::resource('guiatelefonica', GuiaTelefonicaController::class);
+// routes/web.php
+
+Route::get('/solicitar-email', [EmailController::class, 'showForm'])->name('solicitar.email');
+Route::post('/guardar-email', [EmailController::class, 'store'])->name('guardar.email');

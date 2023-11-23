@@ -38,28 +38,29 @@
             </div>
         </div>
     </div>
-<div class="modal-footer d-flex justify-content-center">
-    @can('tarjetas.abm')
-        @if ($data->estado_id==1)
-        {!! link_to_route('tarjeta.elevar', 'Confirmar', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
-        @endif
-        @if ($data->estado_id==5||$data->estado_id==6)
-        {!! link_to_route('tarjeta.entregar', 'Entregar Tarjeta', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
-        @endif
-    @endcan
-    @can('tarjetas.aprobar')
-        @if ($data->estado_id==2)
-            {!! link_to_route('tarjeta.confirmar', 'Aprobar', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
-            {!! link_to_route('tarjeta.rechazar', 'Rechazar', ['id' => $data->id], ['class' => 'btn btn-danger']) !!}
-        @endif
-    @endcan
-    @can('tarjetas.imprimir')
-        @if ($data->estado_id==3)
-            {!! link_to_route('tarjeta.confirmar-impresion', 'Tarjeta Lista', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
-        @endif
-    @endcan
-    <div>
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+    <div class="modal-footer d-flex justify-content-center">
+        @can('tarjetas.abm')
+            @if ($data->estado_id==1)
+            {!! link_to_route('tarjeta.elevar', 'Confirmar', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+            @endif
+            @if ($data->estado_id==5||$data->estado_id==6)
+            {!! link_to_route('tarjeta.entregar', 'Entregar Tarjeta', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+            @endif
+        @endcan
+        @can('tarjetas.aprobar')
+            @if ($data->estado_id==2)
+                {!! link_to_route('tarjeta.confirmar', 'Aprobar', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+                {!! link_to_route('tarjeta.rechazar', 'Rechazar', ['id' => $data->id], ['class' => 'btn btn-danger']) !!}
+            @endif
+        @endcan
+        @can('tarjetas.imprimir')
+            @if ($data->estado_id==3)
+                {!! link_to_route('tarjeta.confirmar-impresion', 'Tarjeta Lista', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+            @endif
+        @endcan
+        <div>
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+        </div>
     </div>
 </div>
 

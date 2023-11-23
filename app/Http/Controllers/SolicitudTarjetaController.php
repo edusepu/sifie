@@ -71,42 +71,21 @@ class SolicitudTarjetaController extends Controller
 
             $solicitud = new SolicitudTarjeta(); //forma correcta
             $solicitud->fill($request->except('ticket'));
-           // dd($request->hasFile('ticket'));
-
-            //if ($request->file('ticket')) {
-          //      $path = $request->file('ticket')->store('tickets', 'public'); // Almacenar el archivo en el disco 'public'
-
-                // Asignar la ruta del archivo al modelo de SolicitudTarjeta
-              //  $solicitud->ticket_path = $path;
-             //   $solicitud->save();
-          //  }
-        //  dump($request->input());
             $solicitud->save();
             if ($request->hasFile('ticket')) {
                 $ticket = $request->file('ticket');
-           //     dd($ticket);
-
                 $nombreticket = $solicitud->id . '.' . $ticket->getClientOriginalExtension();
                 $ticket->move(storage_path('app/public/recibos'), $nombreticket);
 
             }
-          //  dump($ticket);
-            //if ($request->hasFile('image')) {
-              //  dump($request->input());
               $base64Image = $request->input('image');
               $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
               $imageName = $solicitud->id . '.jpg'; // Puedes ajustar la extensión según el tipo de imagen que estés recibiendo
               $rutaCarpeta = 'public/fotos/';
               Storage::put($rutaCarpeta . $imageName, $imageData);
-             // Storage::disk('public')->put($imageName, $imageData);
-
-              //  dd($imagen);
-            //    $nombreImagen = $solicitud->id . '.png';
-             //   $imagen->move(storage_path('app/public/fotos'), $nombreImagen);
-           // }
 
             DB::commit();
-            //$correo = new NotificacionTarjetas();
+
             $mensaje = "Se ha creado una nueva solicitud de tarjeta de ingreso";
             Mail::to('sepulveda@fie.undef.edu.ar')->send(new NotificacionTarjetas($mensaje));
 
@@ -114,7 +93,6 @@ class SolicitudTarjetaController extends Controller
             Mail::to($request->input('email'))->send(new SolicitanteTarjeta($datos));
 
             return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud creada con éxito.');
-
          } catch (\Exception $e) {
              DB::rollback();
             return  redirect()->route('solicitudTarjeta.index')->with('error', $e->getMessage());

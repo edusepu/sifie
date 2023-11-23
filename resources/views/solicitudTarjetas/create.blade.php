@@ -158,15 +158,37 @@
         jpeg_quality: 90
     });
 
-    Webcam.attach( '#my_camera' );
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        // Intentar acceder a la cámara
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(function (stream) {
+                // La cámara está disponible, puedes adjuntarla
+                Webcam.attach('#my_camera');
+            })
+            .catch(function (error) {
+                // La cámara no está disponible o el usuario no dio permisos
+                console.log('Error al acceder a la cámara:', error);
+                // Puedes manejar el error de manera adecuada, por ejemplo, mostrando un mensaje al usuario
+            });
+    } else {
+        // El navegador no es compatible con la API de getUserMedia
+        console.error('El navegador no es compatible con la API de getUserMedia');
+        // Puedes manejar esta situación de manera adecuada, por ejemplo, mostrando un mensaje al usuario
+    }
 
 
     });
     function take_snapshot() {
-        Webcam.snap( function(data_uri) {
-            $(".image-tag").val(data_uri);
-            document.getElementById('results').innerHTML = '<img  style="width: 70%;" src="'+data_uri+'"/>';
-        } );
+    // Verificar si Webcam está adjunta antes de tomar una instantánea
+        if (Webcam && Webcam.loaded) {
+            Webcam.snap(function (data_uri) {
+                $(".image-tag").val(data_uri);
+                document.getElementById('results').innerHTML = '<img style="width: 70%;" src="' + data_uri + '"/>';
+            });
+        } else {
+            console.error('La cámara no está disponible o no se ha adjuntado.');
+            // Puedes manejar esta situación de manera adecuada, por ejemplo, mostrando un mensaje al usuario
+        }
     }
 
 </script>

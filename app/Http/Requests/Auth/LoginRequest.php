@@ -45,7 +45,7 @@ class LoginRequest extends FormRequest
             'sAMAccountName' => $this->username,
             'password' => $this->password,
         ];
-    
+
         if (! Auth::attempt($credentials, $this->filled('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
