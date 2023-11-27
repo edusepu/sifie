@@ -44,7 +44,7 @@
 <nav class="{{-- py-3 bg-white navbar navbar-expand-lg navbar-light z-index-3 --}}">
     <div class="container text-center">
         <div class="row  text-center" style="justify-content: center; align-items: center;">
-        <img alt="{{ config('app.name', 'Laravel') }}" class="px-3 h-5/6 " style="width:500px" src={{ URL::asset('imagenes/' . config('app.logosm', 'Logo_FIE_hor.png')) }}/>
+        <img alt="{{ config('app.name', 'SIFIE') }}" class="px-3 h-5/6 " style="width:500px" src={{ asset('imagenes/' . config('app.logosm', 'Logo_FIE_hor.png')) }}>
         </div>
     </div>
 </nav>

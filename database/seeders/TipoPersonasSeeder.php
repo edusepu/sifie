@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\admin\TipoPersona;
+use App\Models\TipoPersona;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
