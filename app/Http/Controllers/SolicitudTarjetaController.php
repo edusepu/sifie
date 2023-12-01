@@ -6,11 +6,13 @@ use App\Mail\SolicitanteTarjeta;
 use App\Models\Grado;
 use App\Models\TipoPersona;
 use App\Models\tarjetasIngreso\SolicitudTarjeta;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
 
 class SolicitudTarjetaController extends Controller
 {
@@ -20,11 +22,25 @@ class SolicitudTarjetaController extends Controller
     public function index()
     {
         $user = Auth::user();
+        $roleIds = $user->roles->pluck('id')->toArray();
+        if (in_array(2, $roleIds)) {
+            // Si tiene el rol con ID 2, obtén todas las solicitudes sin aplicar el filtro
+            $datos = SolicitudTarjeta::where('activo', 1)
+                ->orderBy('id', 'asc')
+                ->get();
+        } else {
+            // Si no tiene el rol con ID 2, aplica el filtro por dependencia_id
+            $datos = SolicitudTarjeta::whereHas('tipoPersona', function ($query) use ($roleIds) {
+                    $query->whereIn('dependencia_id', $roleIds);
+                })
+                ->where('activo', 1)
+                ->orderBy('id', 'asc')
+                ->get();
+        }
 
-        // Dump de los permisos del usuario
-       // dump($user->permissions);
-       $datos = SolicitudTarjeta::where('activo', 1)->get();
-       return view('solicitudTarjetas.index', compact('datos'));
+
+
+        return view('solicitudTarjetas.index', compact('datos'));
     }
 
     /**
@@ -85,12 +101,10 @@ class SolicitudTarjetaController extends Controller
               Storage::put($rutaCarpeta . $imageName, $imageData);
 
             DB::commit();
-
-            $mensaje = "Se ha creado una nueva solicitud de tarjeta de ingreso";
-            Mail::to('sepulveda@fie.undef.edu.ar')->send(new NotificacionTarjetas($mensaje));
-
+            $mensaje = "Se ha registrado correctamente su solicitud de Tarjeta de Ingreso.
+            Le avisaremos por este medio cuando se encuentre lista para retirar";
             $datos = $request->input();
-            Mail::to($request->input('email'))->send(new SolicitanteTarjeta($datos));
+            Mail::to($request->input('email'))->send(new SolicitanteTarjeta($datos, $mensaje));
 
             return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud creada con éxito.');
          } catch (\Exception $e) {
@@ -106,11 +120,53 @@ class SolicitudTarjetaController extends Controller
     public function show(string $id)
     {
         $data = SolicitudTarjeta::find($id);
+        $actividades = Activity::where('subject_id', $id)->get();
+
         $titulo = 'Datos de la Solicitud';
         $vista = "solicitudTarjetas.show";
         return view('layouts.modalEdit', compact('data', 'titulo', 'vista', 'id'));
     }
+    public function showHistorial(string $id)
+    {
+        $data = SolicitudTarjeta::find($id);
+        $actividades = Activity::where('subject_id', $id)->get();
+        $colecciones = collect();
 
+        foreach ($actividades as $actividad) {
+            $colecciones->push([
+                'usuario' => $actividad->causer->name, // Ajusta según la estructura real del modelo de usuario
+                'valor_actual_estado_id' => $actividad->properties['attributes']['estado_id'] ?? null,
+                'valor_anterior_estado_id' => $actividad->properties['old']['estado_id'] ?? null,
+                'accion' => $this->personalizarValor($actividad->properties['old']['estado_id']  ?? null, $actividad->properties['attributes']['estado_id']  ?? null),
+                'fecha_creacion' => $actividad->created_at,
+            ]);
+        }
+
+
+        $titulo = 'Historial de la Solicitud';
+        $vista = "solicitudTarjetas.showHistorial";
+        return view('solicitudTarjetas.showHistorial', compact('data', 'titulo', 'vista', 'id', 'colecciones'));
+    }
+
+    // Función para personalizar los valores
+    private function personalizarValor($estadoAnterior, $estadoNuevo) {
+        if ($estadoAnterior == null && $estadoNuevo == 1) {
+            return "Creada";
+        } elseif ($estadoAnterior == 1 && $estadoNuevo == 2) {
+            return "Elevada";
+        } elseif ($estadoAnterior == 2 && $estadoNuevo == 3) {
+            return "Aprobada";
+        } elseif ($estadoNuevo == 5) {
+            return "Impresa";
+        } elseif($estadoNuevo == 4){
+            return "Rechazada";
+        } elseif($estadoNuevo == 7){
+            return "Entregada";
+        } elseif($estadoNuevo == 6){
+            return "Firmada";
+        }
+        return "No definido";
+    }
     /**
      * Show the form for editing the specified resource.
      */
@@ -187,6 +243,37 @@ class SolicitudTarjetaController extends Controller
         }
         $tarjeta->estado_id = 2;
         $tarjeta->save();
+        switch ($tarjeta->tipoPersona->dependencia_id) {
+            case 8:
+                $usuariosOperadores = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
+                ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
+                ->where('roles.id', '8')
+                ->select('users.*')
+                ->get();
+                break;
+            case 4:
+                $usuariosOperadores = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
+                ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
+                ->where('roles.id', '4')
+                ->select('users.*')
+                ->get();
+                break;
+            case 3:
+                $usuariosOperadores = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
+                ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
+                ->where('roles.id', '3')
+                ->select('users.*')
+                ->get();
+                break;
+        }
+
+        foreach ($usuariosOperadores as $usuario) {
+            if($usuario->mail!=null){
+                $mensaje = "Se ha creado una nueva solicitud de tarjeta de ingreso";
+                Mail::to($usuario->mail)->send(new NotificacionTarjetas($mensaje));
+            }
+        }
+
         return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud Elevada con éxito.');
     }
 
@@ -198,6 +285,18 @@ class SolicitudTarjetaController extends Controller
         }
         $tarjeta->estado_id = 3;
         $tarjeta->save();
+        $usuariosImpresion = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
+        ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
+        ->where('roles.id', '5')
+        ->select('users.*')
+        ->get();
+        foreach ($usuariosImpresion as $usuario) {
+            if($usuario->mail!=null){
+                $mensaje = "Solicitud de tarjeta de ingreso lista para imprimir";
+                Mail::to($usuario->mail)->send(new NotificacionTarjetas($mensaje));
+            }
+        }
+
         return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud Confirmada con éxito.');
     }
 
@@ -215,11 +314,28 @@ class SolicitudTarjetaController extends Controller
     public function confirmarImpresion(string $id)
     {
         $tarjeta = SolicitudTarjeta::find($id);
+
         if (!$tarjeta) {
             return back()->withErrors('Error');
         }
+        $email = $tarjeta->email;
         $tarjeta->estado_id = 5;
         $tarjeta->save();
+        $usuariosImpresion = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
+        ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
+        ->where('roles.id', '2')
+        ->select('users.*')
+        ->get();
+        foreach ($usuariosImpresion as $usuario) {
+            if($usuario->mail!=null){
+                $mensaje = "Nueva tarjeta de ingreso IMPRESA y lista para retirar";
+                Mail::to($usuario->mail)->send(new NotificacionTarjetas($mensaje));
+            }
+        }
+
+        $mensaje = "Su Tarjeta de Ingreso a la Facultad de Ingeniería del Ejército ya está lista para retirar.
+        Puede pasar por el Departamento Ingresos";
+        Mail::to($email)->send(new SolicitanteTarjeta($tarjeta, $mensaje));
         return redirect()->route('solicitudTarjeta.index')->with('success', 'Tarjeta Lista para retirar.');
     }
 

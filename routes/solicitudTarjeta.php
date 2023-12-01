@@ -24,5 +24,7 @@ Route::get('tarjeta.recibir/{id}', [SolicitudTarjetaController::class,'recibir']
 Route::any('tarjeta.firmar/{id}', [SolicitudTarjetaController::class,'firmar'])->name('tarjeta.firmar');
 
 Route::any('tarjeta.finalizar/{id}', [SolicitudTarjetaController::class,'finalizar'])->name('tarjeta.finalizar');
+Route::get('/solicitud-tarjeta/show', [SolicitudTarjetaController::class, 'show'])->name('solicitud-tarjeta.show');
+Route::get('showHistorial/{id}', [SolicitudTarjetaController::class, 'showHistorial'])->name('solicitudTarjeta.showHistorial');
 
 

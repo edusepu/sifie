@@ -66,8 +66,10 @@
 
                             <td class="text-right">
                                 @can('tarjetas.ver')
-                                    <a class="btn btn-warning btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$data->id) }}">Ver</a>
-                                @endcan
+                                    <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$data->id) }}">Ver</a>
+                                    <a class="btn btn-warning btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.showHistorial',$data->id) }}">Historial</a>
+
+                                    @endcan
                                 @can('tarjetas.abm')
                                     @if ($data->estado_id==1)
                                     <a class="btn btn-success btn-sm" href="{{ route('solicitudTarjeta.edit',$data->id) }}">{{ __('Editar') }}</a>
@@ -93,14 +95,16 @@
 
 
 @push('js')
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="{{ asset('js/datatables.min.js') }}"></script>
 
     <script>
         var $j = jQuery.noConflict();
         $j(document).ready(function() {
-            $j('.tablaIndex').DataTable();
+        $j('.tablaIndex').DataTable({
+            "order": [[0, 'desc']]
         });
+    });
         $j(document).on('click', '.showModalNew', function () {
             var url = $(this).data('attr');
             $.get(url, function (data) {

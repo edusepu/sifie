@@ -14,12 +14,12 @@ class TipoPersonasSeeder extends Seeder
     public function run(): void
     {
         $data = [
-            ['descripcion' => 'CURSANTE', 'color' =>'#95b3d7', 'dependencia_id' => 1, 'activo' => 1],
-            ['descripcion' => 'ALUMNO', 'color' =>'#95b3d7', 'dependencia_id' => 1, 'activo' => 1],
-            ['descripcion' => 'PERSONAL DOCENTE', 'color' =>'#ffff99', 'dependencia_id' => 2, 'activo' => 1],
-            ['descripcion' => 'AGENTE CIVIL', 'color' =>'#ffff99', 'dependencia_id' => 2, 'activo' => 1],
+            ['descripcion' => 'CURSANTE', 'color' =>'#95b3d7', 'dependencia_id' => 4, 'activo' => 1],
+            ['descripcion' => 'ALUMNO', 'color' =>'#95b3d7', 'dependencia_id' => 4, 'activo' => 1],
+            ['descripcion' => 'PERSONAL DOCENTE', 'color' =>'#ffff99', 'dependencia_id' => 8, 'activo' => 1],
+            ['descripcion' => 'AGENTE CIVIL', 'color' =>'#ffff99', 'dependencia_id' => 8, 'activo' => 1],
             ['descripcion' => 'MILITAR PLANTA PERMANENTE', 'color' =>'#c2d69b', 'dependencia_id' => 3, 'activo' => 1],
-            ['descripcion' => 'ALUMNO POSGRADO', 'color' =>'##95b3d7', 'dependencia_id' => 1, 'activo' => 1],
+            ['descripcion' => 'ALUMNO POSGRADO', 'color' =>'##95b3d7', 'dependencia_id' => 4, 'activo' => 1],
             ];
 
         foreach ($data as $item) {

@@ -18,7 +18,7 @@ class SolicitanteTarjeta extends Mailable
      * Create a new message instance.
      */
 
-    public function __construct(protected $datos)
+    public function __construct(protected $datos, protected $mensaje)
     {
        //$this->datos = $datos;
     }
@@ -42,7 +42,8 @@ class SolicitanteTarjeta extends Mailable
         return new Content(
             view: 'mail.solicitanteTarjeta',
             with: [
-                'datos' => $this->datos],
+                'datos' => $this->datos,
+                'mensaje' => $this->mensaje],
         );
     }
 

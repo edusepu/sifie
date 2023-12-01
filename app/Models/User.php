@@ -48,4 +48,5 @@ class User extends Authenticatable implements LdapAuthenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+    
 }

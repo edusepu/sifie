@@ -253,7 +253,7 @@ return [
     */
 
     'use_route_url' => false,
-    'dashboard_url' => '/',
+    'dashboard_url' => '/dashboard',
     'logout_url' => 'logout',
     'login_url' => 'login',
     'register_url' => 'register',
@@ -302,10 +302,10 @@ return [
         ],
 
         // Sidebar items:
-        [
+       /*  [
             'type' => 'sidebar-menu-search',
             'text' => 'search',
-        ],
+        ], */
         [
             'text' => 'blog',
             'url'  => 'admin/blog',
@@ -349,7 +349,7 @@ return [
                 ],
             ],
         ],
-        ['header' => 'Solicitud de Tarjeta', 'can' => 'tarjetas.ver'],
+        ['header' => 'Solicitud de Tarjetas', 'can' => 'tarjetas.ver'],
         [
             'text'    => 'Carga',
             'icon'    => 'fa fa-id-card',

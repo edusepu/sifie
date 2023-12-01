@@ -27,7 +27,7 @@
                 </div>
             </div>
         </div>
-      
+
         <div class="card-body">
             <table class="table table-striped tablaIndex">
                 <thead class="text-sm">
@@ -35,6 +35,7 @@
                         <th class="p-3">{{ __('Id') }}</th>
                         <th class="p-3">{{ __('Usuario') }}</th>
                         <th class="p-3">{{ __('Nombre') }}</th>
+                        <th class="p-3">{{ __('Email') }}</th>
                         <th class="p-3">{{ __('Roles') }}</th>
                         <th></th>
                     </tr>
@@ -47,6 +48,8 @@
                                 {{ $data->username }}</td>
                                  <td before={{ __('Nombre') . ':' }}>
                                 {{ $data->name }}</td>
+                                <td before="{{ __('Email') . ':' }}">
+                                    {{ $data->mail }}</td>
 
                                     <td before="{{ __('Roles') . ':' }}">
                                         @foreach ($data->roles as $item)

@@ -1,8 +1,6 @@
 <div class="modal-body">
 
-
     <div class="card">
-
         <div>
             <div class="card-header" style=" color: #eeeeee;   background-color: {{$data->estado->color}};">
                 <h5>Estado: <strong>{{$data->estado->descripcion}}</strong>
@@ -22,7 +20,7 @@
                 </div>
             </div>
             <div class="card-footer">
-                {{ $data->tipoPersona->descripcion }}
+                {{$data->tipoPersona->descripcion}}
                 <div>
                     <strong>Solicitante:</strong> {{ $data->grado?$data->grado->descripcion:''}} {{ $data->nombre }} {{ $data->apellido }}
                 </div>
@@ -36,6 +34,7 @@
                     <strong>Celular:</strong> {{ $data->celular }}
                 </div>
             </div>
+
         </div>
     </div>
     <div class="modal-footer d-flex justify-content-center">

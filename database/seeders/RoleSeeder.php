@@ -25,16 +25,18 @@ class RoleSeeder extends Seeder
 
         $role3 = Role::firstOrCreate(['name' => 'Aprobador tarjetas Operaciones']);
         $role4 = Role::firstOrCreate(['name' => 'Aprobador tarjetas Académica']);
-        Permission::firstOrCreate(['name' => 'tarjetas.aprobar'])->syncRoles([$role3,$role4]);
+
         $role5 = Role::firstOrCreate(['name' => 'Impresión Tarjetas']);
         Permission::firstOrCreate(['name' => 'tarjetas.imprimir'])->syncRoles([$role5]);
 
-        Permission::firstOrCreate(['name' => 'tarjetas.ver'])->syncRoles([$role2, $role3, $role4, $role5]);
 
         //Roles Guía Telefónica
         $role6 = Role::firstOrCreate(['name' => 'Administrador Guía Telefónica']);
         Permission::firstOrCreate(['name' => 'guia.abm'])->syncRoles([$role6]);
-
+        $role7 = Role::firstOrCreate(['name' => 'otro']);
+        $role8 = Role::firstOrCreate(['name' => 'Aprobador Personal Docente']);
+        Permission::firstOrCreate(['name' => 'tarjetas.ver'])->syncRoles([$role2, $role3, $role4, $role5,$role8]);
+        Permission::firstOrCreate(['name' => 'tarjetas.aprobar'])->syncRoles([$role3,$role4,$role8]);
 
 
 
