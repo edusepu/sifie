@@ -131,10 +131,12 @@ class SolicitudTarjetaController extends Controller
         $data = SolicitudTarjeta::find($id);
         $actividades = Activity::where('subject_id', $id)->get();
         $colecciones = collect();
+        $solicitante = $data->nombre . ' ' . $data->apellido;
+
 
         foreach ($actividades as $actividad) {
             $colecciones->push([
-                'usuario' => $actividad->causer->name, // Ajusta según la estructura real del modelo de usuario
+                'usuario' => $actividad->causer->name ??  $solicitante, // Ajusta según la estructura real del modelo de usuario
                 'valor_actual_estado_id' => $actividad->properties['attributes']['estado_id'] ?? null,
                 'valor_anterior_estado_id' => $actividad->properties['old']['estado_id'] ?? null,
                 'accion' => $this->personalizarValor($actividad->properties['old']['estado_id']  ?? null, $actividad->properties['attributes']['estado_id']  ?? null),
