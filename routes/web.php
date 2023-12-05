@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GuiaTelefonicaController;
+
+use Illuminate\Support\Facades\Session;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -16,8 +19,8 @@ use App\Http\Controllers\GuiaTelefonicaController;
 */
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -36,3 +39,20 @@ Route::resource('guiatelefonica', GuiaTelefonicaController::class);
 
 Route::get('/solicitar-email', [EmailController::class, 'showForm'])->name('solicitar.email');
 Route::post('/guardar-email', [EmailController::class, 'store'])->name('guardar.email');
+Route::get('/sifie', function () {
+    $sifiePath = base_path('sifie/index.php');
+    $user = auth()->user();
+
+    // Guarda el usuario en la sesión
+    Session::put('usuario', $user->username);
+
+//dd(session('usuario'));
+    // Verifica si el archivo index.php en la carpeta sifie existe
+    if (file_exists($sifiePath)) {
+        // Redirige al proyecto en PHP puro
+        return redirect('../sifie/bd/loginLDAP.php?usuario='.session('usuario').'');
+    } else {
+        // Manejar la situación en la que el archivo no existe
+        return response('El archivo index.php no existe en la carpeta sifie.', 404);
+    }
+})->name('sifie.index');

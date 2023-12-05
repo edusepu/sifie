@@ -9,8 +9,7 @@ use App\Http\Controllers\Admin\TipoPersonaController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
-/* Route::middleware(['can:admin.home'])->group(function () { */
-    Route::get('', [HomeController::class, 'index'])->name('index');
+ Route::middleware(['can:admin.home'])->group(function () {
 
     //Route::resource('departamentos', DepartamentoController::class);
     Route::resource('departamentos', DepartamentoController::class)->except(['edit']);
@@ -22,7 +21,7 @@ use Illuminate\Support\Facades\Route;
     Route::resource('tipoPersonas', TipoPersonaController::class);
     Route::resource('usuarios', UserController::class);
 
-/* }); */
+ });
 
 
 

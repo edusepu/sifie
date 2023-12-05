@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\DB;
 
 class TipoPersonaController extends Controller
 {
+    public function __construct() {
+        $this->middleware('can:admin.home');
+    }
     /**
      * Display a listing of the resource.
      */
