@@ -87,7 +87,7 @@
             </table>
         </div>
     </div>
-    @if($data)
+    @if($datos)
     @include('layouts.modalCreate', ['titulo' => 'Nuevo Grado', 'vista' => 'solicitudTarjetas.show'])
     <div id="modal-edit-content"></div>
     @endif
