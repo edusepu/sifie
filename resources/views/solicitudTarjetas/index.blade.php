@@ -56,7 +56,7 @@
                                     {{ $data->dni }}</td>
                                 <td>
 
-                               {{--  @if($data->activo==0) --}}
+                               {{--  @if($data->activo==0)   --}}
                                     <span style="font-size: 0.8rem; color: #eeeeee;   background-color: {{$data->estado->color}};" class="badge">{{$data->estado->descripcion}}</span>
 
                                     {{-- @else

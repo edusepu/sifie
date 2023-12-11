@@ -43,7 +43,7 @@ Route::get('/sifie', function () {
     $sifiePath = base_path('sifie/index.php');
     $user = auth()->user();
 
-    // Guarda el usuario en la sesión
+    // Guarda el usuario en la sesión?
     Session::put('usuario', $user->username);
 
 //dd(session('usuario'));
