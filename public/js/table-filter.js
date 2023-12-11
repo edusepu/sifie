@@ -4,7 +4,10 @@ jQuery(document).ready(function() {
     jQuery('#guia-telefonica').DataTable({
             "rowGroup": {
                 dataSrc: 5 // Índice de la columna por la que se agruparán las filas
-            }
+            },"lengthChange": false,
+            responsive:true,
+            "dom": '<"top"f>tiete<"bottom"lip>',
+          
         
             });
        

@@ -8,7 +8,11 @@ th{
 
 td{
   background-color: rgba(199, 229, 255, 0.8) !important;
+  text-align: center;
+  
 }
+
+
 
 .dataTables_filter{
   display: none;
@@ -31,12 +35,29 @@ td{
    
     display: flex;
     flex-wrap: wrap;
-    flex-wrap: wrap-reverse;
-    justify-content: center;
-
+    
+    width: 100vw !important;
     .input-text{
       border-radius: 0.3rem;
     }
 }
 
 
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:before, table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:before{
+  content: url('../imagenes/icon_datatable/mas.png') ;
+
+  
+}
+
+table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control:before, table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control:before{
+  content: url('../imagenes/icon_datatable/menos.png') ;
+ 
+  
+}
+
+
+table.dataTable.display > tbody > tr.odd > .sorting_1, table.dataTable.order-column.stripe > tbody > tr.odd > .sorting_1{
+  display: inline-flex;
+  align-items: center;
+
+}
