@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\DB;
 
 class GradoController extends Controller
 {
+    public function __construct() {
+        $this->middleware('can:admin.home');
+    }
     public function index()
     {
         $grados = Grado::all();

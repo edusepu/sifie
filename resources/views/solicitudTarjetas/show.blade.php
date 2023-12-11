@@ -1,9 +1,9 @@
 <div class="modal-body">
-
+@if (isset($data)) 
     <div class="card">
         <div>
-            <div class="card-header" style=" color: #eeeeee;   background-color: {{$data->estado->color}};">
-                <h5>Estado: <strong>{{$data->estado->descripcion}}</strong>
+            <div class="card-header" style=" color: #eeeeee;   background-color: {{$data ? $data->estado->color:''}};">
+                <h5>Estado: <strong>{{$data ? $data->estado->descripcion:''}}</strong>
                 </h5>
             </div>
             <div class="card-body">
@@ -61,5 +61,6 @@
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
         </div>
     </div>
+@endif
 </div>
 

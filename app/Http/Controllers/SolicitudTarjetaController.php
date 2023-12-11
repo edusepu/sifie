@@ -16,6 +16,12 @@ use Spatie\Activitylog\Models\Activity;
 
 class SolicitudTarjetaController extends Controller
 {
+    public function __construct() {
+        $this->middleware('can:tarjetas.ver')->only('index');
+        $this->middleware('can:tarjetas.abm')->only('create', 'store', 'edit', 'update');
+        
+
+    }
     /**
      * Display a listing of the resource.
      */
