@@ -87,11 +87,9 @@
             </table>
         </div>
     </div>
-    @if($datos.count() > 0)
-    @dd($datos);
+    
     @include('layouts.modalCreate', ['titulo' => 'Nuevo Grado', 'vista' => 'solicitudTarjetas.show'])
     <div id="modal-edit-content"></div>
-    @endif
 
 @endsection
 
