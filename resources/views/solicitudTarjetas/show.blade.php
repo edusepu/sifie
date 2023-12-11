@@ -1,5 +1,5 @@
 <div class="modal-body">
-@if ($data)
+@if (isset($data)) 
     <div class="card">
         <div>
             <div class="card-header" style=" color: #eeeeee;   background-color: {{$data ? $data->estado->color:''}};">
