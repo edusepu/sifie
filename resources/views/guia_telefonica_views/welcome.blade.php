@@ -21,11 +21,9 @@
         <link rel="stylesheet" href="css/style.css">
     </head>
 
-    <body >
+    <body>
         <header class="encabezado-imagen">
-
             <img src="{{ asset('images_guiatelefonica/banner.jpg') }}" alt="imagen de encabezado" >
-
         </header>
 
         <table  class="table table-striped tablaIndex table-bordered table-hover  display nowrap"
@@ -35,6 +33,7 @@
             
 
             <div class=" input-search container-fluid ">
+
                 <div class="m-1">
                     <label class="label-text" for="numero">Numero: </label>
                     <input class="input-text" type="text" id="numero">
@@ -60,19 +59,20 @@
                     <label class="label-text" for="departamento">Departamento: </label>
                     <input class="input-text" type="text" id="departamento"> 
                 </div>
+
             </div>
 
             <div class="d-flex button-group m-3">
                 <div >
-                    <button type="button" id="buscar" class="btn btn-primary">Buscar</button>
+                    <button type="button" id="buscar" class="btn btn-primary m-2">Buscar</button>
                 </div>
 
                 <div >
-                    <button type="button" id="limpiar" class="btn btn-primary">Limpiar</button>
+                    <button type="button" id="limpiar" class="btn btn-primary m-2">Limpiar</button>
                 </div>
                 @can('guia.abm')
                     <div >
-                        <button type="button" id="btn-nuevo" class="btn btn-primary btn-nuevo">Nuevo</button>
+                        <button type="button" id="btn-nuevo" class="btn btn-primary btn-nuevo m-2">Nuevo</button>
                     </div>
                 @endcan
 

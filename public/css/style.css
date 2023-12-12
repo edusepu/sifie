@@ -41,6 +41,7 @@ td{
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    margin-top: 1rem;
     
     
     .input-text{
