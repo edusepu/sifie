@@ -34,35 +34,35 @@
 
             
 
-            <div class=" input-search container-fluid">
-                <div class=" d-flex  ">
+            <div class=" input-search container-fluid ">
+                <div class="m-1">
                     <label class="label-text" for="numero">Numero: </label>
                     <input class="input-text" type="text" id="numero">
-                
+                </div>
 
-                
+                <div class="m-1">
                     <label class="label-text" for="grado-cat">Grado/Categoria: </label>
                     <input class="input-text" type="text" id="grado-cat">
-                </div >
+                </div>
 
-                <div class=" d-flex ">
+                <div class="m-1">
                     <label class="label-text" for="apellido-nombre">Apellido/Nombre: </label>
                     <input class="input-text" type="text" id="apellido-nombre">
-               
+                </div>
 
 
-                
+                <div class="m-1">
                     <label class="label-text" for="cargo-puesto">Cargo/Puesto: </label>
                     <input class="input-text" type="text" id="cargo-puesto">
                 </div>
 
-                <div class="d-flex ">
+                <div class="m-1">
                     <label class="label-text" for="departamento">Departamento: </label>
                     <input class="input-text" type="text" id="departamento"> 
                 </div>
             </div>
 
-            <div class="d-flex button-group">
+            <div class="d-flex button-group m-3">
                 <div >
                     <button type="button" id="buscar" class="btn btn-primary">Buscar</button>
                 </div>
