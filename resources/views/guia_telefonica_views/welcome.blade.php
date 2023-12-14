@@ -36,28 +36,28 @@
 
                 <div class="m-1">
                     <label class="label-text" for="numero">Numero: </label>
-                    <input class="input-text" type="text" id="numero">
+                    <input class="input-text form-control" type="text" id="numero">
                 </div>
 
                 <div class="m-1">
                     <label class="label-text" for="grado-cat">Grado/Categoria: </label>
-                    <input class="input-text" type="text" id="grado-cat">
+                    <input class="input-text form-control" type="text" id="grado-cat">
                 </div>
 
                 <div class="m-1">
                     <label class="label-text" for="apellido-nombre">Apellido/Nombre: </label>
-                    <input class="input-text" type="text" id="apellido-nombre">
+                    <input class="input-text form-control" type="text" id="apellido-nombre">
                 </div>
 
 
-                <div class="m-1">
+                <div class="m-2">
                     <label class="label-text" for="cargo-puesto">Cargo/Puesto: </label>
-                    <input class="input-text" type="text" id="cargo-puesto">
+                    <input class="input-text form-control" type="text" id="cargo-puesto">
                 </div>
 
-                <div class="m-1">
+                <div class="m-2">
                     <label class="label-text" for="departamento">Departamento: </label>
-                    <input class="input-text" type="text" id="departamento"> 
+                    {!! Form::select('id_departamento', $departamentos, null, ['placeholder' => 'Seleccione Departamento', 'class' => 'form-control', 'id' => 'selectDepartamento']) !!} 
                 </div>
 
             </div>

@@ -18,11 +18,19 @@ jQuery(document).ready(function() {
                 var gradoCat = jQuery('#grado-cat').val();
                 var apellidoNombre = jQuery('#apellido-nombre').val();
                 var cargoPuesto = jQuery('#cargo-puesto').val();   
-              
+                
+                var seleccionDepartamento = jQuery('#selectDepartamento option:selected').text();
+
               jQuery('#guia-telefonica').DataTable().column(1).search(numero).draw();
               jQuery('#guia-telefonica').DataTable().column(2).search(gradoCat).draw();
               jQuery('#guia-telefonica').DataTable().column(3).search(apellidoNombre).draw();
               jQuery('#guia-telefonica').DataTable().column(4).search(cargoPuesto).draw();
+
+              if (seleccionDepartamento) {
+                jQuery('#guia-telefonica').DataTable().column(5).search(seleccionDepartamento).draw();
+            }
+              
+              
             });
 
             jQuery('#limpiar').on('click', function() {
@@ -31,9 +39,12 @@ jQuery(document).ready(function() {
                 jQuery('#grado-cat').val("");
                 jQuery('#apellido-nombre').val("");
                 jQuery('#cargo-puesto').val("");
-      
+                jQuery('#selectDepartamento').val("");
                 jQuery('#guia-telefonica').DataTable().search('').columns().search('').draw();
             });
+
+            
+
         });
    
     

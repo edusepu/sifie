@@ -25,9 +25,9 @@ td{
 }
 
 .encabezado-imagen img{
-   margin-bottom: 1rem;
+   
    width: 100vw;
-   height: 15vh;
+   height: 20vh;
 }
 
 .center-object{
@@ -35,7 +35,10 @@ td{
   justify-content: center;
 }
 
-
+.form-control {
+  display: inline-block;
+  width: auto;
+}
 .input-search{
    
     display: flex;
