@@ -7,8 +7,6 @@ jQuery(document).ready(function() {
             },"lengthChange": false,
             responsive:true,
             "dom": '<"top"f>tiete<"bottom"lip>',
-          
-        
             });
        
 
@@ -21,16 +19,19 @@ jQuery(document).ready(function() {
                 
                 var seleccionDepartamento = jQuery('#selectDepartamento option:selected').text();
 
-              jQuery('#guia-telefonica').DataTable().column(1).search(numero).draw();
-              jQuery('#guia-telefonica').DataTable().column(2).search(gradoCat).draw();
-              jQuery('#guia-telefonica').DataTable().column(3).search(apellidoNombre).draw();
-              jQuery('#guia-telefonica').DataTable().column(4).search(cargoPuesto).draw();
-
-              if (seleccionDepartamento) {
-                jQuery('#guia-telefonica').DataTable().column(5).search(seleccionDepartamento).draw();
-            }
-              
-              
+            jQuery('#guia-telefonica').DataTable().column(1).search(numero).draw();
+            jQuery('#guia-telefonica').DataTable().column(2).search(gradoCat).draw();
+            jQuery('#guia-telefonica').DataTable().column(3).search(apellidoNombre).draw();
+            jQuery('#guia-telefonica').DataTable().column(4).search(cargoPuesto).draw();
+    
+            if (seleccionDepartamento !== 'Seleccione Departamento') {
+                jQuery('#guia-telefonica').DataTable().column(5).search("^" + seleccionDepartamento + "$", true, false).draw();
+              }
+              console.log("Numero:", numero);
+              console.log("Grado Cat:", gradoCat);
+              console.log("Apellido Nombre:", apellidoNombre);
+              console.log("Cargo Puesto:", cargoPuesto);
+              console.log("Seleccion Departamento:", seleccionDepartamento);
             });
 
             jQuery('#limpiar').on('click', function() {
@@ -42,9 +43,6 @@ jQuery(document).ready(function() {
                 jQuery('#selectDepartamento').val("");
                 jQuery('#guia-telefonica').DataTable().search('').columns().search('').draw();
             });
-
-            
-
         });
    
     
