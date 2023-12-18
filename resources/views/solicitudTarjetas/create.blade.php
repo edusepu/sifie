@@ -172,7 +172,7 @@
             });
     } else {
         // El navegador no es compatible con la API de getUserMedia
-        console.error('El navegador no es compatible con la API de getUserMedia');
+        console.error('El navegador no es compatible con la API de getUserMedia'. error);
         // Puedes manejar esta situación de manera adecuada, por ejemplo, mostrando un mensaje al usuario
     }
 
