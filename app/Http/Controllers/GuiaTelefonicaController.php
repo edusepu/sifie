@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Departamento;
 use Illuminate\Http\Request;
 use App\Models\GuiaTelefonica;
-use Illuminate\Support\Facades\Auth;
 
 use Illuminate\Support\Facades\DB;
 

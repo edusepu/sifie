@@ -8,17 +8,26 @@ th{
 
 td{
   background-color: rgba(199, 229, 255, 0.8) !important;
+  text-align: center;
+  
 }
+
+
 
 .dataTables_filter{
   display: none;
   
 }
 
+.button-group{
+  display: flex;
+  justify-content: center;
+}
+
 .encabezado-imagen img{
-   margin-bottom: 1rem;
+   
    width: 100vw;
-   height: 15vh;
+   height: 20vh;
 }
 
 .center-object{
@@ -26,17 +35,40 @@ td{
   justify-content: center;
 }
 
-
+.form-control {
+  display: inline-block;
+  width: auto;
+}
 .input-search{
    
     display: flex;
     flex-wrap: wrap;
-    flex-wrap: wrap-reverse;
     justify-content: center;
-
+    margin-top: 1rem;
+    
+    
     .input-text{
       border-radius: 0.3rem;
     }
 }
 
+
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:before, table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:before{
+  content: url('../imagenes/icon_datatable/mas.png') ;
+
+  
+}
+
+table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control:before, table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control:before{
+  content: url('../imagenes/icon_datatable/menos.png') ;
+ 
+  
+}
+
+
+table.dataTable.display > tbody > tr.odd > .sorting_1, table.dataTable.order-column.stripe > tbody > tr.odd > .sorting_1{
+  
+  align-items: center;
+
+}
 

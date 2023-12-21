@@ -14,67 +14,71 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
         <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
-        <link rel="stylesheet" href="css/style.css">
+        <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css">
+
+        
         <link rel="stylesheet" href="//cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.css">
+        <link rel="stylesheet" href="css/style.css">
     </head>
 
-    <body >
+    <body>
         <header class="encabezado-imagen">
-
             <img src="{{ asset('images_guiatelefonica/banner.jpg') }}" alt="imagen de encabezado" >
-
         </header>
 
-        <table  class="table table-striped tablaIndex table-bordered table-hover nowrap"
+        <table  class="table table-striped tablaIndex table-bordered table-hover  display nowrap"
                 style="width:100%"
                 id="guia-telefonica">
 
-            <div class="input-search ">
+            
 
-                <div class="d-flex b-1">
-                <label class="label-text" for="numero">Numero: </label><br>
-                <input class="input-text" type="text" id="numero">
+            <div class=" input-search container-fluid ">
+
+                <div class="m-1">
+                    <label class="label-text" for="numero">Numero: </label>
+                    <input class="input-text form-control" type="text" id="numero">
                 </div>
 
-                <div class="d-flex b-2">
-                <label class="label-text" for="grado-cat">Grado/Categoria: </label><br>
-                <input class="input-text" type="text" id="grado-cat">
+                <div class="m-1">
+                    <label class="label-text" for="grado-cat">Grado/Categoria: </label>
+                    <input class="input-text form-control" type="text" id="grado-cat">
                 </div>
 
-                <div class="d-flex b-3">
-                <label class="label-text" for="apellido-nombre">Apellido/Nombre: </label><br>
-                <input class="input-text" type="text" id="apellido-nombre">
+                <div class="m-1">
+                    <label class="label-text" for="apellido-nombre">Apellido/Nombre: </label>
+                    <input class="input-text form-control" type="text" id="apellido-nombre">
                 </div>
 
 
-                <div class="d-flex b-4">
-                <label class="label-text" for="cargo-puesto">Cargo/Puesto: </label><br>
-                <input class="input-text" type="text" id="cargo-puesto">
+                <div class="m-2">
+                    <label class="label-text" for="cargo-puesto">Cargo/Puesto: </label>
+                    <input class="input-text form-control" type="text" id="cargo-puesto">
                 </div>
 
-                <div class="d-flex b-4">
-                    <label class="label-text" for="departamento">Departamento: </label><br>
-                    <input class="input-text" type="text" id="departamento">
-                    </div>
+                <div class="m-2">
+                    <label class="label-text" for="departamento">Departamento: </label>
+                    {!! Form::select('id_departamento', $departamentos, null, ['placeholder' => 'Seleccione Departamento', 'class' => 'form-control', 'id' => 'selectDepartamento']) !!} 
+                </div>
 
             </div>
-            <div class="d-flex button-group">
+
+            <div class="d-flex button-group m-3">
                 <div >
-                    <button type="button" id="buscar" class="btn btn-primary">Buscar</button>
+                    <button type="button" id="buscar" class="btn btn-primary m-2">Buscar</button>
                 </div>
 
                 <div >
-                    <button type="button" id="limpiar" class="btn btn-primary">Limpiar</button>
+                    <button type="button" id="limpiar" class="btn btn-primary m-2">Limpiar</button>
                 </div>
                 @can('guia.abm')
                     <div >
-                        <button type="button" id="btn-nuevo" class="btn btn-primary btn-nuevo">Nsssuevo</button>
+                        <button type="button" id="btn-nuevo" class="btn btn-primary btn-nuevo m-2">Nuevo</button>
                     </div>
                 @endcan
 
             </div>
 
-            <thead>
+            <thead >
                 <tr>
                     <th >Id</th>
                     <th >Numero</th>
@@ -90,6 +94,7 @@
 
             @foreach($datos as $dato)
                 <tr id="guia-telefonica">
+                    
                     <td> {{ $dato->id }} </td>
                     <td> {{ $dato->numero }} </td>
                     <td> {{ $dato->grado_cat }} </td>
@@ -119,6 +124,8 @@
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
         <script src="{{ asset('js/datatables.min.js') }}"></script>
         <script src="https://cdn.datatables.net/rowgroup/1.4.1/js/dataTables.rowGroup.min.js"></script>
+        <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+
         <script src="js/table-filter.js"></script>
 
     </body>
