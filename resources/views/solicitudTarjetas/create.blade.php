@@ -170,11 +170,11 @@
                 console.log('Error al acceder a la cámara:', error);
                 // Puedes manejar el error de manera adecuada, por ejemplo, mostrando un mensaje al usuario
             });
-    } else {
+   /} else {
         // El navegador no es compatible con la API de getUserMedia
         console.error('El navegador no es compatible con la API de getUserMedia');
         // Puedes manejar esta situación de manera adecuada, por ejemplo, mostrando un mensaje al usuario
-    }
+   }
 
 
     });

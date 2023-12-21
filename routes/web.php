@@ -39,10 +39,10 @@ Route::resource('guiatelefonica', GuiaTelefonicaController::class);
 
 Route::get('/solicitar-email', [EmailController::class, 'showForm'])->name('solicitar.email');
 Route::post('/guardar-email', [EmailController::class, 'store'])->name('guardar.email');
-Route::get('/sifie', function () {
-    $sifiePath = base_path('sifie/index.php');
+Route::get('/sifiex', function () {
+    $sifiePath = base_path('public/efectos/efectos/index.php');
     $user = auth()->user();
-
+//return ("dfdsf");
     // Guarda el usuario en la sesión?
     Session::put('usuario', $user->username);
 
@@ -50,7 +50,8 @@ Route::get('/sifie', function () {
     // Verifica si el archivo index.php en la carpeta sifie existe
     if (file_exists($sifiePath)) {
         // Redirige al proyecto en PHP puro
-        return redirect('../sifie/bd/loginLDAP.php?usuario='.session('usuario').'');
+//return("CHAU");      
+  return redirect('efectos/bd/loginLDAP.php?usuario='.session('usuario').'');
     } else {
         // Manejar la situación en la que el archivo no existe
         return response('El archivo index.php no existe en la carpeta sifie.', 404);
