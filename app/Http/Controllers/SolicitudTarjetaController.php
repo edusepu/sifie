@@ -13,12 +13,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
-use Intervention\Image\ImageManager;
-use Intervention\Image\Drivers\Imagick\Driver;
-//use Intervention\Image\ImageManagerStatic as Image;
-//use Intervention\Image\Laravel\Facades\Image;
-use Intervention\Image\Laravel\Facades\Image;
-
 
 class SolicitudTarjetaController extends Controller
 {
@@ -111,30 +105,7 @@ class SolicitudTarjetaController extends Controller
               $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
               $imageName = $solicitud->dni . '.jpg'; // Puedes ajustar la extensión según el tipo de imagen que estés recibiendo
               $rutaCarpeta = 'public/fotos/';
-
-              $image = imagecreatefromstring($imageData);
-              $exif = exif_read_data('data://image/jpeg;base64,' . base64_encode($imageData));
-                if (!empty($exif['Orientation'])) {
-                    switch ($exif['Orientation']) {
-                        case 3:
-                            $image = imagerotate($image, 180, 0);
-                            break;
-                        case 6:
-                            $image = imagerotate($image, -90, 0);
-                            break;
-                        case 8:
-                            $image = imagerotate($image, 90, 0);
-                            break;
-                    }
-                }
-              $compressedImagePath = storage_path($imageName);
-              imagejpeg($image, $compressedImagePath, 60);
-              Storage::put($rutaCarpeta . $imageName, file_get_contents($compressedImagePath));
-
-
-
-
-          //    Storage::put($rutaCarpeta . $imageName, $imageData);
+              Storage::put($rutaCarpeta . $imageName, $imageData);
 
             DB::commit();
             $mensaje = "Se ha registrado correctamente su solicitud de Tarjeta de Ingreso.
@@ -245,34 +216,11 @@ class SolicitudTarjetaController extends Controller
             }
 
             if($request->input('image')!=null){
-                /* $base64Image = $request->input('image');
+                $base64Image = $request->input('image');
                 $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
                 $imageName = $solicitud->dni . '.jpg';
                 $rutaCarpeta = 'public/fotos/';
-                Storage::put($rutaCarpeta . $imageName, $imageData); */
-                $base64Image = $request->input('image');
-                $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
-                $imageName = $solicitud->dni . '.jpg'; // Puedes ajustar la extensión según el tipo de imagen que estés recibiendo
-                $rutaCarpeta = 'public/fotos/';
-
-                $image = imagecreatefromstring($imageData);
-                $exif = exif_read_data('data://image/jpeg;base64,' . base64_encode($imageData));
-                  if (!empty($exif['Orientation'])) {
-                      switch ($exif['Orientation']) {
-                          case 3:
-                              $image = imagerotate($image, 180, 0);
-                              break;
-                          case 6:
-                              $image = imagerotate($image, -90, 0);
-                              break;
-                          case 8:
-                              $image = imagerotate($image, 90, 0);
-                              break;
-                      }
-                  }
-                $compressedImagePath = storage_path($imageName);
-                imagejpeg($image, $compressedImagePath, 60);
-                Storage::put($rutaCarpeta . $imageName, file_get_contents($compressedImagePath));
+                Storage::put($rutaCarpeta . $imageName, $imageData);
             }
 
             DB::commit();
@@ -292,7 +240,7 @@ class SolicitudTarjetaController extends Controller
     {
         $solicitud = SolicitudTarjeta::find($id);
         $solicitud->update(['activo' => 0]);
-        return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud ELIMINADA con éxito.');
+        return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud ELIMINADA con éxito.'); 
 
     }
 
