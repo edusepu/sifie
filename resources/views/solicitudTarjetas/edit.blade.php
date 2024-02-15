@@ -66,7 +66,7 @@
                             <div class="" style="text-align: center">
                                 <br/>
                                 <div id="results">
-                                    <img src="{{ asset('storage/fotos/'.$data->id.'.jpg') }}" alt="Usuario" style="width: 50%;">
+                                    <img src="{{ asset('storage/fotos/'.$data->dni.'.jpg') }}" alt="Usuario" style="width: 50%;">
                                 </div>
                                 <button type="button" class="btn btn-primary m-2" data-toggle="modal" data-target="#camaraModal">
                                     Capturar Foto

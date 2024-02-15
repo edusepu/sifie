@@ -13,13 +13,19 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
+use Intervention\Image\ImageManager;
+use Intervention\Image\Drivers\Imagick\Driver;
+//use Intervention\Image\ImageManagerStatic as Image;
+//use Intervention\Image\Laravel\Facades\Image;
+use Intervention\Image\Laravel\Facades\Image;
+
 
 class SolicitudTarjetaController extends Controller
 {
     public function __construct() {
         $this->middleware('can:tarjetas.ver')->only('index');
         $this->middleware('can:tarjetas.abm')->only('create', 'store', 'edit', 'update');
-        
+
 
     }
     /**
@@ -93,18 +99,42 @@ class SolicitudTarjetaController extends Controller
 
             $solicitud = new SolicitudTarjeta(); //forma correcta
             $solicitud->fill($request->except('ticket'));
+            //dd($solicitud);
             $solicitud->save();
             if ($request->hasFile('ticket')) {
                 $ticket = $request->file('ticket');
-                $nombreticket = $solicitud->id . '.' . $ticket->getClientOriginalExtension();
+                $nombreticket = $solicitud->dni . '.' . $ticket->getClientOriginalExtension();
                 $ticket->move(storage_path('app/public/recibos'), $nombreticket);
 
             }
               $base64Image = $request->input('image');
               $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
-              $imageName = $solicitud->id . '.jpg'; // Puedes ajustar la extensión según el tipo de imagen que estés recibiendo
+              $imageName = $solicitud->dni . '.jpg'; // Puedes ajustar la extensión según el tipo de imagen que estés recibiendo
               $rutaCarpeta = 'public/fotos/';
-              Storage::put($rutaCarpeta . $imageName, $imageData);
+
+              $image = imagecreatefromstring($imageData);
+              $exif = exif_read_data('data://image/jpeg;base64,' . base64_encode($imageData));
+                if (!empty($exif['Orientation'])) {
+                    switch ($exif['Orientation']) {
+                        case 3:
+                            $image = imagerotate($image, 180, 0);
+                            break;
+                        case 6:
+                            $image = imagerotate($image, -90, 0);
+                            break;
+                        case 8:
+                            $image = imagerotate($image, 90, 0);
+                            break;
+                    }
+                }
+              $compressedImagePath = storage_path($imageName);
+              imagejpeg($image, $compressedImagePath, 60);
+              Storage::put($rutaCarpeta . $imageName, file_get_contents($compressedImagePath));
+
+
+
+
+          //    Storage::put($rutaCarpeta . $imageName, $imageData);
 
             DB::commit();
             $mensaje = "Se ha registrado correctamente su solicitud de Tarjeta de Ingreso.
@@ -210,16 +240,39 @@ class SolicitudTarjetaController extends Controller
             $solicitud->update($request->input());
             if ($request->hasFile('ticket')) {
                 $ticket = $request->file('ticket');
-                $nombreticket = $solicitud->id . '.' . $ticket->getClientOriginalExtension();
+                $nombreticket = $solicitud->dni . '.' . $ticket->getClientOriginalExtension();
                 $ticket->move(storage_path('app/public/recibos'), $nombreticket);
             }
 
             if($request->input('image')!=null){
+                /* $base64Image = $request->input('image');
+                $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
+                $imageName = $solicitud->dni . '.jpg';
+                $rutaCarpeta = 'public/fotos/';
+                Storage::put($rutaCarpeta . $imageName, $imageData); */
                 $base64Image = $request->input('image');
                 $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
-                $imageName = $solicitud->id . '.jpg';
+                $imageName = $solicitud->dni . '.jpg'; // Puedes ajustar la extensión según el tipo de imagen que estés recibiendo
                 $rutaCarpeta = 'public/fotos/';
-                Storage::put($rutaCarpeta . $imageName, $imageData);
+
+                $image = imagecreatefromstring($imageData);
+                $exif = exif_read_data('data://image/jpeg;base64,' . base64_encode($imageData));
+                  if (!empty($exif['Orientation'])) {
+                      switch ($exif['Orientation']) {
+                          case 3:
+                              $image = imagerotate($image, 180, 0);
+                              break;
+                          case 6:
+                              $image = imagerotate($image, -90, 0);
+                              break;
+                          case 8:
+                              $image = imagerotate($image, 90, 0);
+                              break;
+                      }
+                  }
+                $compressedImagePath = storage_path($imageName);
+                imagejpeg($image, $compressedImagePath, 60);
+                Storage::put($rutaCarpeta . $imageName, file_get_contents($compressedImagePath));
             }
 
             DB::commit();
@@ -377,7 +430,7 @@ class SolicitudTarjetaController extends Controller
             $encoded_image = explode(",", $imagenBase64)[1];
             $decoded_image = base64_decode($encoded_image);
             $rutaCarpeta = 'public/firmas/';
-            $nombreArchivo = 'firma_' . $tarjeta->id . '.png';
+            $nombreArchivo = 'firma_' . $tarjeta->dni . '.png';
             Storage::put($rutaCarpeta.'/' . $nombreArchivo, $decoded_image);
         }
     }

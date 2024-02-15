@@ -1,5 +1,5 @@
 <div class="modal-body">
-@if (isset($data)) 
+@if (isset($data))
     <div class="card">
         <div>
             <div class="card-header" style=" color: #eeeeee;   background-color: {{$data ? $data->estado->color:''}};">
@@ -9,12 +9,12 @@
             <div class="card-body">
                 <div class="row justify-content-center align-items-center" style="text-align: center">
                     <div class="col-6">
-                        <img src="{{ asset('storage/fotos/'.$data->id.'.jpg') }}" alt="Usuario" style="width: 100%;">
+                        <img src="{{ asset('storage/fotos/'.$data->dni.'.jpg') }}" alt="Usuario" style="width: 100%;">
                     </div>
-                    @if(file_exists(public_path('storage/firmas/firma_' . $data->id . '.png')))
+                    @if(file_exists(public_path('storage/firmas/firma_' . $data->dni . '.png')))
                         <div class="col-6" style="border: 1px solid black; padding: 10px;">
                             <strong>Firma</strong>
-                            <img src="{{ asset('storage/firmas/firma_'.$data->id.'.png') }}" alt="Usuario" style="width: 100%;">
+                            <img src="{{ asset('storage/firmas/firma_'.$data->dni.'.png') }}" alt="Usuario" style="width: 100%;">
                         </div>
                     @endif
                 </div>
