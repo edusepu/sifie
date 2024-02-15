@@ -179,7 +179,7 @@
 
     });
     function take_snapshot() {
-    // Verificar si Webcam está adjunta antes de tomar una instantánea
+         // Verificar si Webcam está adjunta antes de tomar una instantánea
         if (Webcam && Webcam.loaded) {
             Webcam.snap(function (data_uri) {
                 $(".image-tag").val(data_uri);
