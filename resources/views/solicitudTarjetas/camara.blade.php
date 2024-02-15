@@ -33,7 +33,7 @@
         document.getElementById('fileInput').click();
     }
 
-    document.getElementById('fileInput').addEventListener('change', function (e) {
+    /* document.getElementById('fileInput').addEventListener('change', function (e) {
         var file = e.target.files[0];
 
         if (file) {
@@ -45,7 +45,52 @@
             };
             reader.readAsDataURL(file);
         }
+    }); */
+    document.getElementById('fileInput').addEventListener('change', function (e) {
+        var file = e.target.files[0];
+
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function (event) {
+                var img = new Image();
+                img.src = event.target.result;
+
+                img.onload = function () {
+                    var canvas = document.createElement('canvas');
+                    var ctx = canvas.getContext('2d');
+
+                    var MAX_WIDTH = 600; // Define el ancho máximo deseado
+                    var MAX_HEIGHT = 800; // Define el alto máximo deseado
+                    var width = img.width;
+                    var height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                    } else {
+                        if (height > MAX_HEIGHT) {
+                            width *= MAX_HEIGHT / height;
+                            height = MAX_HEIGHT;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    var resizedImage = canvas.toDataURL('image/jpeg'); // Cambia 'image/jpeg' al formato deseado
+
+                    document.getElementById('results').innerHTML = '<img src="' + resizedImage + '" alt="Usuario" style="width: 50%;">';
+                    document.getElementById('image').value = resizedImage;
+                    $('#camaraModal').modal('hide');
+                };
+            };
+            reader.readAsDataURL(file);
+        }
     });
+
 </script>
 
 
