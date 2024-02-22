@@ -105,6 +105,7 @@ class SolicitudTarjetaController extends Controller
               $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
               $imageName = $solicitud->dni . '.jpg'; // Puedes ajustar la extensión según el tipo de imagen que estés recibiendo
               $rutaCarpeta = 'public/fotos/';
+            //  dd($imageData);
               Storage::put($rutaCarpeta . $imageName, $imageData);
 
             DB::commit();
@@ -240,7 +241,7 @@ class SolicitudTarjetaController extends Controller
     {
         $solicitud = SolicitudTarjeta::find($id);
         $solicitud->update(['activo' => 0]);
-        return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud ELIMINADA con éxito.'); 
+        return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud ELIMINADA con éxito.');
 
     }
 
@@ -343,7 +344,8 @@ class SolicitudTarjetaController extends Controller
         }
 
         $mensaje = "Su Tarjeta de Ingreso a la Facultad de Ingeniería del Ejército ya está lista para retirar.
-        Puede pasar por el Departamento Ingresos";
+        Puede pasar por la misma oficina donde la gestionó, los días martes y miércoles de 08:00 a 20:00 hs.";
+
         Mail::to($email)->send(new SolicitanteTarjeta($tarjeta, $mensaje));
         return redirect()->route('solicitudTarjeta.index')->with('success', 'Tarjeta Lista para retirar.');
     }

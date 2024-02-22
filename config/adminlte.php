@@ -361,7 +361,7 @@ return [
             'icon'    => 'fa fa-list-alt',
             'url'  => 'solicitudTarjeta',
             'can' => 'tarjetas.ver',
-            'label'       => 4,
+          /*   'label'       => 4, */
             'label_color' => 'success',
         ],
 
