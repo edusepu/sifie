@@ -36,12 +36,18 @@
                     <strong>Celular:</strong> {{ $data->celular }}
                 </div>
                 <div>
+                    @if($data->nro_tarjeta)
+                        <strong>Nro. Tarjeta:</strong> {{ $data->nro_tarjeta }}
+                    @endif
+                </div>
+                <div>
                   {{--   <a href="{{ route('descargar.foto', ['dni' => $data->dni]) }}" class="btn btn-primary">Descargar Foto</a> --}}
                     @if(Storage::disk('public')->exists('recibos/' . $data->dni . '.pdf'))
                         <strong>REPOSICIÓN</strong>
-                        <a href="{{ route('descargar.recibo', ['dni' => $data->dni]) }}" class="btn btn-primary">Comprobante de Pago</a>
+                        <a href="{{ route('descargar.recibo', ['dni' => $data->dni]) }}" class="btn btn-sm btn-primary">Comprobante de Pago</a>
                     @endif
                 </div>
+
             </div>
 
         </div>
@@ -62,9 +68,17 @@
             @endif
         @endcan
         @can('tarjetas.imprimir')
+        <div>
             @if ($data->estado_id==3)
-                {!! link_to_route('tarjeta.confirmar-impresion', 'Tarjeta Lista', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+            {!! Form::open(['route' => 'tarjeta.confirmar-impresion']) !!}
+                {!! Form::label('nro_tarjeta', 'Número de Tarjeta:') !!}
+                {!! Form::text('nro_tarjeta', null,) !!}
+                {!! Form::hidden('id', $data->id) !!}
+{{--                             {!! link_to_route('tarjeta.confirmar-impresion', 'Tarjeta Lista', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+--}}                            {!! Form::submit('Tarjeta Lista', ['class' => 'btn btn-primary']) !!}
+            {!! Form::close() !!}
             @endif
+        </div>
         @endcan
         <div>
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>

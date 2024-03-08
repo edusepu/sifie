@@ -321,14 +321,15 @@ class SolicitudTarjetaController extends Controller
         return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud Rechazada.');
     }
 
-    public function confirmarImpresion(string $id)
+    public function confirmarImpresion(Request $request)
     {
-        $tarjeta = SolicitudTarjeta::find($id);
-
+        $tarjeta = SolicitudTarjeta::find($request->input('id'));
         if (!$tarjeta) {
             return back()->withErrors('Error');
         }
+      //  dd($request->input('id'));
         $email = $tarjeta->email;
+        $tarjeta->nro_tarjeta = $request->input('nro_tarjeta');
         $tarjeta->estado_id = 5;
         $tarjeta->save();
         $usuariosImpresion = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')

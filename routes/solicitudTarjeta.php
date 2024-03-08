@@ -23,6 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('tarjeta.confirmar/{id}', [SolicitudTarjetaController::class,'confirmar'])->name('tarjeta.confirmar');
     Route::get('tarjeta.rechazar/{id}', [SolicitudTarjetaController::class,'rechazar'])->name('tarjeta.rechazar');
     Route::get('tarjeta.confirmar-impresion/{id}', [SolicitudTarjetaController::class,'confirmarImpresion'])->name('tarjeta.confirmar-impresion');
+    Route::post('tarjeta.confirmar-impresion', [SolicitudTarjetaController::class,'confirmarImpresion'])->name('tarjeta.confirmar-impresion');
     Route::get('tarjeta.entregar/{id}', [SolicitudTarjetaController::class,'entregar'])->name('tarjeta.entregar');
     Route::get('tarjeta.recibir/{id}', [SolicitudTarjetaController::class,'recibir'])->name('tarjeta.recibir');
     Route::any('tarjeta.firmar/{id}', [SolicitudTarjetaController::class,'firmar'])->name('tarjeta.firmar');
