@@ -9,7 +9,9 @@
             <div class="card-body">
                 <div class="row justify-content-center align-items-center" style="text-align: center">
                     <div class="col-6">
+                        <a href="{{ route('descargar.foto', ['dni' => $data->dni]) }}">
                         <img src="{{ asset('storage/fotos/'.$data->dni.'.jpg') }}" alt="Usuario" style="width: 100%;">
+                        </a>
                     </div>
                     @if(file_exists(public_path('storage/firmas/firma_' . $data->dni . '.png')))
                         <div class="col-6" style="border: 1px solid black; padding: 10px;">
@@ -32,6 +34,13 @@
                 </div>
                 <div>
                     <strong>Celular:</strong> {{ $data->celular }}
+                </div>
+                <div>
+                  {{--   <a href="{{ route('descargar.foto', ['dni' => $data->dni]) }}" class="btn btn-primary">Descargar Foto</a> --}}
+                    @if(Storage::disk('public')->exists('recibos/' . $data->dni . '.pdf'))
+                        <strong>REPOSICIÓN</strong>
+                        <a href="{{ route('descargar.recibo', ['dni' => $data->dni]) }}" class="btn btn-primary">Comprobante de Pago</a>
+                    @endif
                 </div>
             </div>
 

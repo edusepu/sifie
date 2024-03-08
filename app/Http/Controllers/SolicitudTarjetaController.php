@@ -400,4 +400,16 @@ class SolicitudTarjetaController extends Controller
         }
 
     }
+    public function descargarFoto($dni)
+    {
+        $fotoPath = storage_path('app/public/fotos/' . $dni . '.jpg');
+        return response()->download($fotoPath);
+    }
+
+    public function descargarRecibo($dni)
+    {
+        $reciboPath = storage_path('app/public/recibos/' . $dni . '.pdf');
+        return response()->download($reciboPath);
+    }
+
 }

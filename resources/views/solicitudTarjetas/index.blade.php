@@ -41,6 +41,7 @@
                 <thead class="text-sm">
                     <tr>
                         <th class="p-3">{{ __('Nro') }}</th>
+                        <th class="p-3">{{ __('Tipo') }}</th>
                         <th class="p-3">{{ __('Nombre y Apellido') }}</th>
                         <th class="p-3">{{ __('DNI') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
@@ -51,6 +52,7 @@
                     @foreach ($datos as $data)
                     <tr>
                             <td class="">{{ $data->id }}</td>
+                            <td>{{ $data->tipoPersona->descripcion }}</td>
                             <td>{{ $data->grado ? $data->grado->abreviatura : '' }} {{ $data->nombre }}  {{ $data->apellido }}</td>
                                 <td before={{ __('DNI') . ':' }}>
                                     {{ $data->dni }}</td>
@@ -87,7 +89,7 @@
             </table>
         </div>
     </div>
-    
+
     @include('layouts.modalCreate', ['titulo' => 'Nuevo Grado', 'vista' => 'solicitudTarjetas.show'])
     <div id="modal-edit-content"></div>
 
