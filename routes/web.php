@@ -75,4 +75,4 @@ Route::get('/guardiax', function () {
         // Manejar la situación en la que el archivo no existe
         return response('El archivo index.php no existe en la carpeta sifie.', 404);
     }
-})->name('sifie.index');
+})->name('sifie.guardia');
