@@ -36,7 +36,16 @@
                                                 </div>
                                             </div>
                                         </a>
+                                        <div class="col-md-4">
+                                            <a href="{{ route('sifie.guardia') }}" class="card-link">
 
+                                            <div class="card">
+
+                                                <div class="card-body">
+                                                    GUARDIA
+                                                </div>
+                                            </div>
+                                        </a>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="card">
