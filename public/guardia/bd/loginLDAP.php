@@ -81,11 +81,11 @@ $data = null;
     foreach ($data as $row => $link) {
         $usuarios[$row] = $link['tipo'];
         $rol = $link['tipo'];
-        $cargos = $link['cargos'];
-        $fundacion = $link['fundacion'];
-        $proyecto = $link['proyecto'];
+      //  $cargos = $link['cargos'];
+      //  $fundacion = $link['fundacion'];
+     //   $proyecto = $link['proyecto'];
         $rolG =  $link['guardia'];
-        $rolTV = $link['tv'];
+     //   $rolTV = $link['tv'];
 
     }
 
