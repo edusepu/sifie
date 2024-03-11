@@ -32,7 +32,7 @@
                                             <div class="card">
 
                                                 <div class="card-body">
-                                                    SISTEMA DE EFECTOS
+                                                    SISTEMA DE EFECTOSsssss
                                                 </div>
                                             </div>
                                         </a>
