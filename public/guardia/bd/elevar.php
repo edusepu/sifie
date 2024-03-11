@@ -3,7 +3,7 @@ include_once '../bd/conexion.php';
 
 $objeto = new Conexion();
 $conexion = $objeto->Conectar();
-// Recepción de los datos enviados mediante POST desde el JS   
+// Recepción de los datos enviados mediante POST desde el JS
 
 $fechaElevar = (isset($_POST['fechaElevar'])) ? $_POST['fechaElevar'] : '';
 $idPlanilla = (isset($_POST['idPlanilla'])) ? $_POST['idPlanilla'] : '';
@@ -17,9 +17,9 @@ $opcion = (isset($_POST['opcion'])) ? $_POST['opcion'] : '';
 $cer = (isset($_POST['cer'])) ? $_POST['cer'] : '';
 
 $idPlanilla = (isset($_POST['idPlanilla'])) ? $_POST['idPlanilla'] : '';
-$aux = (isset($_POST['aux'])) ? $_POST['gradoAux']." ".$_POST['aux'] : '';
-$jGu = (isset($_POST['jGu'])) ? $_POST['gradoJ']." ".$_POST['jGu'] : '';
-$ofSer = (isset($_POST['ofSer'])) ? $_POST['gradoOf']." ".$_POST['ofSer'] : '';
+$aux = (isset($_POST['aux'])) ? ''." ".$_POST['aux'] : '';
+$jGu = (isset($_POST['jGu'])) ? ''." ".$_POST['jGu'] : '';
+$ofSer = (isset($_POST['ofSer'])) ? ''." ".$_POST['ofSer'] : '';
 
 
 switch ($opcion) {
