@@ -8,8 +8,8 @@ $conexion = $objeto->Conectar();
 $fechaElevar = (isset($_POST['fechaElevar'])) ? $_POST['fechaElevar'] : '';
 $idPlanilla = (isset($_POST['idPlanilla'])) ? $_POST['idPlanilla'] : '';
 
-echo "fecha: ". $fechaElevar;
-echo "<br>nroPlanilla: ". $idPlanilla;
+//echo "fecha: ". $fechaElevar;
+//echo "<br>nroPlanilla: ". $idPlanilla;
 
 //$opcion=1;
 $estado = (isset($_POST['estado'])) ? $_POST['estado'] : '';
