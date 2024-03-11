@@ -5,8 +5,8 @@
             define('servidor', 'db');
             define('nombre_bd', 'efectos');
             //define('usuario', 'root');
-            define('usuario', 'root');
-            define('password', '');
+            define('usuario', 'sepu');
+            define('password', '1q2w3e4r');
             //define('password', '');
             $opciones = array(PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8');
             try{
