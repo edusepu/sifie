@@ -96,12 +96,12 @@ $data = null;
         $_SESSION["g_usuario"] = $username;
         $_SESSION["s_rol"] = $rol; //rol para el sistema de efectos
         $_SESSION["g_rol"] = $rolG; //rol para sistema de la guardia
-        $_SESSION["cargos"] = $cargos;
-        $_SESSION["fundacion"] = $fundacion;
-        $_SESSION["proyecto"] = $proyecto;
+     //   $_SESSION["cargos"] = $cargos;
+     //   $_SESSION["fundacion"] = $fundacion;
+     //   $_SESSION["proyecto"] = $proyecto;
         $_SESSION["tipologin"] = 1;//con usuario de dominio
         $_SESSION["nombre"] = $username;
-        $_SESSION["rolTV"] = $rolTV;
+     //   $_SESSION["rolTV"] = $rolTV;
     }else{
         $_SESSION["s_usuario"] = null;
         $_SESSION["g_usuario"] = null;
