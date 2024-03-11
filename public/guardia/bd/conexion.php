@@ -1,14 +1,15 @@
 <?php
     class Conexion{
         public static function Conectar() {
-            if (!defined('servidor')) define('servidor', 'localhost');
+            if (!defined('servidor')) define('servidor', '10.24.41.111');
             if (!defined('nombre_bd')) define('nombre_bd', 'guardia');
          //   if (!defined('usuario')) define('usuario', 'root');
          //   if (!defined('password')) define('password', '');
-            define('usuario', 'sepu');
-            define('password', '1q2w3e4r');
+            define('usuario', 'root');
+            define('password', 'B4rr0t4r4n');
 
             $opciones = array(PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8');
+            dd("mysql:host=".servidor."; dbname=".nombre_bd, usuario, password, $opciones);
             try{
                 $conexion = new PDO("mysql:host=".servidor."; dbname=".nombre_bd, usuario, password, $opciones);
                 return $conexion;
