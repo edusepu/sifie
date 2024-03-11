@@ -8,7 +8,7 @@ if(isset($_GET['id'])){
     echo "con id";
     header("Location: efectos/detalle.php?id=".$_GET['id']);
 }else{
-    echo "sin id";
+  //  echo "sin id";
     header("Location: index.php");
 }
 //header("Location: ".$_SESSION["url"]);
