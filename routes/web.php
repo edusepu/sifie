@@ -50,8 +50,27 @@ Route::get('/sifiex', function () {
     // Verifica si el archivo index.php en la carpeta sifie existe
     if (file_exists($sifiePath)) {
         // Redirige al proyecto en PHP puro
-//return("CHAU");      
+//return("CHAU");
   return redirect('efectos/bd/loginLDAP.php?usuario='.session('usuario').'');
+    } else {
+        // Manejar la situación en la que el archivo no existe
+        return response('El archivo index.php no existe en la carpeta sifie.', 404);
+    }
+})->name('sifie.index');
+
+Route::get('/guardiax', function () {
+    $sifiePath = base_path('public/guardia/index.php');
+    $user = auth()->user();
+//return ("dfdsf");
+    // Guarda el usuario en la sesión?
+    Session::put('usuario', $user->username);
+
+//dd(session('usuario'));
+    // Verifica si el archivo index.php en la carpeta sifie existe
+    if (file_exists($sifiePath)) {
+        // Redirige al proyecto en PHP puro
+//return("CHAU");
+  return redirect('guardia/bd/loginLDAP.php?usuario='.session('usuario').'');
     } else {
         // Manejar la situación en la que el archivo no existe
         return response('El archivo index.php no existe en la carpeta sifie.', 404);
