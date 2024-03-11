@@ -2,7 +2,7 @@
     class Conexion{
         public static function Conectar() {
             if (!defined('servidor')) define('servidor', 'db');
-            if (!defined('nombre_bd')) define('nombre_bd', 'guardia');
+            if (!defined('nombre_bd')) define('nombre_bd', 'efectos');
          //   if (!defined('usuario')) define('usuario', 'root');
          //   if (!defined('password')) define('password', '');
             define('usuario', 'root');
