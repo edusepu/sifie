@@ -45,7 +45,14 @@ if(isset($_SESSION["g_usuario"]) && $_SESSION["g_usuario"] !== null){
 
   <!-- Page Wrapper -->
   <div id="wrapper">
-
+  <a class="sidebar-brand d-flex align-items-center justify-content-center" href="../../">
+            <!--  <div class="sidebar-brand    -icon rotate-n-15">-->
+            <div>
+                <img src="img/logoBlanco.ico" style="background: #E8F0FE; border-radius: 50%; max-height: 50px;">
+                <img class="" style=" height: 50px;" src="img/Logo_FIE_hor.png">
+            </div>
+            <!--<div class="sidebar-brand-text mx-3">Logo_FIE_hor</div>-->
+        </a>
     <!-- Sidebar -->
 <!--    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">-->
 <!---->
