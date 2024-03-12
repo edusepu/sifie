@@ -20,7 +20,7 @@
 
         <link rel="stylesheet" href="bootstrap/css/bootstrap.min.css">
         <link rel="stylesheet" href="css/estilos.css">
-        <link rel="stylesheet" href="plugins/sweetalert2/sweetalert2.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.6/dist/sweetalert2.min.css">
         <link rel="stylesheet" type="text/css" href="../../efectos/fuentes/iconic/css/material-design-iconic-font.min.css">
     </head>
 
@@ -69,7 +69,7 @@
      <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
      <script src="bootstrap/js/bootstrap.min.js"></script>
 
-     <script src="plugins/sweetalert2/sweetalert2.all.min.js"></script>
+     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.6/dist/sweetalert2.all.min.js"></script>
      <script src="js/codigo.js"></script>
     </body>
 </html>
