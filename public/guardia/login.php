@@ -18,8 +18,8 @@
         <title>Sistema de Efectos</title>
         <link rel="shortcut icon" href="../efectos/imagenes/icono.ico">
 
-        <link rel="stylesheet" href="/guardia/css/bootstrap.min.css">
-        <link rel="stylesheet" href="/guardia/css/estilos.css">
+        <link rel="stylesheet" href="../efectos/css/bootstrap.min.css">
+        <link rel="stylesheet" href="../efectos/css/estilos.css">
         <link rel="stylesheet" href="/efectos/plugins/sweetalert2/sweetalert2.min.css">
         <link rel="stylesheet" type="text/css" href="../efectos/fuentes/iconic/css/material-design-iconic-font.min.css">
     </head>
