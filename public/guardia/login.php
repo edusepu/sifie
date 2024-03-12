@@ -18,12 +18,12 @@
         <title>Sistema de Efectos</title>
         <link rel="shortcut icon" href="imagenes/icono.ico">
 
-        <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-        <link rel="stylesheet" href="../css/estilos.css">
-        <link rel="stylesheet" href="../plugins/sweetalert2/sweetalert2.min.css">
+        <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
+        <link rel="stylesheet" href="/css/estilos.css">
+        <link rel="stylesheet" href="/plugins/sweetalert2/sweetalert2.min.css">
         <link rel="stylesheet" type="text/css" href="../fuentes/iconic/css/material-design-iconic-font.min.css">
     </head>
-    
+
     <body>
       <div class="container-login">
         <div class="wrap-login">
@@ -63,9 +63,9 @@
                 </div>
             </form>
         </div>
-    </div>     
-        
-        
+    </div>
+
+
      <script src="../jquery/jquery-3.3.1.min.js"></script>
      <script src="../bootstrap/js/bootstrap.min.js"></script>
 
