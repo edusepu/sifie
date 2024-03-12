@@ -1,10 +1,15 @@
 <?php
 session_start();
- //   var_dump($_SESSION);
-if($_SESSION["g_usuario"] === null){
-      header("Location: login.php");
+
+if(isset($_SESSION["g_usuario"]) && $_SESSION["g_usuario"] !== null){
+    // La clave "g_usuario" existe en $_SESSION y no es null
+    // Tu código aquí
+} else {
+    // La clave "g_usuario" no existe en $_SESSION o es null
+    header("Location: login.php");
+    exit(); // Termina la ejecución del script después de redirigir
 }
-//var_dump($_SESSION);
+
 ?>
 
 <!DOCTYPE html>
