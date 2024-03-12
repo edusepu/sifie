@@ -16,19 +16,19 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <title>Sistema de Efectos</title>
-        <link rel="shortcut icon" href="../efectos/imagenes/icono.ico">
+        <link rel="shortcut icon" href="imagenes/icono.ico">
 
-        <link rel="stylesheet" href="../efectos/css/bootstrap.min.css">
-        <link rel="stylesheet" href="../efectos/css/estilos.css">
-        <link rel="stylesheet" href="/efectos/plugins/sweetalert2/sweetalert2.min.css">
-        <link rel="stylesheet" type="text/css" href="../efectos/fuentes/iconic/css/material-design-iconic-font.min.css">
+        <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
+        <link rel="stylesheet" href="../css/estilos.css">
+        <link rel="stylesheet" href="../plugins/sweetalert2/sweetalert2.min.css">
+        <link rel="stylesheet" type="text/css" href="../fuentes/iconic/css/material-design-iconic-font.min.css">
     </head>
 
     <body>
       <div class="container-login">
         <div class="wrap-login">
             <div style="text-align: center;position: relative; top: -50px;">
-                <img src="../../efectos/imagenes/logoBlanco.ico"  style="background: #E8F0FE; border-radius: 50%; max-height: 130px;">
+                <img src="../imagenes/logoBlanco.ico"  style="background: #E8F0FE; border-radius: 50%; max-height: 130px;">
                 <!-- <img src="imagenes/EST.png" width="50%"> -->
 
             </div>
@@ -66,10 +66,10 @@
     </div>
 
 
-     <script src="../../efectos/jquery/jquery-3.3.1.min.js"></script>
-     <script src="../../efectos/bootstrap/js/bootstrap.min.js"></script>
+     <script src="../jquery/jquery-3.3.1.min.js"></script>
+     <script src="../bootstrap/js/bootstrap.min.js"></script>
 
-     <script src="../../efectos/plugins/sweetalert2/sweetalert2.all.min.js"></script>
-     <script src="../efectos/js/codigo.js"></script>
+     <script src="../plugins/sweetalert2/sweetalert2.all.min.js"></script>
+     <script src="js/codigo.js"></script>
     </body>
 </html>

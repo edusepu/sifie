@@ -32,7 +32,7 @@
                                             <div class="card">
 
                                                 <div class="card-body">
-                                                    SISTEMA DE EFECTOSsssss
+                                                    SISTEMA DE EFECTOS
                                                 </div>
                                             </div>
                                         </a>
@@ -47,13 +47,13 @@
                                             </div>
                                         </a>
                                         </div>
-                                        <div class="col-md-4">
+                                        {{-- <div class="col-md-4">
                                             <div class="card">
                                                 <div class="card-body">
                                                     GUÍA TELEFONICA
                                                 </div>
                                             </div>
-                                        </div>
+                                        </div> --}}
                                     </div>
 
                                 </div>
