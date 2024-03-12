@@ -66,8 +66,8 @@
     </div>
 
 
-     <script src="../jquery/jquery-3.3.1.min.js"></script>
-     <script src="../bootstrap/js/bootstrap.min.js"></script>
+     <script src="/jquery/jquery-3.3.1.min.js"></script>
+     <script src="/bootstrap/js/bootstrap.min.js"></script>
 
      <script src="../plugins/sweetalert2/sweetalert2.all.min.js"></script>
      <script src="js/codigo.js"></script>
