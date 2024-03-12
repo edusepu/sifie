@@ -1,6 +1,6 @@
 <?php
 session_start();
-    var_dump($_SESSION);exit;
+ //   var_dump($_SESSION);
 if($_SESSION["g_usuario"] === null){
       header("Location: login.php");
 }
