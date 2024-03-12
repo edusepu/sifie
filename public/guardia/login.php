@@ -67,9 +67,9 @@
 
 
      <script src="../../efectos/jquery/jquery-3.3.1.min.js"></script>
-     <script src="../bootstrap/js/bootstrap.min.js"></script>
+     <script src="../../efectos/bootstrap/js/bootstrap.min.js"></script>
 
-     <script src="../plugins/sweetalert2/sweetalert2.all.min.js"></script>
-     <script src="js/codigo.js"></script>
+     <script src="../../efectos/plugins/sweetalert2/sweetalert2.all.min.js"></script>
+     <script src="../efectos/js/codigo.js"></script>
     </body>
 </html>
