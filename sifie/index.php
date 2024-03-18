@@ -1,12 +1,8 @@
 <?php
 session_start();
-//echo $_SESSION["s_usuario"];
-echo "hola";e
-/* var_dump($_SESSION); */
 if($_SESSION["s_usuario"] === null){
     header("Location: login.php");
 }
-
 ?>
 <!doctype html>
 <html>

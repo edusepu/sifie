@@ -8,5 +8,5 @@ use Illuminate\Database\Eloquent\Model;
 class TarjetasEstado extends Model
 {
     use HasFactory;
-    protected $fillable = ['descripcion', 'activo'];
+    protected $fillable = ['descripcion', 'activo', 'color'];
 }

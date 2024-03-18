@@ -35,6 +35,7 @@
                     <tr>
                         <th class="p-3">{{ __('Id') }}</th>
                         <th class="p-3">{{ __('Nombre') }}</th>
+                        <th class="p-3">{{ __('Color') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
                         <th></th>
                     </tr>
@@ -46,11 +47,16 @@
                             <td before={{ __('Nombre') . ':' }}>
                                 {{ $data->descripcion }}</td>
                                 <td>
-                                @if($data->activo==0)
-                                    <span class="badge badge-danger">Eliminado</span>
-                                @else
-                                    <span class="badge badge-success">Activo</span>
-                                @endif
+                                    <div class="d-flex justify-content-center">
+                                        <div class="rounded" style="background-color: {{ $data->color }}; width: 100%; height: 20px;"></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if($data->activo==0)
+                                        <span class="badge badge-danger">Eliminado</span>
+                                    @else
+                                        <span class="badge badge-success">Activo</span>
+                                    @endif
                                 </td>
                             <td class="text-right">
                                 <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('tarjetasEstados.edit',$data->id) }}">Editar</a>
