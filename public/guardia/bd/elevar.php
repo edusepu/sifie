@@ -36,7 +36,7 @@ switch ($opcion) {
         break;
     case 3: //Elevar al J Dpto Apoyo
         $ofSer = (isset($_POST['ofSer'])) ? $_POST['gradoOf']." ".$_POST['ofSer'] : '';
-
+        dd($ofSer);
         $consulta = "UPDATE registroplanillas SET estado=4, ofSer='$ofSer', observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
         $resultado = $conexion->prepare($consulta);
         $resultado->execute();
@@ -44,10 +44,12 @@ switch ($opcion) {
         break;
     case 4: //Elevar al Vicedecano
         $ofSer = (isset($_POST['ofSer'])) ? $_POST['gradoOf']." ".$_POST['ofSer'] : '';
-        if($ofSer == ''){
-            $consulta = "UPDATE registroplanillas SET estado=5, observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
+        dump($ofSer);
+        if($ofSer == ''){dd("en blanco");
+                        $consulta = "UPDATE registroplanillas SET estado=5, observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
         }else{
             $consulta = "UPDATE registroplanillas SET estado=5, ofSer='$ofSer', observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
+       dd("guarda");
         }
         $resultado = $conexion->prepare($consulta);
         $resultado->execute();
