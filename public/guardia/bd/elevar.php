@@ -36,37 +36,34 @@ switch ($opcion) {
         break;
     case 3: //Elevar al J Dpto Apoyo
         $ofSer = (isset($_POST['ofSer'])) ? $_POST['gradoOf']." ".$_POST['ofSer'] : '';
-        var_dump($ofSer);
-      /*   $consulta = "UPDATE registroplanillas SET estado=4, ofSer='$ofSer', observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
+
+        $consulta = "UPDATE registroplanillas SET estado=4, ofSer='$ofSer', observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
         $resultado = $conexion->prepare($consulta);
         $resultado->execute();
-        $data = $resultado->fetchAll(PDO::FETCH_ASSOC); */
+        $data = $resultado->fetchAll(PDO::FETCH_ASSOC);
         break;
     case 4: //Elevar al Vicedecano
         $ofSer = (isset($_POST['ofSer'])) ? $_POST['gradoOf']." ".$_POST['ofSer'] : '';
-        var_dump($ofSer);
-        if($ofSer == ''){var_dump("en blanco");
-                        $consulta = "UPDATE registroplanillas SET estado=5, observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
+        if($ofSer == ''){
+            $consulta = "UPDATE registroplanillas SET estado=5, observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
         }else{
             $consulta = "UPDATE registroplanillas SET estado=5, ofSer='$ofSer', observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
-            var_dump("guarda");
         }
-     /*    $resultado = $conexion->prepare($consulta);
+        $resultado = $conexion->prepare($consulta);
         $resultado->execute();
-        $data = $resultado->fetchAll(PDO::FETCH_ASSOC); */
+        $data = $resultado->fetchAll(PDO::FETCH_ASSOC);
         break;
     case 5: //ELEVAR AL DECANO
         $ofSer = (isset($_POST['ofSer'])) ? $_POST['gradoOf']." ".$_POST['ofSer'] : '';
-        var_dump($ofSer);
         if($ofSer == ''){
             $consulta = "UPDATE registroplanillas SET estado=6, observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
         }else{
             $consulta = "UPDATE registroplanillas SET estado=6, ofSer='$ofSer', observacion='' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
         }
 
-      /*   $resultado = $conexion->prepare($consulta);
+        $resultado = $conexion->prepare($consulta);
         $resultado->execute();
-        $data = $resultado->fetchAll(PDO::FETCH_ASSOC); */
+        $data = $resultado->fetchAll(PDO::FETCH_ASSOC);
         break;
     case 6: //Finalizar
         $consulta = "UPDATE registroplanillas SET estado=10, observacion='DECANO DE LA FIE' WHERE idPlanilla='$idPlanilla' and fecha='$fechaElevar' ";
