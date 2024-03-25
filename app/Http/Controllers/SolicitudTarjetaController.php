@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
-use Dompdf\Dompdf;
 class SolicitudTarjetaController extends Controller
 {
     public function __construct() {
@@ -426,7 +425,7 @@ class SolicitudTarjetaController extends Controller
       //  $tarjetasSeleccionadas = $request->input('seleccionados');
         $tarjetas = SolicitudTarjeta::find($request->input('seleccionados'));
 
-        $dompdf = new Dompdf();
+       // $dompdf = new Dompdf();
         $html = '<html><body>';
 
         /* foreach ($tarjetasSeleccionadas as $id) {
@@ -442,13 +441,13 @@ class SolicitudTarjetaController extends Controller
         // Finalizar el contenido HTML
        // $html = view('solicitudTarjetas.imprimir', compact('tarjetas'))->render();
         return view('solicitudTarjetas.imprimir', compact('tarjetas'));        // Cargar el contenido HTML en Dompdf
-        $dompdf->loadHtml($html);
+   //     $dompdf->loadHtml($html);
 
         // Renderizar el PDF
-        $dompdf->render();
+     //   $dompdf->render();
 
         // Generar el PDF
-        $dompdf->stream("tarjetas_seleccionadas.pdf");
+       // $dompdf->stream("tarjetas_seleccionadas.pdf");
     }
 
 }
