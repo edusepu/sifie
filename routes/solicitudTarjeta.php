@@ -19,6 +19,8 @@ use App\Models\tarjetasIngreso\SolicitudTarjeta;
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('solicitudTarjeta', SolicitudTarjetaController::class);
+    Route::get('tarjeta.impresion', [SolicitudTarjetaController::class, 'impresion'])->name('tarjeta.impresion');
+    Route::post('tarjeta/imprimir', [SolicitudTarjetaController::class, 'imprimir'])->name('tarjeta.imprimir');
     Route::get('tarjeta.elevar/{id}', [SolicitudTarjetaController::class,'elevar'])->name('tarjeta.elevar');
     Route::get('tarjeta.confirmar/{id}', [SolicitudTarjetaController::class,'confirmar'])->name('tarjeta.confirmar');
     Route::get('tarjeta.rechazar/{id}', [SolicitudTarjetaController::class,'rechazar'])->name('tarjeta.rechazar');

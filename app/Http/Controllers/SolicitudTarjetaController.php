@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
-
+use Dompdf\Dompdf;
 class SolicitudTarjetaController extends Controller
 {
     public function __construct() {
@@ -411,6 +411,44 @@ class SolicitudTarjetaController extends Controller
     {
         $reciboPath = storage_path('app/public/recibos/' . $dni . '.pdf');
         return response()->download($reciboPath);
+    }
+    public function impresion()
+    {
+        $datos = SolicitudTarjeta::where('activo', 1)
+        ->orderBy('id', 'asc')
+        ->get();
+
+        return view('solicitudTarjetas.impresion', compact('datos'));
+    }
+    public function imprimir(Request $request)
+    {
+        // Obtener los IDs de las tarjetas seleccionadas
+      //  $tarjetasSeleccionadas = $request->input('seleccionados');
+        $tarjetas = SolicitudTarjeta::find($request->input('seleccionados'));
+
+        $dompdf = new Dompdf();
+        $html = '<html><body>';
+
+        /* foreach ($tarjetasSeleccionadas as $id) {
+            $tarjetas = SolicitudTarjeta::find($id);
+            $fotoPath = storage_path('app/public/fotos/' . $tarjetas->dni . '.jpg');
+            if (file_exists($fotoPath)) {
+                $html .= "<img src='{{ asset('storage/fotos/".$tarjetas->dni.".jpg') }}' alt='Foto de tarjeta'>";
+              // <img src="{{ asset('storage/fotos/'.$data->dni.'.jpg') }}" alt="Usuario" style="width: 100%;">
+                $html .= '<br>'; // Agregar un salto de línea después de cada imagen
+            }
+        } */
+
+        // Finalizar el contenido HTML
+       // $html = view('solicitudTarjetas.imprimir', compact('tarjetas'))->render();
+        return view('solicitudTarjetas.imprimir', compact('tarjetas'));        // Cargar el contenido HTML en Dompdf
+        $dompdf->loadHtml($html);
+
+        // Renderizar el PDF
+        $dompdf->render();
+
+        // Generar el PDF
+        $dompdf->stream("tarjetas_seleccionadas.pdf");
     }
 
 }

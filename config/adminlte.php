@@ -364,6 +364,14 @@ return [
           /*   'label'       => 4, */
             'label_color' => 'success',
         ],
+        [
+            'text'    => 'Impresión de Tarjetas',
+            'icon'    => 'fa fa-list-alt',
+            'route' => 'tarjeta.impresion',
+            'can' => 'tarjetas.abm',
+          /*   'label'       => 4, */
+            'label_color' => 'success',
+        ],
 
        /*  ['header' => 'labels'],
         [

@@ -54,8 +54,7 @@
                             <td class="">{{ $data->id }}</td>
                             <td>{{ $data->tipoPersona->descripcion }}</td>
                             <td>{{ $data->grado ? $data->grado->abreviatura : '' }} {{ $data->nombre }}  {{ $data->apellido }}</td>
-                                <td before={{ __('DNI') . ':' }}>
-                                    {{ $data->dni }}</td>
+                                <td>{{ $data->dni }}</td>
                                 <td>
 
                                {{--  @if($data->activo==0)   --}}
