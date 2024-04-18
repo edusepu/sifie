@@ -1,0 +1,90 @@
+<?php
+namespace App\Http\Controllers\Admin;
+use App\Http\Controllers\Controller;
+use App\Models\Armas;
+use App\Models\Grado;
+use App\Models\Persona;
+use App\Models\TipoPersona;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class PersonaController extends Controller
+{
+    public function __construct() {
+        $this->middleware('can:admin.home');
+    }
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $personas = Persona::all();
+        $grados = Grado::where('activo', 1)->get()->pluck("descripcion", "id");
+        $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
+        $departamentos = DB::table('departamentos')->where('activo', 1)->get()->pluck("descripcion", "id");
+        $armas = Armas::where('activo', 1)->get()->pluck("descripcion", "id");
+        return view('admin.personas.index', compact('personas', 'grados', 'tipoPersonas', 'departamentos', 'armas'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $grados = Grado::where('activo', 1)->get()->pluck("descripcion", "id");
+        $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
+        $departamentos = DB::table('departamentos')->where('activo', 1)->get()->pluck("descripcion", "id");
+        return view('admin.personas.create', compact('grados', 'tipoPersonas', 'departamentos'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        try {
+            DB::beginTransaction();
+            $data = Persona::create($request->input());
+            DB::commit();
+            return redirect()->route('personas.index')->with('success', 'Persona se ha creado con éxito.');
+
+         } catch (\Exception $e) {
+             DB::rollback();
+             dd($e->getMessage());
+             return back()->withErrors($e->getMessage());
+         }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        //
+    }
+}
+

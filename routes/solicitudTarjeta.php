@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\TarjetasEstadoController;
 use App\Http\Controllers\Admin\TipoPersonaController;
 use App\Http\Controllers\SolicitudTarjetaController;
+use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\WebcamController;
 use App\Models\tarjetasIngreso\SolicitudTarjeta;
@@ -35,6 +36,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('showHistorial/{id}', [SolicitudTarjetaController::class, 'showHistorial'])->name('solicitudTarjeta.showHistorial');
     Route::get('descargar-foto/{dni}',[SolicitudTarjetaController::class, 'descargarFoto'])->name('descargar.foto');
     Route::get('descargar-recibo/{dni}',[SolicitudTarjetaController::class, 'descargarRecibo'])->name('descargar.recibo');
+    Route::resource('tickets', TicketController::class);
+
 });
 
 

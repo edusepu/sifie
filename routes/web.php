@@ -5,7 +5,7 @@ use App\Http\Controllers\EmailController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GuiaTelefonicaController;
-
+use App\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Session;
 /*
 |--------------------------------------------------------------------------
@@ -33,10 +33,10 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+require __DIR__.'/tickets.php';
 
 Route::resource('guiatelefonica', GuiaTelefonicaController::class);
 // routes/web.php
-
 Route::get('/solicitar-email', [EmailController::class, 'showForm'])->name('solicitar.email');
 Route::post('/guardar-email', [EmailController::class, 'store'])->name('guardar.email');
 Route::get('/sifiex', function () {
