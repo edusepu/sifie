@@ -1,15 +1,90 @@
-<form method="post" action="{{ route('departamentos.update', ['departamento' => $data->id]) }}">
+<form method="post" action="{{ route('personas.update', ['persona' => $data->id]) }}">
     @method('PUT')
-        <div class="form-group">
-            <label for="descripcion">Descripción:</label>
-            <input type="text" name="descripcion" value="{{$data->descripcion}}" id="descripcion" class="form-control" required>
+    <div class="row">
+        <div class="col-6">
+            {!! Form::label('tipo_persona_id', 'Tipo Persona:') !!}
+            {!! Form::select('tipo_persona_id', $tipoPersonas , null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
+
         </div>
+        <div class="col-3" id="divGrado"  style="display: none;">
+                {!! Form::label('grado_id', 'Grado:') !!}
+                {!! Form::select('grado_id', $grados, null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
+        </div>
+        <div class="col-3" id="divArma"  style="display: none;">
+            {!! Form::label('arma', 'Arma/Especialidad:') !!}
+            {!! Form::select('arma', $armas, null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-6">
+            <div class="form-group">
+                {!! Form::label('nombre', 'Nombres:') !!}
+                {!! Form::text('nombre', null, ['class' => 'form-control', 'required' => true]) !!}
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="form-group">
+                {!! Form::label('apellido', 'Apellidos:') !!}
+                {!! Form::text('apellido', null, ['class' => 'form-control', 'required' => true]) !!}
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-3">
+            {!! Form::label('dni', 'DNI:') !!}
+            {!! Form::text('dni', null, ['class' => 'form-control', 'maxlength'=>'8']) !!}
+        </div>
+        <div class="col-6">
+            {!! Form::label('email', 'Email Institucional:') !!}
+            {!! Form::text('email', null, ['class' => 'form-control']) !!}
+        </div>
+        <div class="col-3">
+            {!! Form::label('interno', 'Nro de Interno:') !!}
+            {!! Form::text('interno', null, ['class' => 'form-control', 'maxlength'=>'4']) !!}
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6">
+            {!! Form::label('departamento_id', 'Departamento:') !!}
+            {!! Form::select('departamento_id', $departamentos, null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
+        </div>
+        <div class="col-6">
+            {!! Form::label('cargo', 'Cargo:') !!}
+            {!! Form::text('cargo', null, ['class' => 'form-control']) !!}
+        </div>
+
+
+    </div>
+
         <div class="text-right">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-            <button type="submit" class="btn btn-primary">Guardar</button>
+            {!! Form::submit('Guardar', ['class' => 'btn btn-primary']) !!}
         </div>
-    </form>
+</form>
+{{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="{{ asset('js/datatables.min.js') }}"></script> --}}
 
 
+@push('js')
 
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('#tipo_persona_id').on('change', function() {
+            var selectedValue = $(this).val();
+            if (selectedValue === '1' || selectedValue === '5') {
+                $('#divGrado').show();
+                $('#divArma').show();
+            } else {
+                $('#divGrado').hide();
+                $('#grado_id').val('');
+                $('#divArma').hide();
+            }
+        });
+
+       // $('#tipo_persona_id').trigger('change');
+    });
+
+</script>
+@endpush
 
