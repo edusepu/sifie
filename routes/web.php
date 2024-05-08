@@ -20,11 +20,11 @@ use Illuminate\Support\Facades\Session;
 
 Route::get('/', function () {
     return view('dashboard');
-})->middleware(['auth', 'verified'])->name('sifie');
+})->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::get('/sifie', function () {
+Route::get('/dashboard', function () {
     return view('dashboard');
-})->middleware(['auth', 'verified'])->name('sifie');
+})->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -43,7 +43,7 @@ Route::get('/sifiex', function () {
     $sifiePath = base_path('public/efectos/efectos/index.php');
     $user = auth()->user();
 //return ("dfdsf");
-    // Guarda el usuario en la sesión? 
+    // Guarda el usuario en la sesión?
     Session::put('usuario', $user->username);
 
 //dd(session('usuario'));
