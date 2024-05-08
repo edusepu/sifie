@@ -10,4 +10,8 @@ class Departamento extends Model
     use HasFactory;
     protected $fillable = ['descripcion'];
 
+    public function personas()
+    {
+        return $this->hasMany(Persona::class);
+    }
 }

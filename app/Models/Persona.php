@@ -35,6 +35,6 @@ class Persona extends Model
 
     public function arma()
     {
-        return $this->belongsTo(Arma::class);
+        return $this->belongsTo(Armas::class);
     }
 }

@@ -1,0 +1,146 @@
+@extends('adminlte::page')
+
+@section('title', 'Parte de Novedades')
+@push('css')
+ <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}">
+ <link rel="stylesheet" href="{{ asset('css/estilo.css') }}">
+ <style>
+    .list-group-item {
+        padding: .25rem 0.25rem;
+    }
+
+</style>
+
+@endpush
+@section('content_header')
+    <h1>Parte de Novedades</h1>
+@stop
+
+@section('content')
+
+@if (session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+@if (session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+@endif
+    <div class="card shadow mb-4">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-8 col-lg-8">
+                    <div class="card-group">
+                        <div class="card">
+                            <div class="card-header">
+                                Oficiales
+                              </div>
+                              <ul class="list-group list-group-flush">
+                                <li class="list-group-item">Fuerza Efectiva:  {{ $totalesPorTipo->total_of_FE ?? 0 }}</li>
+                                <li class="list-group-item">Presentes: </li>
+                                <li class="list-group-item">Ausentes: </li>
+                              </ul>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                Suboficiales
+                              </div>
+                              <ul class="list-group list-group-flush">
+                                <li class="list-group-item">Fuerza Efectiva:  {{ $totalesPorTipo->total_subof_FE ?? 0 }}</li>
+                                <li class="list-group-item">Presentes: </li>
+                                <li class="list-group-item">Ausentes: </li>
+                              </ul>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                Soldados Voluntarios
+                              </div>
+                              <ul class="list-group list-group-flush">
+                                <li class="list-group-item">Fuerza Efectiva: {{ $totalesPorTipo->total_SV_FE ?? 0 }}</li>
+                                <li class="list-group-item">Presentes: </li>
+                                <li class="list-group-item">Ausentes: </li>
+                              </ul>
+                        </div>
+                      </div>
+                </div>
+               {{--  @can('tarjetas.abm')
+                <div class="col-4 col-lg-4 text-right">
+                    <a class="btn btn-primary me-2 ms-2" href="{{ route('solicitudTarjeta.create') }}">{{ __('Nueva Solicitud') }}</a>
+                </div>
+                @endcan --}}
+            </div>
+        </div>
+
+        <div class="card-body">
+            <table class="table table-striped tablaIndex">
+                <thead class="text-sm">
+                    <tr>
+                        <th class="p-3">{{ __('Dependencia') }}</th>
+                        <th class="p-3">{{ __('Oficiales') }}</th>
+                        <th class="p-3">{{ __('Suboficiales') }}</th>
+                        <th class="p-3">{{ __('Soldados Voluntarios') }}</th>
+                        <th class="p-3">{{ __('Estado') }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm">
+                    @foreach ($datos as $data)
+                    <tr>
+                            <td class="">{{ $data->departamento->descripcion }}</td>
+                            <td>Fuerza Efectiva: {{ $data->of_FE}}<br>
+                                Presente: {{ $data->of_Presente}}<br>
+                                Ausente: {{ $data->of_Ausente}}</td>
+                            <td>Fuerza Efectiva: {{ $data->subof_FE}}<br>
+                                Presente: {{ $data->subof_Presente}}<br>
+                                Ausente: {{ $data->subof_Ausente}}</td>
+                            <td>Fuerza Efectiva: {{ $data->SV_FE}}<br>
+                                Presente: {{ $data->SV_Presente}}<br>
+                                Ausente: {{ $data->SV_Ausente}}</td>
+                            <td>{{ $data->estado}}</td>
+                            <td class="text-right">
+                              {{--   @can('tarjetas.ver') --}}
+
+
+                              <a class="btn btn-warning btn-sm" href="{{ route('parte-novedades.confeccionarParte',['id' => $data->id, 'departamento_id' => $data->departamento_id, 'fecha' => $data->fecha]) }}" target="_blank">Confeccionar</a>
+
+                               {{--  @endcan --}}
+
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+   {{--  @include('layouts.modalCreate', ['titulo' => 'Nuevo Grado', 'vista' => 'solicitudTarjetas.show'])
+    <div id="modal-edit-content"></div> --}}
+
+@endsection
+
+
+@push('js')
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="{{ asset('js/datatables.min.js') }}"></script>
+
+    <script>
+        var $j = jQuery.noConflict();
+        $j(document).ready(function() {
+        $j('.tablaIndex').DataTable({
+            "order": [[0, 'desc']]
+        });
+    });
+        $j(document).on('click', '.showModalNew', function () {
+            var url = $(this).data('attr');
+            $.get(url, function (data) {
+                $('#modal-edit-content').html(data);
+                $('#showModalNew').modal('show');//este
+            });
+        });
+ </script>
+@endpush
+
+
+

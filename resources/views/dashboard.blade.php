@@ -18,6 +18,15 @@
 
                                     <div class="row">
                                         <div class="col-md-4">
+                                            <a href="{{ route('parte-novedades.index') }}" class="card-link">
+                                                <div class="card">
+                                                    <div class="card-body">
+                                                        PARTE DE NOVEDADES
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        <div class="col-md-4">
                                             <a href="{{ route('solicitudTarjeta.index') }}" class="card-link">
                                                 <div class="card">
                                                     <div class="card-body">

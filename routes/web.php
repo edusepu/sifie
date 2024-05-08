@@ -76,3 +76,4 @@ Route::get('/guardiax', function () {
         return response('El archivo index.php no existe en la carpeta sifie.', 404);
     }
 })->name('sifie.guardia');
+require __DIR__.'/ParteNovedades.php';
