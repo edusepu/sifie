@@ -43,7 +43,7 @@ Route::get('/sifiex', function () {
     $sifiePath = base_path('public/efectos/efectos/index.php');
     $user = auth()->user();
 //return ("dfdsf");
-    // Guarda el usuario en la sesión?
+    // Guarda el usuario en la sesión? 
     Session::put('usuario', $user->username);
 
 //dd(session('usuario'));
