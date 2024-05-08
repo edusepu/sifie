@@ -62,6 +62,13 @@ if($_SESSION["s_usuario"] === null){
                             <a class='btn btn-success btn-block mb-3' href='tarjetasIngreso' role='button'>Tarjetas de Ingreso</a>
                         </div>
                     </div>
+                    <div class="col-md-6">
+                        <div class="wrap-login-form-btn">
+                            <div class="login-form-bgbtn"></div>
+                            <a class='btn btn-success btn-block mb-3' href='{{ route("parte-novedades.crear-o-actualizar") }}' role='button'>Parte de Novedades</a>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
