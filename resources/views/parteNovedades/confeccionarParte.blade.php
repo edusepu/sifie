@@ -8,6 +8,13 @@
     .list-group-item {
         padding: .25rem 0.25rem;
     }
+    .table-caption {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #333; /* Color del texto */
+    background-color: #f8f9fa; /* Color de fondo */
+    padding: 10px; /* Espaciado interno */
+}
 
 </style>
 
@@ -75,39 +82,46 @@
         </div>
 
         <div class="card-body">
+
             <table class="table table-striped tablaIndex">
                 <thead class="text-sm">
+                    <label class="table-caption">Listado de Oficiales</label>
                     <tr>
-                        <th class="p-3">{{ __('Nro') }}</th>
-                        <th class="p-3">{{ __('Grado') }}</th>
-                        <th class="p-3">{{ __('Nombre y Apellido') }}</th>
-                        <th class="p-3">{{ __('Estado') }}</th>
-                        <th class="p-3"></th>
-                        <th></th>
+                        <th class="">{{ __('Nro') }}</th>
+                        <th class="">{{ __('Grado') }}</th>
+                        <th {{-- class="p-3" style="display: none" --}}>{{ __('Escalafon') }}</th>
+                        <th class="">{{ __('Nombre y Apellido') }}</th>
+                        <th class="">{{ __('Estado') }}</th>
+                        <th class=""></th>
                     </tr>
                 </thead>
-                <tbody class="text-sm">
-                    @foreach ($listado as $data)
-                    <tr>
-                            <td class="">{{ $loop->iteration }}</td>
-                            <td>{{$data->grado ? $data->grado->abreviatura : '' }}</td>
-                            <td>{{$data->nombre}} {{$data->apellido}}</td>
-                            <td>Presente</td>
-                            <td>{{ $data->estado}}</td>
-                            <td class="text-right">
-                                @can('tarjetas.ver')
-                                    <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$data->id) }}">Confeccionar</a>
-                                @endcan
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
+                    <tbody class="text-sm">
+                        @foreach ($data as $datos)
+                            <tr>
+                                <td class="">{{ $loop->iteration }}</td>
+                                <td>{{$datos->persona->grado ? $datos->persona->grado->abreviatura : '' }} </td>
+                                <td {{-- style="display:none" --}}>{{$datos->escalafon}}
+                                <td>{{$datos->persona->nombre}} {{$datos->persona->apellido}}</td>
+
+                                <td>{{ $datos->presente==1 ? "Presente" : "Ausente"}}</td>
+                                <td class="text-left">
+                                    @can('tarjetas.ver')
+                                        {{-- <a class="btn btn-info btn-sm">Editar</a> --}}
+{{--                                         <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$datos->id) }}">Ver</a> --}}
+
+                                        <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('parteNovedades.show',['id' => $parteId, 'persona_id' => $datos->persona_id]) }}">Editar</a>
+
+                                    @endcan
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
             </table>
         </div>
     </div>
 
-   {{--  @include('layouts.modalCreate', ['titulo' => 'Nuevo Grado', 'vista' => 'solicitudTarjetas.show'])
-    <div id="modal-edit-content"></div> --}}
+    @include('layouts.modalCreate', ['titulo' => 'Nuevo Grado', 'vista' => 'parteNovedades.show'])
+    <div id="modal-edit-content"></div>
 
 @endsection
 
@@ -120,7 +134,13 @@
         var $j = jQuery.noConflict();
         $j(document).ready(function() {
         $j('.tablaIndex').DataTable({
-            "order": [[0, 'desc']]
+            "paging": false, // Deshabilitar el paginado
+            "searching": false, // Deshabilitar la búsqueda
+            "ordering": false, // Deshabilitar el ordenamiento
+            "info": false, // Deshabilitar la información
+            "order": [[0, 'asc']],
+
+
         });
     });
         $j(document).on('click', '.showModalNew', function () {

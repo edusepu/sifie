@@ -1,89 +1,34 @@
 <div class="modal-body">
 @if (isset($data))
+{!! Form::open(['route' => ['parteNovedades.update', $data[0]->id], 'method' => 'PUT', 'files' => true]) !!}
+
     <div class="card">
         <div>
-            <div class="card-header" style=" color: #eeeeee;   background-color: {{$data ? $data->estado->color:''}};">
-                <h5>Estado: <strong>{{$data ? $data->estado->descripcion:''}}</strong>
-                </h5>
+            <div class="card-header">
+                <h5>Estado:</h5>
+                    {!! Form::text('parte_id', $data[0]->parte_novedades_id) !!}
+                    {!! Form::text('persona_id', $data[0]->persona_id) !!}
+                    {!! Form::select('presente', [1 => 'Presente', 2 => 'Ausente'], $data[0]->presente, ['class' => 'form-control']) !!}
             </div>
             <div class="card-body">
-                <div class="row justify-content-center align-items-center" style="text-align: center">
-                    <div class="col-6">
-                        <a href="{{ route('descargar.foto', ['dni' => $data->dni]) }}">
-                        <img src="{{ asset('storage/fotos/'.$data->dni.'.jpg') }}" alt="Usuario" style="width: 100%;">
-                        </a>
-                    </div>
-                    @if(file_exists(public_path('storage/firmas/firma_' . $data->dni . '.png')))
-                        <div class="col-6" style="border: 1px solid black; padding: 10px;">
-                            <strong>Firma</strong>
-                            <img src="{{ asset('storage/firmas/firma_'.$data->dni.'.png') }}" alt="Usuario" style="width: 100%;">
-                        </div>
-                    @endif
+                <div style="text-align: center">
+                    {!! Form::label('novedad', 'Observación') !!}
+                    {!! Form::text('novedad', $data[0]->novedad, ['class' => 'form-control']) !!}
+                </div>
+                <div style="text-align: center">
+                    {!! Form::label('certificado', 'Cargar Certificado (Si corresponde)') !!}
+                    {!! Form::file('certificado', ['class' => 'form-control']) !!}
                 </div>
             </div>
-            <div class="card-footer">
-                {{$data->tipoPersona->descripcion}}
-                <div>
-                    <strong>Solicitante:</strong> {{ $data->grado?$data->grado->descripcion:''}} {{ $data->nombre }} {{ $data->apellido }}
-                </div>
-                <div>
-                    <strong>DNI:</strong> {{ $data->dni }}
-                </div>
-                <div>
-                    <strong>Email:</strong> {{ $data->email }}
-                </div>
-                <div>
-                    <strong>Celular:</strong> {{ $data->celular }}
-                </div>
-                <div>
-                    @if($data->nro_tarjeta)
-                        <strong>Nro. Tarjeta:</strong> {{ $data->nro_tarjeta }}
-                    @endif
-                </div>
-                <div>
-                  {{--   <a href="{{ route('descargar.foto', ['dni' => $data->dni]) }}" class="btn btn-primary">Descargar Foto</a> --}}
-                    @if(Storage::disk('public')->exists('recibos/' . $data->dni . '.pdf'))
-                        <strong>REPOSICIÓN</strong>
-                        <a href="{{ route('descargar.recibo', ['dni' => $data->dni]) }}" class="btn btn-sm btn-primary">Comprobante de Pago</a>
-                    @endif
-                </div>
-
-            </div>
-
         </div>
     </div>
+
     <div class="modal-footer d-flex justify-content-center">
-        @can('tarjetas.abm')
-            @if ($data->estado_id==1)
-            {!! link_to_route('tarjeta.elevar', 'Confirmar', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
-            @endif
-            @if ($data->estado_id==5||$data->estado_id==6)
-            {!! link_to_route('tarjeta.entregar', 'Entregar Tarjeta', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
-            @endif
-        @endcan
-        @can('tarjetas.aprobar')
-            @if ($data->estado_id==2)
-                {!! link_to_route('tarjeta.confirmar', 'Aprobar', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
-                {!! link_to_route('tarjeta.rechazar', 'Rechazar', ['id' => $data->id], ['class' => 'btn btn-danger']) !!}
-            @endif
-        @endcan
-        @can('tarjetas.imprimir')
-        <div>
-            @if ($data->estado_id==3)
-            {!! Form::open(['route' => 'tarjeta.confirmar-impresion']) !!}
-                {!! Form::label('nro_tarjeta', 'Número de Tarjeta:') !!}
-                {!! Form::text('nro_tarjeta', null,) !!}
-                {!! Form::hidden('id', $data->id) !!}
-{{--                             {!! link_to_route('tarjeta.confirmar-impresion', 'Tarjeta Lista', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
---}}                            {!! Form::submit('Tarjeta Lista', ['class' => 'btn btn-primary']) !!}
-            {!! Form::close() !!}
-            @endif
-        </div>
-        @endcan
-        <div>
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
-        </div>
+            {!! Form::submit('Guardar Cambios', ['class' => 'btn btn-primary']) !!}
+
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
     </div>
+    {!! Form::close() !!}
 @endif
 </div>
 

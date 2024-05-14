@@ -23,6 +23,14 @@ Route::resource('parte-novedades', ParteNovedadesController::class);
 
 //Route::prefix('parte-novedades')->group(function () {
     Route::get('confeccionarParte/', [ParteNovedadesController::class, 'confeccionarParte'])->name('parte-novedades.confeccionarParte');
+    //Route::get('show/{id}', [SolicitudTarjetaController::class, 'show'])->name('parteNovedades.show');
+    Route::get('show/{id}/{persona_id}', [ParteNovedadesController::class, 'show'])->name('parteNovedades.show');
+   // Route::get('parte.update/{id}', [ParteNovedadesController::class,'modificarCausa'])->name('parteNovedades.update');
+    Route::put('parteNovedades/{id}', [ParteNovedadesController::class, 'modificarCausa'])->name('parteNovedades.update');
+
+
+
+
 //});
 
 
