@@ -7,10 +7,11 @@ use App\Models\ParteNovedad;
 use App\Models\ParteNovedadDetalle;
 use App\Models\Persona;
 use Carbon\Carbon;
-use Faker\Provider\ar_EG\Person;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
+
 
 class ParteNovedadesController extends Controller
 {
@@ -28,7 +29,7 @@ class ParteNovedadesController extends Controller
         // Verificar si existe un registro para la fecha de hoy
         $parteNovedad = ParteNovedad::whereDate('fecha', $today)->first();
         $departamentos = Departamento::where('novedades', 1)
-        ->where('activo', 1)->get(); //trae solo los departamentos que tienen el campo novedades en 1
+            ->where('activo', 1)->get(); //trae solo los departamentos que tienen el campo novedades en 1
 
         // Si no existe, crear un nuevo registro
         if (!$parteNovedad) {
@@ -109,17 +110,17 @@ class ParteNovedadesController extends Controller
 
         // Obtener civiles con grado null
         $civiles = Persona::where('departamento_id', $dpto)
-        ->where('activo', 1)
-        ->whereDoesntHave('grado')
-        ->get();
-       /*  dump($oficiales);
+            ->where('activo', 1)
+            ->whereDoesntHave('grado')
+            ->get();
+        /*  dump($oficiales);
         dump($suboficiales);
         dump($soldados);
         dump($civiles); */
-//dd(auth()->user());
+        //dd(auth()->user());
         //dd($parteNovedad);
         //dd($parteNovedad->count()
-       // dd($parteNovedad);
+        // dd($parteNovedad);
         if (!$parteNovedad) {
             foreach ($oficiales as $persona) {
                 $parteNovedad = new ParteNovedadDetalle();
@@ -166,9 +167,8 @@ class ParteNovedadesController extends Controller
                 $parteNovedad->create_by = auth()->user()->id;
                 $parteNovedad->save();
             }
-
         }
-     //   dd($parteNovedad);
+        //   dd($parteNovedad);
         $data = ParteNovedadDetalle::where('parte_novedades_id', $request->input('id'))->get();
         $departamento = Departamento::where('id', $dpto)->first();
      //   dd($data);
@@ -237,47 +237,46 @@ class ParteNovedadesController extends Controller
     {
         $persona = Persona::find($persona_id);
         $grado = $persona->grado ? $persona->grado->abreviatura : '';
-        $titulo = $grado . ' ' .$persona->nombre . ' ' . $persona->apellido;
+        $titulo = $grado . ' ' . $persona->nombre . ' ' . $persona->apellido;
         $vista = "parteNovedades.show";
 
         $data = ParteNovedadDetalle::where('parte_novedades_id', $id)->where('persona_id', $persona_id)->get();
 
-        return view('layouts.modalEdit', compact('data','persona', 'titulo', 'vista', 'id'));
+        return view('layouts.modalEdit', compact('data', 'persona', 'titulo', 'vista', 'id'));
     }
 
     public function modificarCausa(Request $request, $id)
     {
         $registro = ParteNovedadDetalle::where('id', $id)->first();
-      /*   dump($registro);
-        dump($request->file('certificado'));
+        /*  dump($registro);
         dd($request->input()); */
         if (!$registro) {
             return back()->withErrors('Error');
         }
         $registro->presente = $request->input('presente');
         $registro->novedad = $request->input('novedad');
-      /*   dump($request->input());
+        /*   dump($request->input());
         dd($request->file('certificado')); */
         if ($request->hasFile('certificado')) {
             // Lógica para subir el certificado
             $file = $request->file('certificado');
             $nombre = $registro->id . '.' . $file->getClientOriginalExtension();
-          //  $nombre = $file->getClientOriginalName();
-           // $file->move(public_path('certificados'), $nombre);
+            //  $nombre = $file->getClientOriginalName();
+            // $file->move(public_path('certificados'), $nombre);
             $file->move(storage_path('app/public/certificados'), $nombre);
 
-          //  $registro->certificado = $nombre;
+            //  $registro->certificado = $nombre;
 
         }
         $registro->update_by = auth()->user()->id;
         $registro->save();
-        return redirect()->route('parte-novedades.confeccionarParte',['id' => $registro->parte_novedades_id, 'departamento_id' => $registro->departamento_id, 'fecha' => $registro->fecha])->with('success', 'Causa modificada con éxito.');
+        return redirect()->route('parte-novedades.confeccionarParte', ['id' => $registro->parte_novedades_id, 'departamento_id' => $registro->departamento_id, 'fecha' => $registro->fecha])->with('success', 'Causa modificada con éxito.');
     }
 
 
     public function confeccionarParte2(Request $request)
     {
-       // dd($request->input());
+        // dd($request->input());
         $dpto = $request->input('departamento_id');
         //$listado = Persona::where('departamento_id',$dpto)->where('activo', 1)->orderby('grado_id')->get();
         // Obtener militares con escalafon distinto de 0
@@ -293,9 +292,9 @@ class ParteNovedadesController extends Controller
 
         // Obtener civiles con grado null
         $civiles = Persona::where('departamento_id', $dpto)
-        ->where('activo', 1)
-        ->whereDoesntHave('grado')
-        ->get();
+            ->where('activo', 1)
+            ->whereDoesntHave('grado')
+            ->get();
 
 
         $data = ParteNovedadDetalle::where('parte_novedades_id', $request->input('parte_novedad_id'))->get();
@@ -303,8 +302,43 @@ class ParteNovedadesController extends Controller
 
         //dd($departamento);
         //dd($data);
-        return view('parteNovedades.confeccionarParte', compact('oficiales','suboficiales','soldados' ,'civiles','data','departamento'));
+        return view('parteNovedades.confeccionarParte', compact('oficiales', 'suboficiales', 'soldados', 'civiles', 'data', 'departamento'));
     }
+
+    public function confeccionarPDF()
+    {
+        $fecha_actual = date("Y-m-d");
+
+        setlocale(LC_TIME, 'es_ES.UTF-8');
+        Carbon::setLocale('es');
+        $fecha_actual_parte = Carbon::now()->translatedFormat('d \d\e F \d\e Y');
+        $fecha_actual_parte = strtoupper($fecha_actual_parte);
+
+        $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
+            ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE')
+            ->first();
+
+
+            $oficiales = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 1)
+            ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
+            ->orderBy('personas.grado_id', 'desc')
+            ->orderBy('personas.id', 'asc')->get();
+
+        $suboficiales = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 2)
+            ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
+            ->orderBy('personas.grado_id', 'desc')
+            ->orderBy('personas.id', 'asc')->get();
+
+        $soldados_voluntarios = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 3)
+            ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
+            ->orderBy('personas.grado_id', 'desc')
+            ->orderBy('personas.id', 'asc')->get();
+
+        $pdf = Pdf::loadView('parteNovedades.generarPDF', compact('oficiales', 'suboficiales', 'soldados_voluntarios', 'fecha_actual_parte', 'totalesPorTipo'));
+        return $pdf->stream();
+    }
+
+
 
     /**
      * Store a newly created resource in storage.
