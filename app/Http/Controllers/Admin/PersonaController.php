@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 class PersonaController extends Controller
 {
     public function __construct() {
-        $this->middleware('can:admin.home');
+        $this->middleware('can:admin.home')->except('getEmail');
     }
     /**
      * Display a listing of the resource.
@@ -93,6 +93,20 @@ class PersonaController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function getEmail($id)
+    {
+        $persona = Persona::find($id);
+
+        if ($persona) {
+            return response()->json([
+                'email' => $persona->email,
+                'id' => $persona->id // Agregamos el ID de la persona a la respuesta JSON
+            ]);
+        }
+
+        return response()->json(['email' => 'Email no encontrado'], 404);
     }
 }
 

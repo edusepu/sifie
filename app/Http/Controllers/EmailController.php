@@ -1,14 +1,23 @@
 <?php
 
 namespace App\Http\Controllers;
+
+use App\Models\Persona;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class EmailController extends Controller
 {
     public function showForm()
     {
-        return view('ingresar-email');
+      //  $persona = Persona::pluck('nombre', 'id');
+      $personas = Persona::with('grado')->get()->mapWithKeys(function ($persona) {
+        return [$persona->id => $persona->full_name];
+    });
+        $user = Auth::user();
+        return view('ingresar-email', compact('personas', 'user'));
     }
 
     public function store(Request $request)
@@ -19,6 +28,7 @@ class EmailController extends Controller
         $user = User::where('id', auth()->id())->first();
         $user->mail = $request->input('email');
         $user->email_verified_at = now();
+        $user->id_persona = $request->input('persona_id');
         $user->save();
 
         return redirect()->route('dashboard')->with('status', 'Correo electrónico guardado exitosamente');

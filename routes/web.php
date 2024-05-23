@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\HomeController;
+use App\Http\Controllers\Admin\PersonaController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,7 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 require __DIR__.'/tickets.php';
+Route::get('/get-email/{id}', [PersonaController::class, 'getEmail']);
 
 Route::resource('guiatelefonica', GuiaTelefonicaController::class);
 // routes/web.php
@@ -76,4 +78,5 @@ Route::get('/guardiax', function () {
         return response('El archivo index.php no existe en la carpeta sifie.', 404);
     }
 })->name('sifie.guardia');
+
 require __DIR__.'/ParteNovedades.php';

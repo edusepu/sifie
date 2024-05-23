@@ -48,5 +48,9 @@ class User extends Authenticatable implements LdapAuthenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
-    
+    public function persona()
+    {
+        return $this->belongsTo(Persona::class, 'id_persona');
+    }
+
 }

@@ -39,8 +39,8 @@
                               </div>
                               <ul class="list-group list-group-flush">
                                 <li class="list-group-item">Fuerza Efectiva:  {{ $totalesPorTipo->total_of_FE ?? 0 }}</li>
-                                <li class="list-group-item">Presentes: </li>
-                                <li class="list-group-item">Ausentes: </li>
+                                <li class="list-group-item">Presentes: {{ $totalesPorTipo->total_of_Presente ?? 0}}</li>
+                                <li class="list-group-item">Ausentes: {{ $totalesPorTipo->total_of_Ausente ?? 0}}</li>
                               </ul>
                         </div>
                         <div class="card">
@@ -49,8 +49,8 @@
                               </div>
                               <ul class="list-group list-group-flush">
                                 <li class="list-group-item">Fuerza Efectiva:  {{ $totalesPorTipo->total_subof_FE ?? 0 }}</li>
-                                <li class="list-group-item">Presentes: </li>
-                                <li class="list-group-item">Ausentes: </li>
+                                <li class="list-group-item">Presentes:  {{ $totalesPorTipo->total_subof_Presente ?? 0 }}</li>
+                                <li class="list-group-item">Ausentes:  {{ $totalesPorTipo->total_subof_Ausente ?? 0 }}</li>
                               </ul>
                         </div>
                         <div class="card">
@@ -59,8 +59,8 @@
                               </div>
                               <ul class="list-group list-group-flush">
                                 <li class="list-group-item">Fuerza Efectiva: {{ $totalesPorTipo->total_SV_FE ?? 0 }}</li>
-                                <li class="list-group-item">Presentes: </li>
-                                <li class="list-group-item">Ausentes: </li>
+                                <li class="list-group-item">Presentes: {{ $totalesPorTipo->total_SV_Presente ?? 0 }} </li>
+                                <li class="list-group-item">Ausentes: {{ $totalesPorTipo->total_SV_Ausente ?? 0 }}</li>
                               </ul>
                         </div>
                       </div>
@@ -72,9 +72,15 @@
                 @endcan --}}
             </div>
         </div>
-
+        <div class="text-right pt-2 pr-5">
+            @if($listo==0)
+                <a class="btn btn-primary btn-sm" href="#"{{-- {{ route('parte-novedades.confeccionarParte',['fecha' => $data->fecha]) }}" --}} target="_blank"><i class="fa fa-file"></i> GENERAR PARTE DE NOVEDADES</a>
+            @else
+                <button class="btn btn-primary btn-sm" type="button" disabled> GENERAR PARTE DE NOVEDADES</button>
+            @endif
+        </div>
         <div class="card-body">
-            <table class="table table-striped tablaIndex">
+            <table class="table table-striped ">
                 <thead class="text-sm">
                     <tr>
                         <th class="p-3">{{ __('Dependencia') }}</th>
@@ -98,13 +104,18 @@
                             <td>Fuerza Efectiva: {{ $data->SV_FE}}<br>
                                 Presente: {{ $data->SV_Presente}}<br>
                                 Ausente: {{ $data->SV_Ausente}}</td>
-                            <td>{{ $data->estado}}</td>
+                            <td>@if ($data->estado ==1) <span  style="font-size: 0.8rem; color: #080808;" class="badge badge-warning">Sin Confeccionar</span>
+                                 @else <span  style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-success">Confirmado</span> @endif</td>
                             <td class="text-right">
                               {{--   @can('tarjetas.ver') --}}
 
-
-                              <a class="btn btn-warning btn-sm" href="{{ route('parte-novedades.confeccionarParte',['id' => $data->id, 'departamento_id' => $data->departamento_id, 'fecha' => $data->fecha]) }}" target="_blank">Confeccionar</a>
-
+                            @if ($data->estado ==1)
+                                @can('novedades.confirmar')
+                                <a class="btn btn-info btn-sm" href="{{ route('parte-novedades.confeccionarParte',['id' => $data->id, 'departamento_id' => $data->departamento_id, 'fecha' => $data->fecha]) }}"><i class="fa fa-edit"></i>  Confeccionar</a>
+                                @endcan
+                            @else
+                                <a class="btn btn-dark btn-sm" href="{{ route('parte-novedades.confeccionarParte',['id' => $data->id, 'departamento_id' => $data->departamento_id, 'fecha' => $data->fecha]) }}"{{--  target="_blank" --}}><i class="fa fa-eye"></i>  Ver</a>
+                            @endif
                                {{--  @endcan --}}
 
                             </td>

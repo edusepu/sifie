@@ -18,6 +18,7 @@ use App\Models\tarjetasIngreso\SolicitudTarjeta;
 /* Route::get('/', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard'); */
+Route::middleware(['can:novedades.ver'])->group(function () {
 Route::resource('parte-novedades', ParteNovedadesController::class);
 
 
@@ -28,9 +29,10 @@ Route::resource('parte-novedades', ParteNovedadesController::class);
    // Route::get('parte.update/{id}', [ParteNovedadesController::class,'modificarCausa'])->name('parteNovedades.update');
     Route::put('parteNovedades/{id}', [ParteNovedadesController::class, 'modificarCausa'])->name('parteNovedades.update');
 
+    Route::post('/parte-novedades/update-estado/{id}', [ParteNovedadesController::class, 'updateEstado'])->name('parte-novedades.update-estado');
 
 
 
-//});
+});
 
 

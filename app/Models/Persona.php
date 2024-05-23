@@ -37,4 +37,11 @@ class Persona extends Model
     {
         return $this->belongsTo(Armas::class);
     }
+    public function getFullNameAttribute()
+    {
+       // dump("hola");
+       // dd($this);
+        $grado = $this->grado ? $this->grado->abreviatura : '';
+        return "{$grado} {$this->nombre} {$this->apellido} ";
+    }
 }
