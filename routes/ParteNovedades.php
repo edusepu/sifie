@@ -20,6 +20,9 @@ use App\Models\tarjetasIngreso\SolicitudTarjeta;
 })->middleware(['auth', 'verified'])->name('dashboard'); */
 Route::resource('parte-novedades', ParteNovedadesController::class);
 
+//
+Route::get('confeccionarPDF', [ParteNovedadesController::class, 'confeccionarPDF'])->name('parteNovedades.confeccionarPDF');
+
 
 //Route::prefix('parte-novedades')->group(function () {
     Route::get('confeccionarParte/', [ParteNovedadesController::class, 'confeccionarParte'])->name('parte-novedades.confeccionarParte');
@@ -28,6 +31,7 @@ Route::resource('parte-novedades', ParteNovedadesController::class);
    // Route::get('parte.update/{id}', [ParteNovedadesController::class,'modificarCausa'])->name('parteNovedades.update');
     Route::put('parteNovedades/{id}', [ParteNovedadesController::class, 'modificarCausa'])->name('parteNovedades.update');
 
+    
 
 
 
