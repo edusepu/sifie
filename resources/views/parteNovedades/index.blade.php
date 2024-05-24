@@ -72,9 +72,9 @@
                 @endcan --}}
             </div>
         </div>
-        <div class="text-right pt-2 pr-5">
+        <div class="text-right pt-2 pr-5">  
             @if($listo==0)
-                <a class="btn btn-primary btn-sm" href="#"{{-- {{ route('parte-novedades.confeccionarParte',['fecha' => $data->fecha]) }}" --}} target="_blank"><i class="fa fa-file"></i> GENERAR PARTE DE NOVEDADES</a>
+                <a class="btn btn-primary btn-sm" href="{{ route('parteNovedades.confeccionarPDF') }}" target="_blank"><i class="fa fa-file"></i> GENERAR PARTE DE NOVEDADES</a>
             @else
                 <button class="btn btn-primary btn-sm" type="button" disabled> GENERAR PARTE DE NOVEDADES</button>
             @endif

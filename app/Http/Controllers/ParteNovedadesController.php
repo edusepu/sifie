@@ -180,7 +180,6 @@ class ParteNovedadesController extends Controller
     public function updateEstado(Request $request, $id)
     {
         // Encuentra el registro por su ID
-       // dd($request->input());
         $parteNovedad = ParteNovedad::find($id);
         $detalles = ParteNovedadDetalle::where('parte_novedades_id', $id)->whereIn('escalafon', [1,2,3])->get();
         $ofAusentes = $detalles->where('presente', 2)->where('escalafon', 1)->count();
@@ -190,12 +189,6 @@ class ParteNovedadesController extends Controller
         $subofPresentes = $detalles->where('presente', 1)->where('escalafon', 2)->count();
         $svPresentes = $detalles->where('presente', 1)->where('escalafon', 3)->count();
 
-       /* dump($ofAusentes);
-        dump($subofAusentes);
-        dump($svAusentes);
-        dump($ofPresentes);
-        dump($subofPresentes);
-        dump($svPresentes);*/
         try {
 
             DB::beginTransaction();
@@ -220,18 +213,6 @@ class ParteNovedadesController extends Controller
              return redirect()->back()->with('error', 'Registro no encontrado.');
            //  return back()->withErrors($e->getMessage());
          }
-
-    //    dd($detalles);
-        // Asegúrate de que el registro existe
-      /*  if ($parteNovedad) {
-            // Actualiza el estado
-            $parteNovedad->estado = 2;
-            $parteNovedad->save();
-
-            return redirect()->back()->with('success', 'Estado actualizado correctamente.');
-        } else {
-            return redirect()->back()->with('error', 'Registro no encontrado.');
-        }*/
     }
     public function show($id, $persona_id)
     {
@@ -248,24 +229,17 @@ class ParteNovedadesController extends Controller
     public function modificarCausa(Request $request, $id)
     {
         $registro = ParteNovedadDetalle::where('id', $id)->first();
-        /*  dump($registro);
-        dd($request->input()); */
+
         if (!$registro) {
             return back()->withErrors('Error');
         }
         $registro->presente = $request->input('presente');
         $registro->novedad = $request->input('novedad');
-        /*   dump($request->input());
-        dd($request->file('certificado')); */
         if ($request->hasFile('certificado')) {
             // Lógica para subir el certificado
             $file = $request->file('certificado');
             $nombre = $registro->id . '.' . $file->getClientOriginalExtension();
-            //  $nombre = $file->getClientOriginalName();
-            // $file->move(public_path('certificados'), $nombre);
             $file->move(storage_path('app/public/certificados'), $nombre);
-
-            //  $registro->certificado = $nombre;
 
         }
         $registro->update_by = auth()->user()->id;
@@ -274,36 +248,6 @@ class ParteNovedadesController extends Controller
     }
 
 
-    public function confeccionarParte2(Request $request)
-    {
-        // dd($request->input());
-        $dpto = $request->input('departamento_id');
-        //$listado = Persona::where('departamento_id',$dpto)->where('activo', 1)->orderby('grado_id')->get();
-        // Obtener militares con escalafon distinto de 0
-        $oficiales = Persona::whereHas('grado', function ($query) {
-            $query->where('escalafon', 1);
-        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->get();
-        $suboficiales = Persona::whereHas('grado', function ($query) {
-            $query->where('escalafon', 2);
-        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->get();
-        $soldados = Persona::whereHas('grado', function ($query) {
-            $query->where('escalafon', 3);
-        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->get();
-
-        // Obtener civiles con grado null
-        $civiles = Persona::where('departamento_id', $dpto)
-            ->where('activo', 1)
-            ->whereDoesntHave('grado')
-            ->get();
-
-
-        $data = ParteNovedadDetalle::where('parte_novedades_id', $request->input('parte_novedad_id'))->get();
-        $departamento = Departamento::where('id', $dpto)->first();
-
-        //dd($departamento);
-        //dd($data);
-        return view('parteNovedades.confeccionarParte', compact('oficiales', 'suboficiales', 'soldados', 'civiles', 'data', 'departamento'));
-    }
 
     public function confeccionarPDF()
     {
@@ -317,7 +261,9 @@ class ParteNovedadesController extends Controller
         $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
             ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE')
             ->first();
-
+        $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
+        ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE, SUM(of_Ausente) as total_of_Ausente, SUM(subof_Ausente) as total_subof_Ausente, SUM(SV_Ausente) as total_SV_Ausente, SUM(of_Presente) as total_of_Presente, SUM(subof_Presente) as total_subof_Presente, SUM(SV_Presente) as total_SV_Presente')
+        ->first();
 
             $oficiales = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 1)
             ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')

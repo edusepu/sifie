@@ -163,7 +163,7 @@
 
 
                                         <td class="text-left">
-                                            @can('tarjetas.ver')
+                                            @can('novedades.ver')
                                                 {{-- <a class="btn btn-info btn-sm">Editar</a> --}}
         {{--                                         <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$datos->id) }}">Ver</a> --}}
                                                 @if($parte->estado == 1)

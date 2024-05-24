@@ -45,7 +45,7 @@
 
     <body>
         <div class="d-flex" style="display: flex; justify-content: space-between; align-items: center;">
-            <h1 style="margin-left: 1.5em; margin-bottom:0;">EJÉRCITO ARGENTINO<span style="margin-left: 15.8em">"Año de
+            <h1 style="margin-left: 1.5em; margin-bottom:0;">EJÉRCITO ARGENTINO<span style="margin-left: 12.8em">"2024 - Año de
                     la Defensa de
                     la Vida, la Libertad y la Propiedad"</span></h1>
         </div>
@@ -57,28 +57,28 @@
 
         <div class="cantidadesOfSubSol">
             <p>Oficiales: <span style="margin-left: 2.5em">FE: {{ $totalesPorTipo->total_of_FE ?? 0 }}</span>
-                <span style="margin-left: 3em">P: </span>
-                <span style="margin-left: 3em">A: </span>
+                <span style="margin-left: 3em">P: {{ $totalesPorTipo->total_of_Presente ?? 0}}</span>
+                <span style="margin-left: 3em">A: {{ $totalesPorTipo->total_of_Ausente ?? 0}}</span>
             </p>
 
             <p>Suboficiales:<span style="margin-left: 1.27em">FE: {{ $totalesPorTipo->total_subof_FE ?? 0 }}</span>
-                <span style="margin-left: 3em">P:</span>
-                <span style="margin-left: 3.22em">A: </span>
+                <span style="margin-left: 3em">P: {{ $totalesPorTipo->total_subof_Presente ?? 0 }}</span>
+                <span style="margin-left: 3.22em">A: {{ $totalesPorTipo->total_subof_Ausente ?? 0 }}</span>
             </p>
 
             <p style="margin-bottom:3em">Soldados: <span
                     style="margin-left: 2.5em">FE:{{ $totalesPorTipo->total_SV_FE ?? 0 }}</span>
-                <span style="margin-left: 3.22em">P: </span>
-                <span style="margin-left: 2.98em">A: </span>
+                <span style="margin-left: 3.22em">P: {{ $totalesPorTipo->total_SV_Presente ?? 0 }}</span>
+                <span style="margin-left: 2.98em">A: {{ $totalesPorTipo->total_SV_Ausente ?? 0 }}</span>
             </p>
         </div>
         <div style="text-align: center;">
-            <table style="margin: auto;">
+            <table style="margin: auto; width:100%">
                 <thead>
                     <tr>
                         <th>NRO</th>
                         <th>GRADO</th>
-                        <th>Arm -Esp</th>
+                        <th style="display:none">Arm -Esp</th>
                         <th>APELLIDO Y NOMBRE</th>
                         <th>Novedades</th>
                         <th>Obs</th>
@@ -86,46 +86,44 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td colspan="6" style="text-align: center;">OFICIALES</td>
+                        <td colspan="5" style="text-align: center;">OFICIALES</td>
                     </tr>
                     @foreach ($oficiales as $index => $parte_novedad)
                         <tr>
-                            <td>{{ $index + 1 }}</td>
-                            <td>{{ $parte_novedad->persona->grado->descripcion }}</td>
-                            <td>{{ $parte_novedad->persona->arma }}</td>
+                            <td style="text-align: center">{{ $index + 1 }}</td>
+                            <td style="text-align: center">{{ $parte_novedad->persona->grado->abreviatura }}</td>
+                            <td style="display:none">{{ $parte_novedad->persona->arma }}</td>
                             <td>{{ $parte_novedad->persona->apellido }}, {{ $parte_novedad->persona->nombre }} </td>
-
+                            <td style="text-align: center">{{ $parte_novedad->presente==1 ? 'P' : 'A' }}</td>
                             <td>{{ $parte_novedad->novedad }}</td>
-                            <td></td>
                         </tr>
                     @endforeach
 
                     <tr>
-                        <td colspan="6" style="text-align: center;">SUBOFICIALES</td>
+                        <td colspan="5" style="text-align: center;">SUBOFICIALES</td>
                     </tr>
                     @foreach ($suboficiales as $index => $parte_novedad)
                         <tr>
-                            <td>{{ $index + 1 }}</td>
-                            <td>{{ $parte_novedad->persona->grado->descripcion }}</td>
-                            <td>{{ $parte_novedad->persona->arma }}</td>
+                            <td style="text-align: center">{{ $index + 1 }}</td>
+                            <td style="text-align: center">{{ $parte_novedad->persona->grado->abreviatura }}</td>
+                            <td style="display:none">{{ $parte_novedad->persona->arma }}</td>
                             <td>{{ $parte_novedad->persona->apellido }}, {{ $parte_novedad->persona->nombre }} </td>
-
+                            <td style="text-align: center">{{ $parte_novedad->presente==1 ? 'P' : 'A' }}</td>
                             <td>{{ $parte_novedad->novedad }}</td>
-                            <td></td>
                         </tr>
                     @endforeach
                     <tr>
-                        <td colspan="6" style="text-align: center;">SOLDADOS VOLUNTARIOS</td>
+                        <td colspan="5" style="text-align: center;">SOLDADOS VOLUNTARIOS</td>
                     </tr>
                     @foreach ($soldados_voluntarios as $index => $parte_novedad)
                         <tr>
-                            <td>{{ $index + 1 }}</td>
-                            <td>{{ $parte_novedad->persona->grado->descripcion }}</td>
-                            <td>{{ $parte_novedad->persona->arma }}</td>
+                            <td style="text-align: center">{{ $index + 1 }}</td>
+                            <td style="text-align: center">{{ $parte_novedad->persona->grado->abreviatura }}</td>
+                            <td style="display:none">{{ $parte_novedad->persona->arma }}</td>
                             <td>{{ $parte_novedad->persona->apellido }}, {{ $parte_novedad->persona->nombre }} </td>
-
+                            <td style="text-align: center">{{ $parte_novedad->presente==1 ? 'P' : 'A' }}</td>
                             <td>{{ $parte_novedad->novedad }}</td>
-                            <td></td>
+
                         </tr>
                     @endforeach
                 </tbody>
