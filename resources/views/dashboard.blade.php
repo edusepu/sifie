@@ -17,7 +17,7 @@
                                     </h1>
 
                                     <div class="row">
-                                        <div class="col-md-4">
+                                        <div class="col-md-6 p-4">
                                             <a href="{{ route('parte-novedades.index') }}" class="card-link">
                                                 <div class="card">
                                                     <div class="card-body">
@@ -26,7 +26,7 @@
                                                 </div>
                                             </a>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-md-6 p-4">
                                             <a href="{{ route('solicitudTarjeta.index') }}" class="card-link">
                                                 <div class="card">
                                                     <div class="card-body">
@@ -35,7 +35,7 @@
                                                 </div>
                                             </a>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-md-6 p-4">
                                             <a href="{{ route('sifie.index') }}" class="card-link">
 
                                             <div class="card">
@@ -46,7 +46,7 @@
                                             </div>
                                         </a>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-md-6 p-4">
                                             <a href="{{ route('sifie.guardia') }}" class="card-link">
 
                                             <div class="card">
