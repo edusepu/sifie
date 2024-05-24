@@ -84,7 +84,18 @@ class PersonaController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        try {
+            DB::beginTransaction();
+            $persona = Persona::find($id);
+            $persona->update($request->input());
+            DB::commit();
+            return redirect()->route('personas.index')->with('success', 'Persona se ha actualizado con éxito.');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            dd($e->getMessage());
+            return back()->withErrors($e->getMessage());
+        }
     }
 
     /**

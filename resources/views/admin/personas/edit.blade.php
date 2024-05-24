@@ -1,16 +1,18 @@
-<form method="post" action="{{ route('personas.update', ['persona' => $data->id]) }}">
-    @method('PUT')
+<div class="modal-body">
+
+    {!! Form::model($data, ['route' => ['personas.update', $data->id], 'method' => 'PUT']) !!}
+
     <div class="row">
         <div class="col-6">
             {!! Form::label('tipo_persona_id', 'Tipo Persona:') !!}
             {!! Form::select('tipo_persona_id', $tipoPersonas , null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
 
         </div>
-        <div class="col-3" id="divGrado"  style="display: none;">
+        <div class="col-3" id="divGrado"  {{-- style="display: none;" --}}>
                 {!! Form::label('grado_id', 'Grado:') !!}
                 {!! Form::select('grado_id', $grados, null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
         </div>
-        <div class="col-3" id="divArma"  style="display: none;">
+        <div class="col-3" id="divArma"  {{-- style="display: none;" --}}>
             {!! Form::label('arma', 'Arma/Especialidad:') !!}
             {!! Form::select('arma', $armas, null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
         </div>
@@ -61,7 +63,8 @@
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
             {!! Form::submit('Guardar', ['class' => 'btn btn-primary']) !!}
         </div>
-</form>
+    {!! Form::close() !!}
+</div>
 {{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="{{ asset('js/datatables.min.js') }}"></script> --}}
 

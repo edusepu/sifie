@@ -261,9 +261,9 @@ class ParteNovedadesController extends Controller
         $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
             ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE')
             ->first();
-        $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
-        ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE, SUM(of_Ausente) as total_of_Ausente, SUM(subof_Ausente) as total_subof_Ausente, SUM(SV_Ausente) as total_SV_Ausente, SUM(of_Presente) as total_of_Presente, SUM(subof_Presente) as total_subof_Presente, SUM(SV_Presente) as total_SV_Presente')
-        ->first();
+            $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
+            ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE, SUM(of_Ausente) as total_of_Ausente, SUM(subof_Ausente) as total_subof_Ausente, SUM(SV_Ausente) as total_SV_Ausente, SUM(of_Presente) as total_of_Presente, SUM(subof_Presente) as total_subof_Presente, SUM(SV_Presente) as total_SV_Presente')
+            ->first();
 
             $oficiales = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 1)
             ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
