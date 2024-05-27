@@ -72,7 +72,7 @@
                 @endcan --}}
             </div>
         </div>
-        <div class="text-right pt-2 pr-5">  
+        <div class="text-right pt-2 pr-5">
             @if($listo==0)
                 <a class="btn btn-primary btn-sm" href="{{ route('parteNovedades.confeccionarPDF') }}" target="_blank"><i class="fa fa-file"></i> GENERAR PARTE DE NOVEDADES</a>
             @else
@@ -88,6 +88,7 @@
                         <th class="p-3">{{ __('Suboficiales') }}</th>
                         <th class="p-3">{{ __('Soldados Voluntarios') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
+                        <th>Confirmado por</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -106,6 +107,7 @@
                                 Ausente: {{ $data->SV_Ausente}}</td>
                             <td>@if ($data->estado ==1) <span  style="font-size: 0.8rem; color: #080808;" class="badge badge-warning">Sin Confeccionar</span>
                                  @else <span  style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-success">Confirmado</span> @endif</td>
+                                 <td>{{$data->responsable ? $data->responsable->persona->full_name: ''}}</td>
                             <td class="text-right">
                               {{--   @can('tarjetas.ver') --}}
 

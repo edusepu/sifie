@@ -13,4 +13,7 @@ class ParteNovedad extends Model
     public function departamento(){
         return $this->hasOne(Departamento::class, 'id', 'departamento_id');
     }
+    public function responsable(){
+        return $this->hasOne(User::class, 'id', 'confirmado_por');
+    }
 }

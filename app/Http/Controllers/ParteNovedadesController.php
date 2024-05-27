@@ -6,6 +6,7 @@ use App\Models\Departamento;
 use App\Models\ParteNovedad;
 use App\Models\ParteNovedadDetalle;
 use App\Models\Persona;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -192,7 +193,8 @@ class ParteNovedadesController extends Controller
         try {
 
             DB::beginTransaction();
-
+            $responsable = User::where('id_persona', auth()->user()->id_persona)->first();
+            //dd($responsable);
             $parteNovedad->of_Ausente = $ofAusentes;
             $parteNovedad->subof_Ausente = $subofAusentes;
             $parteNovedad->SV_Ausente = $svAusentes;
