@@ -108,7 +108,7 @@ session_start();
                         if (move_uploaded_file($temp, 'imagenes/'.$archivo)) {
 //                            echo '<div><b>Se ha subido correctamente la imagen.</b></div>';
 //                            echo '<p><img src="imagenes/menu.jpg"></p>';
-                         //   header("Location: " . $_SERVER['PHP_SELF']);
+                            header("Location: " . $_SERVER['PHP_SELF']);
 
                         }
                         else {
