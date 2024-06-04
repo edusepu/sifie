@@ -101,14 +101,14 @@ session_start();
                     $temp = $_FILES['archivo']['tmp_name'];
 
                     if (!((strpos($tipo, "gif") || strpos($tipo, "jpeg") || strpos($tipo, "jpg") || strpos($tipo, "png")) && ($tamano < 20000000))) {
-                        echo '<div><b>Error. La extensión o el tamaño de los archivos no es correcta.<br/>
-        - Se permiten archivos .gif, .jpg, .png. y de 2 MB como máximo.</b></div>';
+                     //   echo '<div><b>Error. La extensión o el tamaño de los archivos no es correcta.<br/>
+     //   - Se permiten archivos .gif, .jpg, .png. y de 2 MB como máximo.</b></div>';
                     }
                     else {
                         if (move_uploaded_file($temp, 'imagenes/'.$archivo)) {
 //                            echo '<div><b>Se ha subido correctamente la imagen.</b></div>';
 //                            echo '<p><img src="imagenes/menu.jpg"></p>';
-                            header("Location: " . $_SERVER['PHP_SELF']);
+                         //   header("Location: " . $_SERVER['PHP_SELF']);
 
                         }
                         else {
