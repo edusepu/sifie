@@ -11,7 +11,7 @@ if (isset($_SESSION['rolTV'])) {
 <html>
 <head>
     <title>Página TV's</title>
-   <?php header("Set-Cookie: cross-site-cookie=whatever; SameSite=None; Secure");?>
+
     <meta http-equiv="refresh" content="1800">
 
 
@@ -59,14 +59,14 @@ if (isset($_SESSION['rolTV'])) {
                 //echo "El valor de cont es cero";
                 array_push($liArray2, " <li data-target='#myCarousel2' class='active'></li>");
                 array_push($divArray2, " <div class='carousel-inner'> ");
-                array_push($divArray2, " <div class='active item c2' align='center' id='".$cont2."'><img src='$num' alt='banner1' 
+                array_push($divArray2, " <div class='active item c2' align='center' id='".$cont2."'><img src='$num' alt='banner1'
 				width=80% height=65%  align='middle' /></div>");
             }else{
                 array_push($liArray2, " <li data-target='#myCarousel2'></li>");
                 $ban=$cont2+1;
                 array_push($divArray2, " <div class='item c2' align='center'  id='".$cont2."'>
- 
- <img  src='$num' alt='banner$ban' 
+
+ <img  src='$num' alt='banner$ban'
 				width=80% height=65%  align='middle' /></div>");
             }
             //}
@@ -170,17 +170,17 @@ if (isset($_SESSION['rolTV'])) {
         wrap:true
 
     });*/
-	
-	 
-	
+
+
+
     $('#myCarousel2').carousel({
 		interval: 10000,
         pause:false,
         wrap:true
 
     });
-	
-	
+
+
 
 
     $('#myCarousel2').on('slide.bs.carousel', function () {
