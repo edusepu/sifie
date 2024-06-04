@@ -108,8 +108,10 @@ session_start();
                         if (move_uploaded_file($temp, 'imagenes/'.$archivo)) {
 //                            echo '<div><b>Se ha subido correctamente la imagen.</b></div>';
 //                            echo '<p><img src="imagenes/menu.jpg"></p>';
-                            header("Location: " . $_SERVER['PHP_SELF']);
-
+                           // header("Location: " . $_SERVER['PHP_SELF']);
+                            echo '<script type="text/javascript">
+                                    window.location.href="'.$_SERVER['PHP_SELF'].'";
+                            </script>';
                         }
                         else {
                             echo '<div><b>Ocurrió algún error al subir el fichero. No pudo guardarse.</b></div>';
