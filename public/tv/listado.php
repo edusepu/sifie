@@ -81,8 +81,11 @@ session_start();
                     <br>
                 </div>
 
-                <input name="archivo" id="archivo" type="file"/>
-                <input class="btn btn-lg btn-primary btn-block" type="submit" name="subir" value="Subir imagen"/><br>
+                <label for="archivo">Imagen Máximo 2 MB</label>
+
+                <input name="archivo" id="archivo" type="file" onchange="validarTamanioArchivo(this)"/>
+                <input class="btn btn-lg btn-primary btn-block" type="submit" name="subir" value="Subir imagen"/>
+
                 <br>
 
                 </form>
@@ -134,7 +137,17 @@ session_start();
 <script src="https://cdn.datatables.net/1.10.25/js/dataTables.bootstrap.min.js"></script>
 
 <script>
+function validarTamanioArchivo(input) {
+            const maxFileSizeBytes = 2 * 1024 * 1024; // 2 megabytes in bytes
+            const file = input.files[0];
+
+            if (file && file.size > maxFileSizeBytes) {
+                alert("El archivo seleccionado es demasiado grande. Por favor, elige un archivo más pequeño.");
+                input.value = ""; // Limpiar el input
+            }
+        }
     $(document).ready(function() {
+
         $('#imageTable').DataTable();
 
         $('.btn-delete').click(function() {
