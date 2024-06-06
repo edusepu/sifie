@@ -1,0 +1,29 @@
+<?php
+
+use App\Http\Controllers\Admin\DepartamentoController;
+use App\Http\Controllers\Admin\GradoController;
+use App\Http\Controllers\Admin\HomeController;
+use App\Http\Controllers\Admin\PersonaController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\TarjetasEstadoController;
+use App\Http\Controllers\Admin\TipoPersonaController;
+use App\Http\Controllers\Admin\UserController;
+use Illuminate\Support\Facades\Route;
+
+ Route::middleware(['can:admin.home'])->group(function () {
+
+    //Route::resource('departamentos', DepartamentoController::class);
+    Route::resource('departamentos', DepartamentoController::class)->except(['edit']);
+    //Route::get('departamentos/{departamento}/edit', DepartamentoController::class)->name('departamentos.edit');
+    //Route::get('admin.departamentos.edit/{id}', [DepartamentoController::class, 'edit'])->name('departamentos.edit');
+    Route::get('departamentos/edit/{id}',  [DepartamentoController::class, 'edit'])->name('departamentos.edit');
+    Route::resource('tarjetasEstados', TarjetasEstadoController::class);
+    Route::resource('grados', GradoController::class);
+    Route::resource('tipoPersonas', TipoPersonaController::class);
+    Route::resource('usuarios', UserController::class);
+    Route::resource('personas', PersonaController::class);
+
+ });
+
+
+
