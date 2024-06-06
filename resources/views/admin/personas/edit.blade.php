@@ -1,5 +1,14 @@
 <div class="modal-body">
+    <div class="row justify-content-center align-items-center" style="text-align: center">
 
+        @if(file_exists(public_path('storage/fotos/' . $data->dni . '.jpg')))
+        <div class="col-6">
+            <a href="{{ route('descargar.foto', ['dni' => $data->dni]) }}">
+            <img src="{{ asset('storage/fotos/'.$data->dni.'.jpg') }}" alt="Usuario" style="width: 50%;">
+            </a>
+        </div>
+        @endif
+    </div>
     {!! Form::model($data, ['route' => ['personas.update', $data->id], 'method' => 'PUT']) !!}
 
     <div class="row">
