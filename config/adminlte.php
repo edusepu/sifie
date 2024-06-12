@@ -351,6 +351,10 @@ return [
                     'text' => 'Personas',
                     'url'  => 'admin/personas',
                 ],
+                [
+                    'text' => 'Carreras',
+                    'url'  => 'admin/carreras',
+                ],
             ],
         ],
         ['header' => 'Solicitud de Tarjetas', 'can' => 'tarjetas.ver'],
