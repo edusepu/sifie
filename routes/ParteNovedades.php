@@ -34,6 +34,8 @@ Route::get('confeccionarPDF', [ParteNovedadesController::class, 'confeccionarPDF
 
     Route::post('/parte-novedades/update-estado/{id}', [ParteNovedadesController::class, 'updateEstado'])->name('parte-novedades.update-estado');
 
+// routes/web.php
+    Route::post('/cambiar-presente/{id}', [ParteNovedadesController::class, 'cambiarPresente'])->name('cambiar-presente');
 
 
 });

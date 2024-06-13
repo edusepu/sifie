@@ -249,7 +249,16 @@ class ParteNovedadesController extends Controller
         return redirect()->route('parte-novedades.confeccionarParte', ['id' => $registro->parte_novedades_id, 'departamento_id' => $registro->departamento_id, 'fecha' => $registro->fecha])->with('success', 'Causa modificada con éxito.');
     }
 
+    public function cambiarPresente(Request $request, $id)
+    {
+        $registro = ParteNovedadDetalle::find($id);
+        if ($registro) {
+            $registro->presente = 1;
+            $registro->save();
+        }
 
+        return response()->json(['success' => true, 'message' => 'Estado actualizado correctamente']);
+    }
 
     public function confeccionarPDF()
     {

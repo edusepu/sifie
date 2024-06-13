@@ -19,7 +19,7 @@ return new class extends Migration
             $table->unsignedBigInteger('parte_novedades_id');
             $table->unsignedBigInteger('persona_id');
             $table->unsignedBigInteger('escalafon');
-            $table->boolean('presente')->default(1);
+            $table->boolean('presente')->default(2);
             $table->string('novedad', 100);
             $table->unsignedBigInteger('departamento_id');
             $table->unsignedBigInteger('create_by');
