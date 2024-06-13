@@ -149,16 +149,18 @@
                             <tbody class="text-sm">
                                 @foreach ($data as $datos)
                                 <tr class="small-row">
-                                        <td class="">{{ $loop->iteration }}</td>
-                                        <td>{{$datos->persona->grado ? $datos->persona->grado->abreviatura : '' }} </td>
-                                        <td style="display:none">{{$datos->escalafon}}
-                                        <td class="text-left">{{$datos->persona->nombre}} {{$datos->persona->apellido}}</td>
-                                        @if ($datos->presente==1)
+                                    <td class="">{{ $loop->iteration }}</td>
+                                    <td>{{$datos->persona->grado ? $datos->persona->grado->abreviatura : '' }} </td>
+                                    <td style="display:none">{{$datos->escalafon}}
+                                    <td class="text-left">{{$datos->persona->nombre}} {{$datos->persona->apellido}}</td>
+                                    @if ($datos->presente == 1)
+                                        <td><span style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-success p-2">Presente</span></td>
+                                    @else
                                         <td>
-                                                <span  style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-success">Presente</span>
-                                            @else
-                                            <td> <span  style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-danger">Ausente</span>
-                                            @endif</td>
+                                            <button type="button" style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-danger btn btn-link p-2 m-0 align-baseline cambiar-presente" data-id="{{ $datos->id }}">Ausente</button>
+                                        </td>
+                                    @endif
+
 
 
 
@@ -191,6 +193,37 @@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="{{ asset('js/datatables.min.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('.cambiar-presente').click(function() {
+                var id = $(this).data('id');
+                var button = $(this);
+
+                $.ajax({
+                    url: '{{ route("cambiar-presente", "") }}/' + id,
+                    type: 'POST',
+                    data: {
+                        _token: '{{ csrf_token() }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            button.removeClass('badge-danger')
+                                  .addClass('badge-success')
+                                  .text('Presente')
+                                  .css('cursor', 'default')
+                                  .off('click'); 
+                        } else {
+                            alert('Error al actualizar el estado.');
+                        }
+                    },
+                    error: function() {
+                        alert('Error al realizar la solicitud.');
+                    }
+                });
+            });
+        });
+    </script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
