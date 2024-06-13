@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CarreraController;
+use App\Http\Controllers\Admin\CursanteController;
 use App\Http\Controllers\Admin\DepartamentoController;
 use App\Http\Controllers\Admin\GradoController;
 use App\Http\Controllers\Admin\HomeController;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\Route;
     Route::resource('usuarios', UserController::class);
     Route::resource('personas', PersonaController::class);
     Route::resource('carreras', CarreraController::class);
-
+    Route::resource('cursantes', CursanteController::class);
  });
 
 

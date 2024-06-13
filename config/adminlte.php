@@ -355,6 +355,10 @@ return [
                     'text' => 'Carreras',
                     'url'  => 'admin/carreras',
                 ],
+                [
+                    'text' => 'Cursantes',
+                    'url'  => 'admin/cursantes',
+                ],
             ],
         ],
         ['header' => 'Solicitud de Tarjetas', 'can' => 'tarjetas.ver'],
