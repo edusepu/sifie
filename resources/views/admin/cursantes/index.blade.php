@@ -53,7 +53,9 @@
                     @foreach ($datos as $data)
 
                     <tr class="{{ $data->activo == 0 ? 'table-danger' : '' }}">
-                        <td class="px-3">{{ $data->id }}</td>
+                        <td class="px-3">{{ $data->id }}
+                            <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('personas.show',$data->persona->id) }}">Editar</a>
+                        </td>
                         <td>{{ $data->persona->full_name }}</td>
                         <td>{{ $data->carrera->titulo }}</td>
                         <td>{{ $data->anio }}</td>
