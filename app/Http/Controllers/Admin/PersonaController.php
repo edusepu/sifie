@@ -60,7 +60,16 @@ class PersonaController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $data = Persona::find($id);
+        $grados = Grado::where('activo', 1)->get()->pluck("descripcion", "id");
+        $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
+        $departamentos = DB::table('departamentos')->where('activo', 1)->get()->pluck("descripcion", "id");
+        $armas = Armas::where('activo', 1)->get()->pluck("descripcion", "id");
+//        return view('admin.personas.edit', compact('persona', 'grados', 'tipoPersonas', 'departamentos', 'armas'));
+        $titulo = 'Información Persona';
+        $vista = "admin.personas.show";
+        return view('layouts.modalEdit', compact('data', 'titulo', 'vista', 'id', 'grados', 'tipoPersonas', 'departamentos', 'armas'));
+
     }
 
     /**

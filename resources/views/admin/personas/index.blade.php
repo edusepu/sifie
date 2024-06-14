@@ -60,6 +60,9 @@
                             @endif
                         </td>
                         <td class="text-right">
+                            <a class="btn btn-info btn-sm showModalNew mx-2" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('personas.show',$data->id) }}">
+                                <i class="fas fa-info-circle"></i>
+                            </a>
                             <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('personas.edit',$data->id) }}">Editar</a>
                             <form method="POST" action="{{ route('personas.destroy', $data->id) }}" style="display:inline">
                                 @csrf
