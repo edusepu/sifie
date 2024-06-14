@@ -34,12 +34,16 @@
                 </div>
         </div>
         <div class="col-4">
-            <div class="row text-center">
+            <div class=" card row text-center">
                 @if(file_exists(public_path('storage/fotos/' . $data->dni . '.jpg')))
                 <div>
                     <a href="{{ route('descargar.foto', ['dni' => $data->dni]) }}">
                     <img src="{{ asset('storage/fotos/'.$data->dni.'.jpg') }}" alt="Usuario" style="width: 50%;">
                     </a>
+                </div>
+                @else
+                <div>
+                    <img src="{{ asset('imagenes/usuario.png') }}" alt="Usuario" style="width: 50%;">
                 </div>
                 @endif
 
