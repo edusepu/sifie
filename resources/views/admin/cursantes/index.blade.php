@@ -54,9 +54,14 @@
 
                     <tr class="{{ $data->activo == 0 ? 'table-danger' : '' }}">
                         <td class="px-3">{{ $data->id }}
-                            <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('personas.show',$data->persona->id) }}">Editar</a>
                         </td>
-                        <td>{{ $data->persona->full_name }}</td>
+                        <td>
+                            {{ $data->persona->full_name }}
+                            <a class="btn btn-info btn-sm showModalNew mx-2" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('personas.show',$data->persona->id) }}">
+                                <i class="fas fa-info-circle"></i>
+                            </a>
+                        </td>
+                        </td>
                         <td>{{ $data->carrera->titulo }}</td>
                         <td>{{ $data->anio }}</td>
                         <td>{{ $data->Estado }}</td>
