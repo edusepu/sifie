@@ -269,6 +269,7 @@ class ParteNovedadesController extends Controller
     {
        // dd($request->input());
         //$dpto = $request->input('departamento_id');
+        $user = Auth::user();
         $parteId = $request->input('id');
         $fecha = $request->input('fecha');
         $anio = $request->input('anio');
@@ -279,11 +280,13 @@ class ParteNovedadesController extends Controller
 
     //    $parte = ParteNovedad::where('id', $parteId)->first();
         $parteNovedad = ParteDetallesCursantes::where('anio',$anio)->where('parte_id', $parteId)->whereDate('fecha', $fecha)->first();
-
+        //$curso = ($parteNovedad);
        // dump($parteNovedad);
-       // dd($cursantes);
+        $tipoCarrera = ($user->persona->cursante->carrera->tipo_carrera);
         if (!$parteNovedad) {
             foreach ($cursantes as $persona) {
+              //  dd($datos->cursante->carrera->tipo_carrera)
+              if($tipoCarrera == $persona->carrera->tipo_carrera){
              //   dump($persona);
                 $parteNovedad = new ParteDetallesCursantes();
                 $parteNovedad->parte_id = $parteId;
@@ -294,6 +297,7 @@ class ParteNovedadesController extends Controller
                 $parteNovedad->novedad = "";
              //   $parteNovedad->create_by = auth()->user()->id;
                 $parteNovedad->save();
+              }
             }
         }
 

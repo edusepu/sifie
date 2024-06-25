@@ -11,4 +11,7 @@ class ParteNovedadesCursantes extends Model
     public function responsable(){
         return $this->hasOne(User::class, 'id', 'confirmado_por');
     }
+    public function cursante(){
+        return $this->hasOne(Persona::class, 'id', 'persona_id');
+    }
 }
