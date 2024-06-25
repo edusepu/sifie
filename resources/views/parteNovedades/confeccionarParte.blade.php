@@ -157,23 +157,24 @@
                                         <td><span style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-success p-2">Presente</span></td>
                                     @else
                                         <td>
-                                            <button type="button" style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-danger btn btn-link p-2 m-0 align-baseline cambiar-presente" data-id="{{ $datos->id }}">Ausente</button>
+                                            @if($parte->estado == 1)
+                                                <button type="button" style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-danger btn btn-link p-2 m-0 align-baseline cambiar-presente" data-id="{{ $datos->id }}">Ausente</button>
+                                            @else
+                                                <span style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-danger p-2">Ausente</span>
+                                            @endif
                                         </td>
                                     @endif
 
-
-
-
-                                        <td class="text-left">
-                                            @can('novedades.ver')
-                                                {{-- <a class="btn btn-info btn-sm">Editar</a> --}}
-        {{--                                         <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$datos->id) }}">Ver</a> --}}
-                                                @if($parte->estado == 1)
-                                                    <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('parteNovedades.show',['id' => $parteId, 'persona_id' => $datos->persona_id]) }}">Editar</a>
-                                                @endif
-                                            @endcan
-                                        </td>
-                                    </tr>
+                                    <td class="text-left">
+                                        @can('novedades.ver')
+                                            {{-- <a class="btn btn-info btn-sm">Editar</a> --}}
+    {{--                                         <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$datos->id) }}">Ver</a> --}}
+                                            @if($parte->estado == 1)
+                                                <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('parteNovedades.show',['id' => $parteId, 'persona_id' => $datos->persona_id]) }}">Editar</a>
+                                            @endif
+                                        @endcan
+                                    </td>
+                                </tr>
                                 @endforeach
                             </tbody>
                     </table>
@@ -212,7 +213,7 @@
                                   .addClass('badge-success')
                                   .text('Presente')
                                   .css('cursor', 'default')
-                                  .off('click'); 
+                                  .off('click');
                         } else {
                             alert('Error al actualizar el estado.');
                         }

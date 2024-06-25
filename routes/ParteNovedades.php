@@ -20,23 +20,30 @@ use App\Models\tarjetasIngreso\SolicitudTarjeta;
 })->middleware(['auth', 'verified'])->name('dashboard'); */
 Route::middleware(['can:novedades.ver'])->group(function () {
 Route::resource('parte-novedades', ParteNovedadesController::class);
-
 //
 Route::get('confeccionarPDF', [ParteNovedadesController::class, 'confeccionarPDF'])->name('parteNovedades.confeccionarPDF');
-
+Route::get('confeccionarPDFCursantes', [ParteNovedadesController::class, 'confeccionarPDFCursantes'])->name('parteNovedades.confeccionarPDFCursantes');
 
 //Route::prefix('parte-novedades')->group(function () {
     Route::get('confeccionarParte/', [ParteNovedadesController::class, 'confeccionarParte'])->name('parte-novedades.confeccionarParte');
     //Route::get('show/{id}', [SolicitudTarjetaController::class, 'show'])->name('parteNovedades.show');
+    Route::get('confeccionarParteCursantes/', [ParteNovedadesController::class, 'confeccionarParteCursante'])->name('parte-novedades-cursantes.confeccionarParte');
+
+
     Route::get('show/{id}/{persona_id}', [ParteNovedadesController::class, 'show'])->name('parteNovedades.show');
-   // Route::get('parte.update/{id}', [ParteNovedadesController::class,'modificarCausa'])->name('parteNovedades.update');
+    Route::get('showCursante/{id}/{persona_id}', [ParteNovedadesController::class, 'showCursante'])->name('parteNovedades.showCursante');
+
+    // Route::get('parte.update/{id}', [ParteNovedadesController::class,'modificarCausa'])->name('parteNovedades.update');
     Route::put('parteNovedades/{id}', [ParteNovedadesController::class, 'modificarCausa'])->name('parteNovedades.update');
+    Route::put('parteNovedadesCursante/{id}', [ParteNovedadesController::class, 'modificarCausaCursante'])->name('parteNovedadesCursante.update');
 
     Route::post('/parte-novedades/update-estado/{id}', [ParteNovedadesController::class, 'updateEstado'])->name('parte-novedades.update-estado');
+    Route::post('/parte-novedades-cursantes/update-estado/{id}', [ParteNovedadesController::class, 'updateEstadoCursante'])->name('parte-novedades-cursantes.update-estado');
 
-// routes/web.php
+    // routes/web.php
     Route::post('/cambiar-presente/{id}', [ParteNovedadesController::class, 'cambiarPresente'])->name('cambiar-presente');
-
+    Route::post('/cambiar-presente-cursante/{id}', [ParteNovedadesController::class, 'cambiarPresenteCursante'])->name('cambiar-presente-cursante');
+    Route::get('parte-novedades-cursantes', [ParteNovedadesController::class, 'indexCursante'])->name('parte-novedades-cursantes.index');
 
 });
 

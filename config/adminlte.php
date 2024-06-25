@@ -384,6 +384,19 @@ return [
           /*   'label'       => 4, */
             'label_color' => 'success',
         ],
+        ['header' => 'Parte de Novedades', 'can' => ['novedades.cargar', 'novedadescursantes.ver']],
+        [
+            'text'    => 'Confeccionar Parte',
+            'icon'    => 'fa fa-id-card',
+            'route'  => 'parte-novedades.index',
+            'can' => 'novedades.ver'
+        ],
+        [
+            'text'    => 'Cursantes',
+            'icon'    => 'fa fa-id-card',
+            'route'  => 'parte-novedades-cursantes.index',
+            'can' => 'novedadescursantes.gestionar'
+        ],
 
        /*  ['header' => 'labels'],
         [

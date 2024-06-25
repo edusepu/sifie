@@ -44,4 +44,8 @@ class Persona extends Model
         $grado = $this->grado ? $this->grado->abreviatura : '';
         return "{$grado} {$this->nombre} {$this->apellido} ";
     }
+    public function cursante()
+    {
+        return $this->hasOne(Cursante::class);
+    }
 }

@@ -49,7 +49,6 @@ class RoleSeeder extends Seeder
 
         $role12 = Role::firstOrCreate(['name' => 'Encargado de Personal']);
         $role13 = Role::firstOrCreate(['name' => 'Subdirector']);
-        Permission::firstOrCreate(['name' => 'novedades.ver'])->syncRoles([$role9,$role10,$role11,$role12]);
         Permission::firstOrCreate(['name' => 'novedades.cargar'])->syncRoles([$role10,$role11,$role12]);
         Permission::firstOrCreate(['name' => 'novedades.confirmar'])->syncRoles([$role12]);
         //Permission::firstOrCreate(['name' => 'novedades.imprimir'])->syncRoles([$role12]);
@@ -58,7 +57,13 @@ class RoleSeeder extends Seeder
         //Permission::firstOrCreate(['name' => 'novedades.ver'])->syncRoles([$role13]);
         Permission::firstOrCreate(['name' => 'novedades.imprimir'])->syncRoles([$role13, $role12, $role9]);
 
-
+        $role14 = Role::firstOrCreate(['name' => 'Bedel']);
+        $role15 = Role::firstOrCreate(['name' => 'Jefe de Cursantes']);
+        Permission::firstOrCreate(['name' => 'novedadescursantes.ver'])->syncRoles([$role14,$role15]);
+        Permission::firstOrCreate(['name' => 'novedadescursantes.cargar'])->syncRoles([$role14,$role15]);
+        Permission::firstOrCreate(['name' => 'novedadescursantes.confirmar'])->syncRoles([$role14, $role15]);
+        Permission::firstOrCreate(['name' => 'novedadescursantes.gestionar'])->syncRoles([$role15, $role13]);
+        Permission::firstOrCreate(['name' => 'novedades.ver'])->syncRoles([$role9,$role10,$role11,$role12,$role14,$role15]);
 
 
 
