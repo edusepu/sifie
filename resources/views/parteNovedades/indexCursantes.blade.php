@@ -65,7 +65,7 @@
 
                             <td>@if ($data->estado ==1) <span  style="font-size: 0.8rem; color: #080808;" class="badge badge-warning">Sin Confeccionar</span>
                                  @else <span  style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-success">Confirmado</span> @endif</td>
-                                 <td>{{$data->responsable ? $data->responsable->persona->full_name: 'sss'}}</td>
+                                 <td>{{$data->responsable ? $data->responsable->persona->full_name: ''}}</td>
                             <td class="text-right">
                               {{--   @can('tarjetas.ver') --}}
 
