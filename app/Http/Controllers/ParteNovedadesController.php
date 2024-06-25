@@ -277,6 +277,13 @@ class ParteNovedadesController extends Controller
         $anio = $parte->anio;
        // dd($parte);
         $cursantes = Cursante::where('activo', 1)->where('anio', $anio)->get();
+        $cursantes = Cursante::where('cursantes.activo', 1)
+        ->where('anio', $anio)
+        ->join('personas', 'cursantes.persona_id', '=', 'personas.id')
+        ->join('grados', 'personas.grado_id', '=', 'grados.id')
+        ->orderBy('grados.id', 'desc')
+        ->select('cursantes.*') // Asegura que solo se seleccionen las columnas del modelo Cursante
+        ->get();
 
     //    $parte = ParteNovedad::where('id', $parteId)->first();
         $parteNovedad = ParteDetallesCursantes::where('anio',$anio)->where('parte_id', $parteId)->whereDate('fecha', $fecha)->first();
