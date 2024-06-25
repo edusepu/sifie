@@ -282,6 +282,7 @@ class ParteNovedadesController extends Controller
         ->join('personas', 'cursantes.persona_id', '=', 'personas.id')
         ->join('grados', 'personas.grado_id', '=', 'grados.id')
         ->orderBy('grados.id', 'desc')
+        ->orderBy('personas.antiguedad')
         ->select('cursantes.*') // Asegura que solo se seleccionen las columnas del modelo Cursante
         ->get();
 

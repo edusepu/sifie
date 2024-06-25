@@ -26,6 +26,16 @@ class PersonaController extends Controller
         return view('admin.personas.index', compact('personas', 'grados', 'tipoPersonas', 'departamentos', 'armas'));
     }
 
+    public function ordenar()
+    {
+        $personas = Persona::all();
+        $grados = Grado::where('activo', 1)->get()->pluck("descripcion", "id");
+        $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
+        $departamentos = DB::table('departamentos')->where('activo', 1)->get()->pluck("descripcion", "id");
+        $armas = Armas::where('activo', 1)->get()->pluck("descripcion", "id");
+        return view('admin.personas.index', compact('personas', 'grados', 'tipoPersonas', 'departamentos', 'armas'));
+    }
+
     /**
      * Show the form for creating a new resource.
      */
@@ -45,6 +55,10 @@ class PersonaController extends Controller
         try {
             DB::beginTransaction();
             $data = Persona::create($request->input());
+            //dump($data->id);
+            $data->antiguedad = $data->id;
+           // dd($data);
+            $data->save();
             DB::commit();
             return redirect()->route('personas.index')->with('success', 'Persona se ha creado con éxito.');
 
