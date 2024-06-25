@@ -132,6 +132,7 @@
 
 
                                         <td class="text-left">
+                                           {{--  @dump($datos->cursante->carrera->tipo_carrera) --}}
                                             @can('novedadescursantes.ver')
                                                 {{-- <a class="btn btn-info btn-sm">Editar</a> --}}
         {{--                                         <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$datos->id) }}">Ver</a> --}}
