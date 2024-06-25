@@ -282,7 +282,7 @@ class ParteNovedadesController extends Controller
         $parteNovedad = ParteDetallesCursantes::where('anio',$anio)->where('parte_id', $parteId)->whereDate('fecha', $fecha)->first();
         //$curso = ($parteNovedad);
        // dump($parteNovedad);
-        $tipoCarrera = ($user->persona->cursante->carrera->tipo_carrera);
+        $tipoCarrera = ($user->persona->cursante ? $user->persona->cursante->carrera->tipo_carrera : 0);
         if (!$parteNovedad) {
             foreach ($cursantes as $persona) {
               //  dd($datos->cursante->carrera->tipo_carrera)
