@@ -106,7 +106,11 @@
                                 <th style="display: none">{{ __('Escalafon') }}</th>
                                 <th class="text-left">{{ __('Cursante') }}</th>
                                 <th class="text-center">{{ __('Estado') }}</th>
-                                <th class="">Obs</th>
+                                @can('novedadescursantes.gestionar')
+                                    <th class="text-center">{{ __('Novedad') }}</th>
+                                @endcan
+                                <th class="text-left">Acción</th>
+
                             </tr>
                         </thead>
                             <tbody class="text-sm">
@@ -128,7 +132,11 @@
                                         </td>
                                     @endif
 
-
+                                    @can('novedadescursantes.gestionar')
+                                    <td class="text-center">
+                                        {{$datos->novedad}}
+                                    </td>
+                                    @endcan
 
 
                                         <td class="text-left">
@@ -141,6 +149,7 @@
                                                 @endif
                                             @endcan
                                         </td>
+
                                     </tr>
                                 @endforeach
                             </tbody>
