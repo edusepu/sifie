@@ -537,25 +537,9 @@ class ParteNovedadesController extends Controller
         $fecha_actual_parte = Carbon::now()->translatedFormat('d \d\e F \d\e Y');
         $fecha_actual_parte = strtoupper($fecha_actual_parte);
 
-        /* $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
-            ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE')
-            ->first();
-            $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
-            ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE, SUM(of_Ausente) as total_of_Ausente, SUM(subof_Ausente) as total_subof_Ausente, SUM(SV_Ausente) as total_SV_Ausente, SUM(of_Presente) as total_of_Presente, SUM(subof_Presente) as total_subof_Presente, SUM(SV_Presente) as total_SV_Presente')
-            ->first(); */
-
         $data = ParteDetallesCursantes::where('fecha', $fecha_actual)
-            ->orderBy('anio', 'asc')->get();
-       // dd($data);
-        /* $suboficiales = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 2)
-            ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
-            ->orderBy('personas.grado_id', 'desc')
-            ->orderBy('personas.id', 'asc')->get();
-
-        $soldados_voluntarios = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 3)
-            ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
-            ->orderBy('personas.grado_id', 'desc')
-            ->orderBy('personas.id', 'asc')->get(); */
+            ->orderBy('anio', 'asc')
+            ->orderBy('id', 'asc')->get();
 
         $pdf = Pdf::loadView('parteNovedades.generarPDFCursantes', compact('data', 'fecha_actual_parte'));
         return $pdf->stream();
