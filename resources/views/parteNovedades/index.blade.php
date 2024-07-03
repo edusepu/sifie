@@ -63,6 +63,17 @@
                                 <li class="list-group-item">Ausentes: {{ $totalesPorTipo->total_SV_Ausente ?? 0 }}</li>
                               </ul>
                         </div>
+                        <div class="card">
+                            <div class="card-header">
+                                Civiles
+                              </div>
+                             <ul class="list-group list-group-flush">
+                                <li class="list-group-item">Fuerza Efectiva: {{ $totalesPorTipo->total_civiles_FE ?? 0 }}</li>
+                                <li class="list-group-item">Presentes: {{ $totalesPorTipo->total_Civiles_Presente ?? 0 }}</li>
+                                <li class="list-group-item">Ausentes: {{ $totalesPorTipo->total_civiles_Ausente ?? 0 }}</li>
+                            </ul>
+                        </div>
+
                       </div>
                 </div>
                {{--  @can('tarjetas.abm')
@@ -87,6 +98,7 @@
                         <th class="p-3">{{ __('Oficiales') }}</th>
                         <th class="p-3">{{ __('Suboficiales') }}</th>
                         <th class="p-3">{{ __('Soldados Voluntarios') }}</th>
+                        <th class="p-3">{{ __('Civiles') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
                         <th>Confirmado por</th>
                         <th></th>
@@ -105,6 +117,9 @@
                             <td>Fuerza Efectiva: {{ $data->SV_FE}}<br>
                                 Presente: {{ $data->SV_Presente}}<br>
                                 Ausente: {{ $data->SV_Ausente}}</td>
+                            <td>Fuerza Efectiva: {{ $data->Civiles_FE}}<br>
+                                Presente: {{ $data->Civiles_Presente}}<br>
+                                Ausente: {{ $data->Civiles_Ausente}}</td>
                             <td>@if ($data->estado ==1) <span  style="font-size: 0.8rem; color: #080808;" class="badge badge-warning">Sin Confeccionar</span>
                                  @else <span  style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-success">Confirmado</span> @endif</td>
                                  <td>{{$data->responsable ? $data->responsable->persona->full_name: ''}}</td>

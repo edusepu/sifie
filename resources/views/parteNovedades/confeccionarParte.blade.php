@@ -101,6 +101,22 @@
                                 })->count();}}</li>
                               </ul>
                         </div>
+                        <div class="card">
+                            <div class="card-header">
+                                Civiles
+                              </div>
+                              <ul class="list-group list-group-flush">
+                                <li class="list-group-item">Fuerza Efectiva:  {{ $data->filter(function ($item) {
+                                    return $item->escalafon == null ;
+                                })->count();}}</li>
+                                <li class="list-group-item">Presentes: {{$data->filter(function ($item) {
+                                    return $item->escalafon == null && $item->presente == 1;
+                                })->count();}} </li>
+                                <li class="list-group-item">Ausentes: {{$data->filter(function ($item) {
+                                    return $item->escalafon == null && $item->presente == 2;
+                                })->count();}}</li>
+                              </ul>
+                        </div>
                       </div>
                 </div>
                 <div class="col-1 col-lg-2">

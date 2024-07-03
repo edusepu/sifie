@@ -52,6 +52,11 @@ class ParteNovedadesController extends Controller
                     $query->where('escalafon', 3);
                 })->where('departamento_id', $departamento->id)->where('activo', 1)->count();
 
+                $cantidadCiviles = Persona::where('departamento_id', $departamento->id)
+                    ->where('activo', 1)
+                    ->whereDoesntHave('grado')
+                    ->count();
+
                 $parteNovedad = new ParteNovedad();
                 $parteNovedad->fecha = $today;
                 // Establecer valores específicos para cada departamento
@@ -59,6 +64,8 @@ class ParteNovedadesController extends Controller
                 $parteNovedad->of_FE = $cantidadOf; // Guardar la cantidad de oficiales en of_FE
                 $parteNovedad->subof_FE = $cantidadSubof; // Guardar la cantidad de suboficiales en subof_FE
                 $parteNovedad->SV_FE = $cantidadSV; // Guardar la cantidad de suboficiales en SV_FE
+                $parteNovedad->Civiles_FE = $cantidadCiviles; // Guardar la cantidad de civiles en Civiles_FE
+
                 $parteNovedad->save();
             }
         }
@@ -81,7 +88,7 @@ class ParteNovedadesController extends Controller
 
         $datos = ParteNovedad::whereDate('fecha', $today)->get();
         $totalesPorTipo = ParteNovedad::whereDate('fecha', $today)
-        ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE, SUM(of_Ausente) as total_of_Ausente, SUM(subof_Ausente) as total_subof_Ausente, SUM(SV_Ausente) as total_SV_Ausente, SUM(of_Presente) as total_of_Presente, SUM(subof_Presente) as total_subof_Presente, SUM(SV_Presente) as total_SV_Presente')
+        ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE, SUM(Civiles_FE) as total_civiles_FE,SUM(of_Ausente) as total_of_Ausente, SUM(subof_Ausente) as total_subof_Ausente, SUM(SV_Ausente) as total_SV_Ausente, SUM(Civiles_Ausente) as total_civiles_Ausente , SUM(of_Presente) as total_of_Presente, SUM(subof_Presente) as total_subof_Presente, SUM(SV_Presente) as total_SV_Presente, SUM(Civiles_Presente) as total_Civiles_Presente')
         ->first();
         $listo = ParteNovedad::whereDate('fecha', $today)->where('estado', 1)->count();
         $dpto = $user->persona->departamento_id;
@@ -195,6 +202,7 @@ class ParteNovedadesController extends Controller
         $soldados = Persona::whereHas('grado', function ($query) {
             $query->where('escalafon', 3);
         })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->get();
+
 
         // Obtener civiles con grado null
         $civiles = Persona::where('departamento_id', $dpto)
@@ -325,13 +333,15 @@ class ParteNovedadesController extends Controller
     {
         // Encuentra el registro por su ID
         $parteNovedad = ParteNovedad::find($id);
-        $detalles = ParteNovedadDetalle::where('parte_novedades_id', $id)->whereIn('escalafon', [1,2,3])->get();
+        $detalles = ParteNovedadDetalle::where('parte_novedades_id', $id)/* ->whereIn('escalafon', [1,2,3]) */->get();
         $ofAusentes = $detalles->where('presente', 2)->where('escalafon', 1)->count();
         $subofAusentes = $detalles->where('presente', 2)->where('escalafon', 2)->count();
         $svAusentes = $detalles->where('presente', 2)->where('escalafon', 3)->count();
         $ofPresentes = $detalles->where('presente', 1)->where('escalafon', 1)->count();
         $subofPresentes = $detalles->where('presente', 1)->where('escalafon', 2)->count();
         $svPresentes = $detalles->where('presente', 1)->where('escalafon', 3)->count();
+        $civilesAusentes = $detalles->where('presente', 2)->where('escalafon', null)->count();
+        $civilesPresentes = $detalles->where('presente', 1)->where('escalafon', null)->count();
 
         try {
 
@@ -344,6 +354,8 @@ class ParteNovedadesController extends Controller
             $parteNovedad->of_Presente = $ofPresentes;
             $parteNovedad->subof_Presente = $subofPresentes;
             $parteNovedad->SV_Presente = $svPresentes;
+            $parteNovedad->Civiles_Ausente = $civilesAusentes;
+            $parteNovedad->Civiles_Presente = $civilesPresentes;
             $parteNovedad->estado = 2;
             $parteNovedad->confirmado_por = auth()->user()->id;
             $parteNovedad->save();
@@ -503,11 +515,11 @@ class ParteNovedadesController extends Controller
         $fecha_actual_parte = Carbon::now()->translatedFormat('d \d\e F \d\e Y');
         $fecha_actual_parte = strtoupper($fecha_actual_parte);
 
-        $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
+      /*  $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
             ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE')
-            ->first();
+            ->first();*/
             $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
-            ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE, SUM(of_Ausente) as total_of_Ausente, SUM(subof_Ausente) as total_subof_Ausente, SUM(SV_Ausente) as total_SV_Ausente, SUM(of_Presente) as total_of_Presente, SUM(subof_Presente) as total_subof_Presente, SUM(SV_Presente) as total_SV_Presente')
+            ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE, SUM(Civiles_FE) as total_Civiles_FE, SUM(of_Ausente) as total_of_Ausente, SUM(subof_Ausente) as total_subof_Ausente, SUM(SV_Ausente) as total_SV_Ausente, SUM(Civiles_ausente) as total_Civiles_Ausente,SUM(of_Presente) as total_of_Presente, SUM(subof_Presente) as total_subof_Presente, SUM(SV_Presente) as total_SV_Presente, SUM(Civiles_Presente) as total_Civiles_Presente')
             ->first();
 
             $oficiales = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 1)
@@ -525,7 +537,12 @@ class ParteNovedadesController extends Controller
             ->orderBy('personas.grado_id', 'desc')
             ->orderBy('personas.id', 'asc')->get();
 
-        $pdf = Pdf::loadView('parteNovedades.generarPDF', compact('oficiales', 'suboficiales', 'soldados_voluntarios', 'fecha_actual_parte', 'totalesPorTipo'));
+        $civiles = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 0)
+            ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
+            ->orderBy('personas.id', 'asc')->get();
+
+
+        $pdf = Pdf::loadView('parteNovedades.generarPDF', compact('oficiales', 'suboficiales', 'soldados_voluntarios', 'fecha_actual_parte', 'totalesPorTipo', 'civiles'));
         return $pdf->stream();
     }
     public function confeccionarPDFCursantes()
