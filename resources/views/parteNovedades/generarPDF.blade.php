@@ -66,11 +66,16 @@
                 <span style="margin-left: 3.22em">A: {{ $totalesPorTipo->total_subof_Ausente ?? 0 }}</span>
             </p>
 
-            <p style="margin-bottom:3em">Soldados: <span
+            <p>Soldados: <span
                     style="margin-left: 2.5em">FE:{{ $totalesPorTipo->total_SV_FE ?? 0 }}</span>
                 <span style="margin-left: 3.22em">P: {{ $totalesPorTipo->total_SV_Presente ?? 0 }}</span>
                 <span style="margin-left: 2.98em">A: {{ $totalesPorTipo->total_SV_Ausente ?? 0 }}</span>
             </p>
+            <p style="margin-bottom:3em">Civiles:
+            <span style="margin-left: 1.27em">FE:{{ $totalesPorTipo->total_Civiles_FE ?? 0 }}</span>
+            <span style="margin-left: 3.22em">P: {{ $totalesPorTipo->total_Civiles_Presente ?? 0 }}</span>
+            <span style="margin-left: 2.98em">A: {{ $totalesPorTipo->total_Civiles_Ausente ?? 0 }}</span>
+        </p>
         </div>
         <div style="text-align: center;">
             <table style="margin: auto; width:100%">
@@ -125,6 +130,20 @@
                             <td>{{ $parte_novedad->novedad }}</td>
 
                         </tr>
+                    @endforeach
+                    <tr>
+                        <td colspan="5" style="text-align: center;">PERSONAL CIVIL</td>
+                    </tr>
+                    @foreach ($civiles as $index => $parte_novedad)
+                        <tr>
+                            <td style="text-align: center">{{ $index + 1 }}</td>
+                            <td style="text-align: center"></td>
+                            <td style="display:none"></td>
+                            <td>{{ $parte_novedad->persona->apellido }}, {{ $parte_novedad->persona->nombre }} </td>
+                            <td style="text-align: center">{{ $parte_novedad->presente==1 ? 'P' : 'A' }}</td>
+                            <td>{{ $parte_novedad->novedad }}</td>
+                        </tr>
+
                     @endforeach
                 </tbody>
             </table>
