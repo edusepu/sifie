@@ -45,7 +45,7 @@
 
     <body>
         <div class="d-flex" style="display: flex; justify-content: space-between; align-items: center;">
-            <h1 style="margin-left: 1.5em; margin-bottom:0;">EJÉRCITO ARGENTINO<span style="margin-left: 12.8em">"2024 - Año de
+            <h1 style="margin-left: 1.5em; margin-bottom:0;">EJÉRCITO ARGENTINO<span style="margin-left: 12.8em">"Año de
                     la Defensa de
                     la Vida, la Libertad y la Propiedad"</span></h1>
         </div>

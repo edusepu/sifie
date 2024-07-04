@@ -57,6 +57,16 @@ class ParteNovedadesController extends Controller
                     ->whereDoesntHave('grado')
                     ->count();
 
+                    $cantidadCiviles = Persona::where('departamento_id', $departamento->id)
+                    ->where('activo', 1)
+                    ->where(function($query) {
+                        $query->whereDoesntHave('grado')
+                            ->orWhereHas('grado', function($subQuery) {
+                                $subQuery->where('escalafon', 0);
+                            });
+                    })
+                    ->count();
+
                 $parteNovedad = new ParteNovedad();
                 $parteNovedad->fecha = $today;
                 // Establecer valores específicos para cada departamento
@@ -204,11 +214,21 @@ class ParteNovedadesController extends Controller
         })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->get();
 
 
-        // Obtener civiles con grado null
-        $civiles = Persona::where('departamento_id', $dpto)
+        // Obtener civiles con grado null (No incluye retirados)
+       /* $civiles = Persona::where('departamento_id', $dpto)
             ->where('activo', 1)
             ->whereDoesntHave('grado')
+            ->get();*/
+            $civiles = Persona::where('departamento_id', $dpto)
+            ->where('activo', 1)
+            ->where(function($query) {
+                $query->whereDoesntHave('grado')
+                    ->orWhereHas('grado', function($subQuery) {
+                        $subQuery->where('escalafon', 0);
+                    });
+            })
             ->get();
+
         /*  dump($oficiales);
         dump($suboficiales);
         dump($soldados);
@@ -341,7 +361,14 @@ class ParteNovedadesController extends Controller
         $subofPresentes = $detalles->where('presente', 1)->where('escalafon', 2)->count();
         $svPresentes = $detalles->where('presente', 1)->where('escalafon', 3)->count();
         $civilesAusentes = $detalles->where('presente', 2)->where('escalafon', null)->count();
-        $civilesPresentes = $detalles->where('presente', 1)->where('escalafon', null)->count();
+        $civilesAusentes = $detalles->where('presente', 2)
+                            ->where(function($query) {$query->whereNull('escalafon')->orWhere('escalafon', 0);})->count();
+        $civilesPresentes = $detalles->where('presente', 1)
+                            ->where(function($query) {
+                                $query->whereNull('escalafon')
+                                    ->orWhere('escalafon', 0);
+                            })
+                            ->count();
 
         try {
 
