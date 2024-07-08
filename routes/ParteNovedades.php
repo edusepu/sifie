@@ -44,6 +44,7 @@ Route::get('confeccionarPDFCursantes', [ParteNovedadesController::class, 'confec
     Route::post('/cambiar-presente/{id}', [ParteNovedadesController::class, 'cambiarPresente'])->name('cambiar-presente');
     Route::post('/cambiar-presente-cursante/{id}', [ParteNovedadesController::class, 'cambiarPresenteCursante'])->name('cambiar-presente-cursante');
     Route::get('parte-novedades-cursantes', [ParteNovedadesController::class, 'indexCursante'])->name('parte-novedades-cursantes.index');
+    Route::get('descargar-certificado/{id}',[ParteNovedadesController::class, 'descargarCertificado'])->name('descargar.certificado');
 
 });
 
