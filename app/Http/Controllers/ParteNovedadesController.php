@@ -191,6 +191,26 @@ class ParteNovedadesController extends Controller
     {
         //
     }
+    public function descargarCertificado($id)
+{
+    $extensions = ['jpg', 'png', 'pdf', 'jpeg'];
+    $filePath = null;
+
+    foreach ($extensions as $extension) {
+        $path = storage_path('app/public/certificados/' . $id . '.' . $extension);
+        if (file_exists($path)) {
+            $filePath = $path;
+            break;
+        }
+    }
+
+    if ($filePath) {
+        return response()->download($filePath);
+    } else {
+        abort(404, 'Archivo no encontrado.');
+    }
+}
+
 
     public function confeccionarParte(Request $request)
     {

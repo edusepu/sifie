@@ -160,6 +160,7 @@
                                 <th class="">{{ __('Nombre y Apellido') }}</th>
                                 <th class="text-center">{{ __('Estado') }}</th>
                                 <th class=""></th>
+                                <th class="">Certificado</th>
                             </tr>
                         </thead>
                             <tbody class="text-sm">
@@ -169,6 +170,7 @@
                                     <td>{{$datos->persona->grado ? $datos->persona->grado->abreviatura : '' }} </td>
                                     <td style="display:none">{{$datos->escalafon}}
                                     <td class="text-left">{{$datos->persona->nombre}} {{$datos->persona->apellido}}</td>
+
                                     @if ($datos->presente == 1)
                                         <td><span style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-success p-2">Presente</span></td>
                                     @else
@@ -182,6 +184,7 @@
                                     @endif
 
                                     <td class="text-left">
+
                                         @can('novedades.ver')
                                             {{-- <a class="btn btn-info btn-sm">Editar</a> --}}
     {{--                                         <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$datos->id) }}">Ver</a> --}}
@@ -189,6 +192,27 @@
                                                 <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('parteNovedades.show',['id' => $parteId, 'persona_id' => $datos->persona_id]) }}">Editar</a>
                                             @endif
                                         @endcan
+                                    </td>
+                                    <td>
+                                        @php
+                                        $extensions = ['jpg', 'png', 'pdf', 'jpeg'];
+                                        $fileExists = false;
+                                        foreach ($extensions as $extension) {
+                                            if (file_exists(public_path('storage/certificados/' . $datos->id . '.' . $extension))) {
+                                                $fileExists = true;
+                                                $filePath = 'storage/certificados/' . $datos->id . '.' . $extension;
+                                                break;
+                                            }
+                                        }
+                                    @endphp
+
+                                    @if($fileExists)
+                                        <div>
+                                            <a href="{{ route('descargar.certificado', ['id' => $datos->id]) }}" title="Descargar Certificado">
+                                                <img height="30px" src="{{ asset('imagenes/boton_descarga.png') }}" alt="Descargar Certificado"/>
+                                            </a>
+                                        </div>
+                                    @endif
                                     </td>
                                 </tr>
                                 @endforeach
