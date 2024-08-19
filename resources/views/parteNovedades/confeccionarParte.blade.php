@@ -144,6 +144,8 @@
                             </div>
                             <label class="table-caption">Estado: @if($parte->estado == 1) Sin Confeccionar @else Elevado @endif </label>
                             <div class="text-right">
+                                <h5>Parte del día: {{ \Carbon\Carbon::parse($soloFecha)->format('d-m-Y') }}</h5>
+
                                 @can('novedades.cargar')
                                     @if($parte->estado == 1)
                                     <form id="updateEstadoForm" action="{{ route('parte-novedades.update-estado', $parteId) }}" method="POST">
