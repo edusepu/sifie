@@ -75,21 +75,35 @@
                         </div>
 
                       </div>
-                </div>
-               {{--  @can('tarjetas.abm')
-                <div class="col-4 col-lg-4 text-right">
-                    <a class="btn btn-primary me-2 ms-2" href="{{ route('solicitudTarjeta.create') }}">{{ __('Nueva Solicitud') }}</a>
-                </div>
-                @endcan --}}
+                </div>               
             </div>
         </div>
-        <div class="text-right pt-2 pr-5">
-            @if($listo==0)
-                <a class="btn btn-primary btn-sm" href="{{ route('parteNovedades.confeccionarPDF') }}" target="_blank"><i class="fa fa-file"></i> GENERAR PARTE DE NOVEDADES</a>
-            @else
-                <button class="btn btn-primary btn-sm" type="button" disabled> GENERAR PARTE DE NOVEDADES</button>
-            @endif
+        <div class="row">
+            <div class="col-12 text-right pt-2 pr-5">                
+                @if($listo==0)
+                    <a class="btn btn-primary btn-sm" href="{{ route('parteNovedades.confeccionarPDF', ['fecha' => $today]) }}" target="_blank"><i class="fa fa-file"></i> GENERAR PARTE DE NOVEDADES</a>
+                @else
+                    <button class="btn btn-primary btn-sm" type="button" disabled> GENERAR PARTE DE NOVEDADES</button>
+                @endif
+            </div>
         </div>
+        <div class="row  px-2">
+            <div class="col-2 d-flex flex-column justify-content-end">
+                {!! Form::open(['route' => 'parte-novedades.index', 'method' => 'GET', 'id' => 'fecha-form']) !!}
+                    <div class="">
+                        {!! Form::label('fecha', 'Seleccione una fecha:') !!}
+                        {!! Form::date('fecha', $today ?? \Carbon\Carbon::now(), ['class' => 'form-control', 'required' => 'required']) !!}                   
+                    </div>
+            </div>
+            <div class="col-1 d-flex flex-column justify-content-end">
+                {!! Form::button('<i class="fa fa-refresh"></i> Cambiar', ['type' => 'submit', 'class' => 'btn btn-primary btn-sm mb-1']) !!}
+                {!! Form::close() !!}
+            </div>
+        </div>
+        
+        <div class="row">
+
+            
         <div class="card-body">
             <table class="table table-striped ">
                 <thead class="text-sm">
@@ -167,6 +181,9 @@
                 $('#showModalNew').modal('show');//este
             });
         });
+        function submitFechaForm() {
+            document.getElementById('fecha-form').submit();
+        }
  </script>
 @endpush
 

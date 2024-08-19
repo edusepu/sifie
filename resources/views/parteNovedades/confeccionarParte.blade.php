@@ -139,7 +139,7 @@
                         <thead class="text-sm">
                             <div class="text-left">
                                 @can('novedades.imprimir')
-                                <a class="btn btn-dark" href="{{ route('parte-novedades.index') }}" > <i class="fa fa-arrow-left"> </i> Volver</a>
+                                <a class="btn btn-dark" href="{{ route('parte-novedades.index', ['fecha'=>$soloFecha]) }}" > <i class="fa fa-arrow-left"> </i> Volver</a>
                                 @endcan
                             </div>
                             <label class="table-caption">Estado: @if($parte->estado == 1) Sin Confeccionar @else Elevado @endif </label>

@@ -65,6 +65,7 @@ class SolicitudTarjetaController extends Controller
      */
     public function store(Request $request)
     {
+       // dd($request->all());
         try {
             DB::beginTransaction();
             $request->validate([
@@ -92,7 +93,6 @@ class SolicitudTarjetaController extends Controller
 
             $solicitud = new SolicitudTarjeta(); //forma correcta
             $solicitud->fill($request->except('ticket'));
-            //dd($solicitud);
             $solicitud->save();
             if ($request->hasFile('ticket')) {
                 $ticket = $request->file('ticket');
@@ -104,9 +104,7 @@ class SolicitudTarjetaController extends Controller
               $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64Image));
               $imageName = $solicitud->dni . '.jpg'; // Puedes ajustar la extensión según el tipo de imagen que estés recibiendo
               $rutaCarpeta = 'public/fotos/';
-            //  dd($imageData);
               Storage::put($rutaCarpeta . $imageName, $imageData);
-
             DB::commit();
             $mensaje = "Se ha registrado correctamente su solicitud de Tarjeta de Ingreso.
             Le avisaremos por este medio cuando se encuentre lista para retirar";

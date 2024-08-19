@@ -22,7 +22,7 @@ class ParteNovedadesController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
         $roles = $user->getRoleNames(); // Obtener nombres de roles
@@ -31,7 +31,10 @@ class ParteNovedadesController extends Controller
         $today = Carbon::today();
      //   dump($permissions);
        // dump($roles);
-
+       // dump($request->input());
+        if($request->input('fecha')){
+            $today = $request->input('fecha');
+        }
         // Verificar si existe un registro para la fecha de hoy
         $parteNovedad = ParteNovedad::whereDate('fecha', $today)->first();
         $departamentos = Departamento::where('novedades', 1)
@@ -104,7 +107,8 @@ class ParteNovedadesController extends Controller
         $dpto = $user->persona->departamento_id;
 
         if ($user->hasAnyRole(['Subdirector', 'Encargado de Personal', 'Administrador Novedades'])){
-            return view('parteNovedades.index', compact('datos', 'listo', 'totalesPorTipo'));
+          
+            return view('parteNovedades.index', compact('datos', 'listo', 'totalesPorTipo', 'today'));
         }elseif($user->hasAnyRole(['Jefe de Departamento', 'Encargado de Departamento'])) {
             $parteId = ParteNovedad::whereDate('fecha', $today)->where('departamento_id', $dpto)->value('id');
             $request = Request::create('/dummy-route', 'POST', [
@@ -217,9 +221,14 @@ class ParteNovedadesController extends Controller
         // Obtener la fecha de hoy
 //        $today = Carbon::today();
         //dd($request->input());
+
         $dpto = $request->input('departamento_id');
         $parteId = $request->input('id');
         $fecha = $request->input('fecha');
+        $soloFecha = Carbon::parse($fecha)->toDateString();
+
+       // $fecha_seleccionada = Carbon::createFromFormat('Y-m-d H:i:s', $fecha);
+
         $parte = ParteNovedad::where('id', $parteId)->first();
         $parteNovedad = ParteNovedadDetalle::where('departamento_id',$dpto)->where('parte_novedades_id', $parteId)->whereDate('fecha', $fecha)->first();
 
@@ -308,7 +317,7 @@ class ParteNovedadesController extends Controller
         $data = ParteNovedadDetalle::where('parte_novedades_id', $request->input('id'))->get();
         $departamento = Departamento::where('id', $dpto)->first();
      //   dd($data);
-        return view('parteNovedades.confeccionarParte', compact('parte','oficiales','suboficiales','soldados' ,'civiles','data','departamento','parteId'));
+        return view('parteNovedades.confeccionarParte', compact('parte','oficiales','suboficiales','soldados' ,'civiles','data','departamento','parteId', 'soloFecha'));
 
 
     }
@@ -553,15 +562,26 @@ class ParteNovedadesController extends Controller
         return response()->json(['success' => true, 'message' => 'Estado actualizado correctamente']);
     }
 
-    public function confeccionarPDF()
+    public function confeccionarPDF(Request $request, $fecha)
     {
-        $fecha_actual = date("Y-m-d");
+     //   dump($request->input());
+     //   dump($fecha);
+       // $fecha_actual =$fecha;
+
+        $fecha_actual = Carbon::parse($fecha)->format('Y-m-d');
+
 
         setlocale(LC_TIME, 'es_ES.UTF-8');
         Carbon::setLocale('es');
         $fecha_actual_parte = Carbon::now()->translatedFormat('d \d\e F \d\e Y');
+        $fecha = Carbon::createFromFormat('Y-m-d', $fecha_actual);
         $fecha_actual_parte = strtoupper($fecha_actual_parte);
+        $fecha_actual_parte2 = $fecha->translatedFormat('d \d\e F \d\e Y');
+        $fecha_actual_parte2 = strtoupper($fecha_actual_parte2);
 
+      //  dump($fecha_actual_parte2);
+     //   dump($fecha_actual);
+       // dump($fecha_actual_parte);
       /*  $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)
             ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE')
             ->first();*/
@@ -589,7 +609,7 @@ class ParteNovedadesController extends Controller
             ->orderBy('personas.id', 'asc')->get();
 
 
-        $pdf = Pdf::loadView('parteNovedades.generarPDF', compact('oficiales', 'suboficiales', 'soldados_voluntarios', 'fecha_actual_parte', 'totalesPorTipo', 'civiles'));
+        $pdf = Pdf::loadView('parteNovedades.generarPDF', compact('oficiales', 'suboficiales', 'soldados_voluntarios', 'fecha_actual_parte2', 'totalesPorTipo', 'civiles'));
         return $pdf->stream();
     }
     public function confeccionarPDFCursantes()

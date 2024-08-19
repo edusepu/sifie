@@ -53,7 +53,7 @@
             <h2 style="margin-left:1em; margin-top:0">Facultad de Ingeniería del Ejército</h2>
         </div>
 
-        <h1 style="text-align: center; margin-top:2em"><u>PARTE DE NOVEDADES DEL DÍA {{ $fecha_actual_parte }}</u></h1>
+        <h1 style="text-align: center; margin-top:2em"><u>PARTE DE NOVEDADES DEL DÍA {{ $fecha_actual_parte2 }}</u></h1>
 
         <div class="cantidadesOfSubSol">
             <p>Oficiales: <span style="margin-left: 2.5em">FE: {{ $totalesPorTipo->total_of_FE ?? 0 }}</span>

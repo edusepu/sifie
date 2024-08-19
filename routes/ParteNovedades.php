@@ -21,9 +21,8 @@ use App\Models\tarjetasIngreso\SolicitudTarjeta;
 Route::middleware(['can:novedades.ver'])->group(function () {
 Route::resource('parte-novedades', ParteNovedadesController::class);
 //
-Route::get('confeccionarPDF', [ParteNovedadesController::class, 'confeccionarPDF'])->name('parteNovedades.confeccionarPDF');
+Route::get('confeccionarPDF/{fecha}', [ParteNovedadesController::class, 'confeccionarPDF'])->name('parteNovedades.confeccionarPDF');
 Route::get('confeccionarPDFCursantes', [ParteNovedadesController::class, 'confeccionarPDFCursantes'])->name('parteNovedades.confeccionarPDFCursantes');
-
 //Route::prefix('parte-novedades')->group(function () {
     Route::get('confeccionarParte/', [ParteNovedadesController::class, 'confeccionarParte'])->name('parte-novedades.confeccionarParte');
     //Route::get('show/{id}', [SolicitudTarjetaController::class, 'show'])->name('parteNovedades.show');
