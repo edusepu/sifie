@@ -10,7 +10,7 @@
         </div>
         <div class="col-5">
             {!! Form::label('carrera_id', 'Carrera:') !!}
-            {!! Form::select('carrera_id', $carreras , null, ['placeholder' => 'Seleccione', "id"=>"carreras-select", 'required' => true]) !!}
+            {!! Form::select('carrera_id', $carreras , null, ['placeholder' => 'Seleccione', "class"=>"carreras-select", 'required' => true]) !!}
 
         </div>
         <div class="col-2">
@@ -21,7 +21,7 @@
                 3 => 3,
                 4 => 4,
                 5 => 5,]
-             , null, ['placeholder' => 'Seleccione', "id"=>"anio", 'required' => true]) !!}
+             , null, ['placeholder' => 'Seleccione', "class"=>"anio", 'required' => true]) !!}
         </div>
     </div>
     <div class="row p-4">
@@ -32,30 +32,28 @@
     {!! Form::close() !!}
 </div>
 </div>
-{{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="{{ asset('js/datatables.min.js') }}"></script> --}}
+<script>
+     var $j = jQuery.noConflict();
+        $j(document).ready(function() {
+            console.log('Número de elementos selectize:', $j('.personas-select').length);
 
+            $j('.tablaIndex').DataTable();
+            $j('.personas-select').selectize({
+                create: false,
+                sortField: 'text',
 
-@push('js')
+            });
+            $j('.carreras-select').selectize({
+                create: false,
+                sortField: 'text',
 
-<script type="text/javascript">
-    $(document).ready(function() {
-        $('#tipo_persona_id').on('change', function() {
-            var selectedValue = $(this).val();
-            if (selectedValue === '1' || selectedValue === '5') {
-                $('#divGrado').show();
-                $('#divArma').show();
-            } else {
-                $('#divGrado').hide();
-                $('#grado_id').val('');
-                $('#divArma').hide();
-            }
+            });
+            $j('.anio').selectize({
+                create: false,
+                sortField: 'text',
+
+            });
+
         });
-
-
-       // $('#tipo_persona_id').trigger('change');
-    });
-
 </script>
-@endpush
 

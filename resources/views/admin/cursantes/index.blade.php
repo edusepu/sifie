@@ -108,24 +108,7 @@
     referrerpolicy="no-referrer"
   ></script>
 
-    <script>
-       /*  $(document).ready(function() {
-            $('.personas-select').selectize({
-                create: false,
-                sortField: 'text',
-
-            });
-            $('#carreras-select').selectize({
-                create: false,
-                sortField: 'text',
-
-            });
-            $('#anio').selectize({
-                create: false,
-                sortField: 'text',
-
-            });
-        }); */
+    <script>       
         var $j = jQuery.noConflict();
         $j(document).ready(function() {
             console.log('Número de elementos selectize:', $j('.personas-select').length);
