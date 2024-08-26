@@ -22,7 +22,6 @@
         </div>
     </div>
 
-
     <div class="row p-4">
         <div class="text-right">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
@@ -31,25 +30,4 @@
     {!! Form::close() !!}
     </div>
 </div>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="{{ asset('js/datatables.min.js') }}"></script>
 
-<script type="text/javascript">
-    $(document).ready(function() {
-
-        $('#tipo_persona_id').on('change', function() {
-            var selectedValue = $(this).val();
-            if (selectedValue === '1' || selectedValue === '5') {
-                $('#divGrado').show();
-                $('#divArma').show();
-            } else {
-                $('#divGrado').hide();
-                $('#grado_id').val('');
-                $('#divArma').hide();
-            }
-        });
-
-       // $('#tipo_persona_id').trigger('change');
-    });
-
-</script>
