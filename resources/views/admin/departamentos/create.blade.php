@@ -1,16 +1,26 @@
 <div class="modal-body">
-    <form method="post" action="{{ route('departamentos.store') }}">
+    {!! Form::open(['route' => 'departamentos.store', 'method' => 'post']) !!}
         <div class="form-group">
-            <label for="descripcion">Descripción:</label>
-            <input type="text" name="descripcion" id="descripcion" class="form-control" required>
+            {!! Form::label('descripcion', 'Nombre:') !!}
+            {!! Form::text('descripcion', null, ['class' => 'form-control', 'required']) !!}
+        </div>
+        <div class="form-group">
+            <div class="form-check">
+                {!! Form::checkbox('activo', 1, null, ['id' => 'activo', 'class' => 'form-check-input']) !!}
+                {!! Form::label('activo', 'Activo', ['class' => 'form-check-label']) !!}
+            </div>
+            <div class="form-check">
+                {!! Form::checkbox('guia', 1, null, ['id' => 'guia', 'class' => 'form-check-input']) !!}
+                {!! Form::label('guia', 'Guía', ['class' => 'form-check-label']) !!}
+            </div>
+            <div class="form-check">
+                {!! Form::checkbox('novedades', 1, null, ['id' => 'novedades', 'class' => 'form-check-input']) !!}
+                {!! Form::label('novedades', 'Novedades', ['class' => 'form-check-label']) !!}
+            </div>
         </div>
         <div class="text-right">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-            <button type="submit" class="btn btn-primary">Guardar</button>
+            {!! Form::submit('Guardar', ['class' => 'btn btn-primary']) !!}
         </div>
-    </form>
+    {!! Form::close() !!}
 </div>
-
-
-
-

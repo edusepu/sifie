@@ -28,14 +28,23 @@ class PersonaController extends Controller
 
     public function ordenar()
     {
-        $personas = Persona::all();
-        $grados = Grado::where('activo', 1)->get()->pluck("descripcion", "id");
-        $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
-        $departamentos = DB::table('departamentos')->where('activo', 1)->get()->pluck("descripcion", "id");
-        $armas = Armas::where('activo', 1)->get()->pluck("descripcion", "id");
-        return view('admin.personas.index', compact('personas', 'grados', 'tipoPersonas', 'departamentos', 'armas'));
+        $personas = Persona::where('activo', 1)->get();
+        $grados = Grado::where('activo', 1)->get();
+     //   $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
+     //   $departamentos = DB::table('departamentos')->where('activo', 1)->get()->pluck("descripcion", "id");
+      //  $armas = Armas::where('activo', 1)->get()->pluck("descripcion", "id");
+        return view('admin.personas.ordenamiento', compact('personas', 'grados'));
     }
 
+    public function getPersonasByGrado(Request $request)
+    {
+       // $personas = Persona::where('grado_id', $request->grado_id)->orderBy('antiguedad', 'asc')->get();
+        $personas = Persona::where('grado_id', $request->grado_id)
+        ->with('grado')  // Esto asegura que el grado esté disponible
+        ->orderBy('antiguedad', 'asc')
+        ->get();
+        return response()->json($personas);
+    }
     /**
      * Show the form for creating a new resource.
      */
@@ -126,7 +135,16 @@ class PersonaController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $persona = Persona::find($id);
+        if ($persona->activo == 1) {
+            $persona->activo = 0;
+            $persona->save();
+            return redirect()->route('personas.index')->with('success', 'Persona se ha eliminado con éxito.');
+        } else {
+            $persona->activo = 1;
+            $persona->save();
+            return redirect()->route('personas.index')->with('success', 'Persona se ha activado con éxito.');
+        }
     }
 
     public function getEmail($id)

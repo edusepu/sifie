@@ -359,6 +359,10 @@ return [
                     'text' => 'Cursantes',
                     'url'  => 'admin/cursantes',
                 ],
+                [
+                    'text' => 'Ordenamiento Antiguedad',
+                    'url'  => 'admin/ordenar',
+                ],
             ],
         ],
         ['header' => 'Solicitud de Tarjetas', 'can' => 'tarjetas.ver'],

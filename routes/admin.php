@@ -10,6 +10,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\TarjetasEstadoController;
 use App\Http\Controllers\Admin\TipoPersonaController;
 use App\Http\Controllers\Admin\UserController;
+use App\Models\Persona;
 use Illuminate\Support\Facades\Route;
 
  Route::middleware(['can:admin.home'])->group(function () {
@@ -26,6 +27,9 @@ use Illuminate\Support\Facades\Route;
     Route::resource('personas', PersonaController::class);
     Route::resource('carreras', CarreraController::class);
     Route::resource('cursantes', CursanteController::class);
+    Route::get('ordenar', [PersonaController::class, 'ordenar'])->name('ordenar');
+    Route::post('/personas/get-personas', [PersonaController::class, 'getPersonasByGrado'])->name('personas.getPersonasByGrado');
+
  });
 
 
