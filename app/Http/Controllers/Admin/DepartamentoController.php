@@ -24,11 +24,7 @@ class DepartamentoController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
-    {
-        return view('modal_nuevo.blade');
-    }
-
+  
     /**
      * Store a newly created resource in storage.
      */
@@ -69,22 +65,28 @@ class DepartamentoController extends Controller
      * Update the specified resource in storage.
      */
 
-    public function update(Request $request, $id)
-
-    {
-    try {
-        DB::beginTransaction();
-        $dpto=Departamento::find($id);
-        $dpto->update($request->input());
-
-        DB::commit();
-        return redirect()->route('departamentos.index')->with('success', 'El departamento se ha MODIFICADO con éxito.');
-
-     } catch (\Exception $e) {
-         DB::rollback();
-         return back()->withErrors($e->getMessage());
+     public function update(Request $request, $id)
+     {
+         try {
+             DB::beginTransaction();
+             $dpto = Departamento::find($id);
+     
+             // Asegúrate de que los valores de los checkboxes se manejen correctamente
+             $data = $request->all();
+             $data['activo'] = $request->has('activo') ? 1 : 0;
+             $data['guia'] = $request->has('guia') ? 1 : 0;
+             $data['novedades'] = $request->has('novedades') ? 1 : 0;
+             $dpto->update($data);
+ 
+             DB::commit();
+             return redirect()->route('departamentos.index')->with('success', 'El departamento se ha MODIFICADO con éxito.');
+     
+         } catch (\Exception $e) {
+             DB::rollback();
+             return back()->withErrors($e->getMessage());
+         }
      }
-    }
+     
 
     /**
      * Remove the specified resource from storage.
