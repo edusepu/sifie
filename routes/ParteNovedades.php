@@ -23,6 +23,9 @@ Route::resource('parte-novedades', ParteNovedadesController::class);
 //
 Route::get('confeccionarPDF/{fecha}', [ParteNovedadesController::class, 'confeccionarPDF'])->name('parteNovedades.confeccionarPDF');
 Route::get('confeccionarPDFCursantes', [ParteNovedadesController::class, 'confeccionarPDFCursantes'])->name('parteNovedades.confeccionarPDFCursantes');
+Route::get('confeccionarPDFParcial/{fecha}', [ParteNovedadesController::class, 'confeccionarPDFParcial'])->name('parteNovedades.confeccionarPDFParcial');
+
+
 //Route::prefix('parte-novedades')->group(function () {
     Route::get('confeccionarParte/', [ParteNovedadesController::class, 'confeccionarParte'])->name('parte-novedades.confeccionarParte');
     //Route::get('show/{id}', [SolicitudTarjetaController::class, 'show'])->name('parteNovedades.show');

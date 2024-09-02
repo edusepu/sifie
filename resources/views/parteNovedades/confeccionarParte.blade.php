@@ -137,6 +137,12 @@
                 <div class="col-6 col-lg-8">
                     <table class="table table-striped tablaIndex">
                         <thead class="text-sm">
+                            <div class="row">
+                                <div class="col-12 text-right">
+                                    <a class="btn btn-info btn-sm" href="{{ route('parteNovedades.confeccionarPDFParcial', ['fecha' => $soloFecha, 'departamento' => $departamento]) }}" target="_blank"><i class="fa fa-file"></i> DESCARGAR PARTE DE NOVEDADES</a>
+                                </div>
+                            </div>
+
                             <div class="text-left">
                                 @can('novedades.imprimir')
                                 <a class="btn btn-dark" href="{{ route('parte-novedades.index', ['fecha'=>$soloFecha]) }}" > <i class="fa fa-arrow-left"> </i> Volver</a>
@@ -145,7 +151,6 @@
                             <label class="table-caption">Estado: @if($parte->estado == 1) Sin Confeccionar @else Elevado @endif </label>
                             <div class="text-right">
                                 <h5>Parte del día: {{ \Carbon\Carbon::parse($soloFecha)->format('d-m-Y') }}</h5>
-
                                 @can('novedades.cargar')
                                     @if($parte->estado == 1)
                                     <form id="updateEstadoForm" action="{{ route('parte-novedades.update-estado', $parteId) }}" method="POST">

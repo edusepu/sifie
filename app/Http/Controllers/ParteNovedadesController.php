@@ -253,12 +253,10 @@ class ParteNovedadesController extends Controller
             ->where(function($query) {
                 $query->whereDoesntHave('grado')
                     ->orWhereHas('grado', function($subQuery) {
-                        $subQuery->where('escalafon', 0)
-                                 ->orWhere('escalafon', 4);
+                        $subQuery->where('escalafon', 0);
                     });
             })
             ->get();
-        
 
         /*  dump($oficiales);
         dump($suboficiales);
@@ -614,6 +612,53 @@ class ParteNovedadesController extends Controller
         $pdf = Pdf::loadView('parteNovedades.generarPDF', compact('oficiales', 'suboficiales', 'soldados_voluntarios', 'fecha_actual_parte2', 'totalesPorTipo', 'civiles'));
         return $pdf->stream();
     }
+
+    public function confeccionarPDFParcial(Request $request, $fecha)
+    {
+        $dpto = $request->input('departamento');
+        $fecha_actual = Carbon::parse($fecha)->format('Y-m-d');
+        setlocale(LC_TIME, 'es_ES.UTF-8');
+        Carbon::setLocale('es');
+        $fecha_actual_parte = Carbon::now()->translatedFormat('d \d\e F \d\e Y');
+        $fecha = Carbon::createFromFormat('Y-m-d', $fecha_actual);
+        $fecha_actual_parte = strtoupper($fecha_actual_parte);
+        $fecha_actual_parte2 = $fecha->translatedFormat('d \d\e F \d\e Y');
+        $fecha_actual_parte2 = strtoupper($fecha_actual_parte2);
+
+        $totalesPorTipo = ParteNovedad::whereDate('fecha', $fecha_actual)->where('departamento_id',  $dpto)
+        ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE, SUM(Civiles_FE) as total_Civiles_FE, SUM(of_Ausente) as total_of_Ausente, SUM(subof_Ausente) as total_subof_Ausente, SUM(SV_Ausente) as total_SV_Ausente, SUM(Civiles_ausente) as total_Civiles_Ausente,SUM(of_Presente) as total_of_Presente, SUM(subof_Presente) as total_subof_Presente, SUM(SV_Presente) as total_SV_Presente, SUM(Civiles_Presente) as total_Civiles_Presente')
+        ->first();
+
+        $oficiales = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 1)
+        ->where('parte_novedades_detalle.departamento_id',  $dpto)
+        ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
+        ->orderBy('personas.grado_id', 'desc')
+        ->orderBy('personas.id', 'asc')->get();
+
+        $suboficiales = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 2)
+        ->where('parte_novedades_detalle.departamento_id',  $dpto)
+            ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
+            ->orderBy('personas.grado_id', 'desc')
+            ->orderBy('personas.id', 'asc')->get();
+
+        $soldados_voluntarios = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 3)
+        ->where('parte_novedades_detalle.departamento_id',  $dpto)
+            ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
+            ->orderBy('personas.grado_id', 'desc')
+            ->orderBy('personas.id', 'asc')->get();
+
+        $civiles = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 0)
+        ->where('parte_novedades_detalle.departamento_id',  $dpto)
+            ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
+            ->orderBy('personas.id', 'asc')->get();
+
+
+        $pdf = Pdf::loadView('parteNovedades.generarPDF', compact('oficiales', 'suboficiales', 'soldados_voluntarios', 'fecha_actual_parte2', 'totalesPorTipo', 'civiles'));
+        return $pdf->stream();
+    }
+
+
+
     public function confeccionarPDFCursantes()
     {
         $fecha_actual = date("Y-m-d");
