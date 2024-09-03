@@ -166,8 +166,10 @@
                                 <th style="display: none">{{ __('Escalafon') }}</th>
                                 <th class="">{{ __('Nombre y Apellido') }}</th>
                                 <th class="text-center">{{ __('Estado') }}</th>
-                                <th class=""></th>
+                                <th class="text-center">{{ __('Novedad') }}</th>
                                 <th class="">Certificado</th>
+                                <th class=""></th>
+
                             </tr>
                         </thead>
                             <tbody class="text-sm">
@@ -189,16 +191,10 @@
                                             @endif
                                         </td>
                                     @endif
-
-                                    <td class="text-left">
-
-                                        @can('novedades.ver')
-                                            {{-- <a class="btn btn-info btn-sm">Editar</a> --}}
-    {{--                                         <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$datos->id) }}">Ver</a> --}}
-                                            @if($parte->estado == 1)
-                                                <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('parteNovedades.show',['id' => $parteId, 'persona_id' => $datos->persona_id]) }}">Editar</a>
-                                            @endif
-                                        @endcan
+                                   
+                                   
+                                    <td class="text-center">
+                                        {{$datos->novedad}}
                                     </td>
                                     <td>
                                         @php
@@ -220,6 +216,16 @@
                                             </a>
                                         </div>
                                     @endif
+                                    </td>
+                                    <td class="text-left">
+
+                                        @can('novedades.ver')
+                                            {{-- <a class="btn btn-info btn-sm">Editar</a> --}}
+    {{--                                         <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$datos->id) }}">Ver</a> --}}
+                                            @if($parte->estado == 1)
+                                                <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('parteNovedades.show',['id' => $parteId, 'persona_id' => $datos->persona_id]) }}">Editar</a>
+                                            @endif
+                                        @endcan
                                     </td>
                                 </tr>
                                 @endforeach
