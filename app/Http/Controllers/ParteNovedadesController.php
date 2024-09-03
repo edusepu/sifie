@@ -253,7 +253,8 @@ class ParteNovedadesController extends Controller
             ->where(function($query) {
                 $query->whereDoesntHave('grado')
                     ->orWhereHas('grado', function($subQuery) {
-                        $subQuery->where('escalafon', 0);
+                        $subQuery->where('escalafon', 0)
+                        ->orWhere('escalafon', 4);
                     });
             })
             ->get();
