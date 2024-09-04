@@ -65,7 +65,12 @@ class RoleSeeder extends Seeder
         Permission::firstOrCreate(['name' => 'novedadescursantes.gestionar'])->syncRoles([$role15, $role13]);
         Permission::firstOrCreate(['name' => 'novedades.ver'])->syncRoles([$role9,$role10,$role11,$role12,$role14,$role15]);
 
+        //Roles para sistema de efectos
+        $role16 = Role::firstOrCreate(['name' => 'Administrador Efectos']);
 
+        //Roles para sistema de guardia
+        $role17 = Role::firstOrCreate(['name' => 'Administrador Guardia']);
+        
 
 
 
