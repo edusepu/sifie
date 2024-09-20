@@ -77,7 +77,7 @@
                       </div>
                 </div>               
             </div>
-        </div>
+        </div>  
         <div class="row">
             <div class="col-12 text-right pt-2 pr-5">                
                 @if($listo==0)
@@ -86,13 +86,23 @@
                     <button class="btn btn-primary btn-sm" type="button" disabled> GENERAR PARTE DE NOVEDADES</button>
                 @endif
             </div>
+            <div class="col-12 text-right pt-2 pr-5">                
+                @if($listoTarde==0)
+                    <a class="btn btn-info btn-sm" href="{{ route('parteNovedades.confeccionarPDF.tarde', ['fecha' => $today]) }}" target="_blank"><i class="fa fa-file"></i> PARTE DE NOVEDADES TURNO TARDE</a>
+
+                @else
+                <button class="btn btn-primary btn-sm" type="button" disabled> PARTE DE NOVEDADES TURNO TARDE</button>
+
+{{--                     <button class="btn btn-primary btn-sm" type="button" disabled>PARTE DE NOVEDADES TURNO TARDE</button>
+ --}}                @endif
+            </div>
         </div>
         <div class="row  px-2">
             <div class="col-2 d-flex flex-column justify-content-end">
                 {!! Form::open(['route' => 'parte-novedades.index', 'method' => 'GET', 'id' => 'fecha-form']) !!}
                     <div class="">
                         {!! Form::label('fecha', 'Seleccione una fecha:') !!}
-                        {!! Form::date('fecha', $today ?? \Carbon\Carbon::now(), ['class' => 'form-control', 'required' => 'required']) !!}                   
+                        {!! Form::date('fecha', $today ?? \Carbon\Carbon::now(), ['class' => 'form-control', 'required' => 'required', 'max' => \Carbon\Carbon::now()->format('Y-m-d')]) !!}                   
                     </div>
             </div>
             <div class="col-1 d-flex flex-column justify-content-end">
