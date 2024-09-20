@@ -169,7 +169,7 @@
                                     <a class="btn btn-info btn-sm" href="{{ route('parteNovedades.confeccionarPDFParcial', ['fecha' => $soloFecha, 'departamento' => $departamento]) }}" target="_blank"><i class="fa fa-file"></i> DESCARGAR PARTE DE NOVEDADES</a>
                                 </div> --}}
                             </div>
-
+{{--  //cambio --}}
                             <div class="text-left">
                                {{--  @can('novedades.imprimir')
                                 <a class="btn btn-dark" href="{{ route('parte-novedades.index', ['fecha'=>$soloFecha]) }}" > <i class="fa fa-arrow-left"> </i> Volver</a>
