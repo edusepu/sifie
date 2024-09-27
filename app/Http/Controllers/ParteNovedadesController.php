@@ -41,7 +41,6 @@ class ParteNovedadesController extends Controller
         $parteNovedad = ParteNovedad::whereDate('fecha', $today)->first();
         $departamentos = Departamento::where('novedades', 1)
             ->where('activo', 1)->get(); //trae solo los departamentos que tienen el campo novedades en 1
-
         // Si no existe, crear un nuevo registro
         if (!$parteNovedad) {
             foreach ($departamentos as $departamento) {
@@ -61,7 +60,7 @@ class ParteNovedadesController extends Controller
                     ->where('activo', 1)
                     ->whereDoesntHave('grado')
                     ->count();
-
+//dump($cantidadCiviles);
                     $cantidadCiviles = Persona::where('departamento_id', $departamento->id)
                     ->where('activo', 1)
                     ->where(function($query) {
@@ -71,7 +70,7 @@ class ParteNovedadesController extends Controller
                             });
                     })
                     ->count();
-
+//dd($cantidadCiviles);
                 $parteNovedad = new ParteNovedad();
                 $parteNovedad->fecha = $today;
                 // Establecer valores específicos para cada departamento
@@ -464,16 +463,17 @@ class ParteNovedadesController extends Controller
         $ofPresentes = $detalles->where('presente', 1)->where('escalafon', 1)->count();
         $subofPresentes = $detalles->where('presente', 1)->where('escalafon', 2)->count();
         $svPresentes = $detalles->where('presente', 1)->where('escalafon', 3)->count();
-        $civilesAusentes = $detalles->where('presente', 2)->where('escalafon', null)->count();
-        $civilesAusentes = $detalles->where('presente', 2)
+        $civilesAusentes = $detalles->where('presente', 2)->where('escalafon', null)->Where('escalafon', 0)->count();
+       // dump($civilesAusentes);
+      /*   $civilesAusentes = $detalles->where('presente', 2)
                             ->where(function($query) {$query->whereNull('escalafon')->orWhere('escalafon', 0);})->count();
-        $civilesPresentes = $detalles->where('presente', 1)
-                            ->where(function($query) {
-                                $query->whereNull('escalafon')
-                                    ->orWhere('escalafon', 0);
-                            })
-                            ->count();
 
+                            
+                            dump($civilesAusentes); */
+        $civilesPresentes = $detalles->where('presente', 1)
+        ->where('escalafon', null)->Where('escalafon', 0)
+                            ->count();
+//dd($civilesPresentes);
         try {
 
             DB::beginTransaction();
@@ -556,31 +556,22 @@ class ParteNovedadesController extends Controller
 
     public function updateEstadoCursante(Request $request, $id)
     {
-        // Encuentra el registro por su ID
-     //   dump($id);
         $parteNovedad = ParteNovedadesCursantes::find($id);
-      //  dump($parteNovedad);
-       // dd($request->input());
-
-
         try {
-
             DB::beginTransaction();
             $parteNovedad->estado = 2;
             $parteNovedad->confirmado_por = auth()->user()->id;
             $parteNovedad->save();
             DB::commit();
-            return redirect()->route('parte-novedades.index')->with('success', 'Parte de Departamento elevado correctamente.');
-
-           // return redirect()->back()->with('success', 'Estado actualizado correctamente.');
+            return redirect()->route('parte-novedades.index')->with('success', 'Parte de novedades elevado correctamente.');
         }
          catch (\Exception $e) {
              DB::rollback();
              dd($e->getMessage());
              return redirect()->back()->with('error', 'Registro no encontrado.');
-           //  return back()->withErrors($e->getMessage());
          }
     }
+
     public function show($id, $persona_id)
     {
         $persona = Persona::find($persona_id);
