@@ -8,6 +8,8 @@ use App\Models\ParteDetallesCursantes;
 use App\Models\ParteNovedad;
 use App\Models\ParteNovedadDetalle;
 use App\Models\ParteNovedadesCursantes;
+use App\Models\ParteNovedadesTarde;
+use App\Models\ParteNovedadesTardeDetalle;
 use App\Models\Persona;
 use App\Models\User;
 use Carbon\Carbon;
@@ -39,7 +41,6 @@ class ParteNovedadesController extends Controller
         $parteNovedad = ParteNovedad::whereDate('fecha', $today)->first();
         $departamentos = Departamento::where('novedades', 1)
             ->where('activo', 1)->get(); //trae solo los departamentos que tienen el campo novedades en 1
-
         // Si no existe, crear un nuevo registro
         if (!$parteNovedad) {
             foreach ($departamentos as $departamento) {
@@ -59,7 +60,7 @@ class ParteNovedadesController extends Controller
                     ->where('activo', 1)
                     ->whereDoesntHave('grado')
                     ->count();
-
+//dump($cantidadCiviles);
                     $cantidadCiviles = Persona::where('departamento_id', $departamento->id)
                     ->where('activo', 1)
                     ->where(function($query) {
@@ -69,7 +70,7 @@ class ParteNovedadesController extends Controller
                             });
                     })
                     ->count();
-
+//dd($cantidadCiviles);
                 $parteNovedad = new ParteNovedad();
                 $parteNovedad->fecha = $today;
                 // Establecer valores específicos para cada departamento
@@ -80,7 +81,15 @@ class ParteNovedadesController extends Controller
                 $parteNovedad->Civiles_FE = $cantidadCiviles; // Guardar la cantidad de civiles en Civiles_FE
 
                 $parteNovedad->save();
+
             }
+          //  $parteNovedad = ParteNovedad::whereDate('fecha', $today)->first();
+            
+             // parte novedades tarde
+             $parteNovedadTarde = new ParteNovedadesTarde();
+             $parteNovedadTarde->fecha = $today;
+            // $parteNovedadTarde->parte_id = $parteNovedad->id;
+             $parteNovedadTarde->save();
         }
 
         $parteCursantes = ParteNovedadesCursantes::whereDate('fecha', $today)->first();
@@ -105,10 +114,11 @@ class ParteNovedadesController extends Controller
         ->first();
         $listo = ParteNovedad::whereDate('fecha', $today)->where('estado', 1)->count();
         $dpto = $user->persona->departamento_id;
+        $listoTarde = ParteNovedadesTarde::whereDate('fecha', $today)->where('estado', 1)->count();
 
         if ($user->hasAnyRole(['Subdirector', 'Encargado de Personal', 'Administrador Novedades'])){
           
-            return view('parteNovedades.index', compact('datos', 'listo', 'totalesPorTipo', 'today'));
+            return view('parteNovedades.index', compact('datos', 'listo', 'totalesPorTipo', 'today', 'listoTarde'));
         }elseif($user->hasAnyRole(['Jefe de Departamento', 'Encargado de Departamento'])) {
             $parteId = ParteNovedad::whereDate('fecha', $today)->where('departamento_id', $dpto)->value('id');
             $request = Request::create('/dummy-route', 'POST', [
@@ -188,49 +198,111 @@ class ParteNovedadesController extends Controller
 
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    public function indexTarde(Request $request)
+
+    {
+        $user = Auth::user();
+        $roles = $user->getRoleNames(); // Obtener nombres de roles
+        $permissions = $user->getAllPermissions(); // Obtener todos los permisos
+        // Obtener la fecha de hoy
+        $today = Carbon::today();
+        if($request->input('fecha')){
+            $today = $request->input('fecha');
+        }
+        $listo = ParteNovedadesTarde::whereDate('fecha', $today)->where('estado', 1)->count();
+
+        // Verificar si existe un registro para la fecha de hoy
+        $parteNovedad = ParteNovedadesTarde::whereDate('fecha', $today)->first();
+        
+       // dump($parteNovedad->detalle);
+       /* foreach ($parteNovedad->detalle as $detalle) {
+            dump($detalle->persona);
+        }*/
+        $data =  $parteNovedad;
+        $fecha = $request->input('fecha');
+        $soloFecha = Carbon::parse($fecha)->toDateString();
+        $parte = ParteNovedadesTarde::whereDate('fecha', $today)->first();
+        //dd($parte);
+        $parteId = $listo;
+        return view('parteNovedades.indexTarde', compact('parteNovedad', 'today', 'listo', 'data', 'soloFecha', 'parte', 'parteId'));
+
+       
+
+    }
+
+
     public function create()
     {
         //
     }
     public function descargarCertificado($id)
-{
-    $extensions = ['jpg', 'png', 'pdf', 'jpeg'];
-    $filePath = null;
+    {
+        $extensions = ['jpg', 'png', 'pdf', 'jpeg'];
+        $filePath = null;
 
-    foreach ($extensions as $extension) {
-        $path = storage_path('app/public/certificados/' . $id . '.' . $extension);
-        if (file_exists($path)) {
-            $filePath = $path;
-            break;
+        foreach ($extensions as $extension) {
+            $path = storage_path('app/public/certificados/' . $id . '.' . $extension);
+            if (file_exists($path)) {
+                $filePath = $path;
+                break;
+            }
+        }
+
+        if ($filePath) {
+            return response()->download($filePath);
+        } else {
+            abort(404, 'Archivo no encontrado.');
         }
     }
 
-    if ($filePath) {
-        return response()->download($filePath);
-    } else {
-        abort(404, 'Archivo no encontrado.');
-    }
-}
+    public function descargarCertificadoTarde($id)
+    {
+        $extensions = ['jpg', 'png', 'pdf', 'jpeg'];
+        $filePath = null;
 
+        foreach ($extensions as $extension) {
+            $path = storage_path('app/public/certificadosTarde/' . $id . '.' . $extension);
+            if (file_exists($path)) {
+                $filePath = $path;
+                break;
+            }
+        }
+
+        if ($filePath) {
+            return response()->download($filePath);
+        } else {
+            abort(404, 'Archivo no encontrado.');
+        }
+    }
 
     public function confeccionarParte(Request $request)
-    {
-        // Obtener la fecha de hoy
-//        $today = Carbon::today();
-        //dd($request->input());
-
+    {              
         $dpto = $request->input('departamento_id');
         $parteId = $request->input('id');
         $fecha = $request->input('fecha');
         $soloFecha = Carbon::parse($fecha)->toDateString();
+        $fecha_seleccionada = $fecha." 00:00:00";//Carbon::createFromFormat('Y-m-d H:i:s', $fecha);
 
-       // $fecha_seleccionada = Carbon::createFromFormat('Y-m-d H:i:s', $fecha);
-
-        $parte = ParteNovedad::where('id', $parteId)->first();
-        $parteNovedad = ParteNovedadDetalle::where('departamento_id',$dpto)->where('parte_novedades_id', $parteId)->whereDate('fecha', $fecha)->first();
+        $parte = ParteNovedad::where('departamento_id',$dpto)->whereDate('fecha', $fecha)->first();
+        if(!$parte){
+            $parte = new ParteNovedad();
+            $parte->fecha = $fecha;
+            $parte->departamento_id = $dpto;
+            $parte->of_FE = 0;
+            $parte->subof_FE = 0;
+            $parte->SV_FE = 0;
+            $parte->Civiles_FE = 0;
+            $parte->of_Ausente = 0;
+            $parte->subof_Ausente = 0;
+            $parte->SV_Ausente = 0;
+            $parte->Civiles_Ausente = 0;
+            $parte->of_Presente = 0;
+            $parte->subof_Presente = 0;
+            $parte->SV_Presente = 0;
+            $parte->Civiles_Presente = 0;
+            $parte->save();
+        }
+        $parteNovedad = ParteNovedadDetalle::where('departamento_id',$dpto)->whereDate('fecha', $fecha)->first();
 
         $oficiales = Persona::whereHas('grado', function ($query) {
             $query->where('escalafon', 1);
@@ -316,9 +388,10 @@ class ParteNovedadesController extends Controller
         }
         //   dd($parteNovedad);
         $data = ParteNovedadDetalle::where('parte_novedades_id', $request->input('id'))->get();
+        $data = ParteNovedadDetalle::where('departamento_id', $dpto)->where('fecha', $request->input('fecha'))->get();
         $departamento = Departamento::where('id', $dpto)->first();
-     //   dd($data);
-        return view('parteNovedades.confeccionarParte', compact('parte','oficiales','suboficiales','soldados' ,'civiles','data','departamento','parteId', 'soloFecha'));
+        //dd($data);
+        return view('parteNovedades.confeccionarParte', compact('parte','oficiales','suboficiales','soldados' ,'civiles','data','departamento','parteId', 'soloFecha', 'fecha_seleccionada'));
 
 
     }
@@ -390,16 +463,17 @@ class ParteNovedadesController extends Controller
         $ofPresentes = $detalles->where('presente', 1)->where('escalafon', 1)->count();
         $subofPresentes = $detalles->where('presente', 1)->where('escalafon', 2)->count();
         $svPresentes = $detalles->where('presente', 1)->where('escalafon', 3)->count();
-        $civilesAusentes = $detalles->where('presente', 2)->where('escalafon', null)->count();
-        $civilesAusentes = $detalles->where('presente', 2)
+        $civilesAusentes = $detalles->where('presente', 2)->where('escalafon', null)->Where('escalafon', 0)->count();
+       // dump($civilesAusentes);
+      /*   $civilesAusentes = $detalles->where('presente', 2)
                             ->where(function($query) {$query->whereNull('escalafon')->orWhere('escalafon', 0);})->count();
-        $civilesPresentes = $detalles->where('presente', 1)
-                            ->where(function($query) {
-                                $query->whereNull('escalafon')
-                                    ->orWhere('escalafon', 0);
-                            })
-                            ->count();
 
+                            
+                            dump($civilesAusentes); */
+        $civilesPresentes = $detalles->where('presente', 1)
+        ->where('escalafon', null)->Where('escalafon', 0)
+                            ->count();
+//dd($civilesPresentes);
         try {
 
             DB::beginTransaction();
@@ -429,23 +503,45 @@ class ParteNovedadesController extends Controller
          }
     }
 
-    public function updateEstadoCursante(Request $request, $id)
+    public function updateEstadoTarde(Request $request, $id)
     {
         // Encuentra el registro por su ID
-     //   dump($id);
-        $parteNovedad = ParteNovedadesCursantes::find($id);
-      //  dump($parteNovedad);
-       // dd($request->input());
-
+        $parteNovedad = ParteNovedadesTarde::find($id);
+        $detalles = ParteNovedadesTardeDetalle::where('parte_id', $id)->get();
+        $ofAusentes = $detalles->where('presente', 2)->where('escalafon', 1)->count();
+        $subofAusentes = $detalles->where('presente', 2)->where('escalafon', 2)->count();
+        $svAusentes = $detalles->where('presente', 2)->where('escalafon', 3)->count();
+        $ofPresentes = $detalles->where('presente', 1)->where('escalafon', 1)->count();
+        $subofPresentes = $detalles->where('presente', 1)->where('escalafon', 2)->count();
+        $svPresentes = $detalles->where('presente', 1)->where('escalafon', 3)->count();
+        $civilesAusentes = $detalles->where('presente', 2)->where('escalafon', null)->count();
+        $civilesAusentes = $detalles->where('presente', 2)
+                            ->where(function($query) {$query->whereNull('escalafon')->orWhere('escalafon', 0);})->count();
+        $civilesPresentes = $detalles->where('presente', 1)
+                            ->where(function($query) {
+                                $query->whereNull('escalafon')
+                                    ->orWhere('escalafon', 0);
+                            })
+                            ->count();
 
         try {
 
             DB::beginTransaction();
+            $responsable = User::where('id_persona', auth()->user()->id_persona)->first();
+            //dd($responsable);
+            $parteNovedad->of_Ausente = $ofAusentes;
+            $parteNovedad->subof_Ausente = $subofAusentes;
+            $parteNovedad->SV_Ausente = $svAusentes;
+            $parteNovedad->of_Presente = $ofPresentes;
+            $parteNovedad->subof_Presente = $subofPresentes;
+            $parteNovedad->SV_Presente = $svPresentes;
+            $parteNovedad->Civiles_Ausente = $civilesAusentes;
+            $parteNovedad->Civiles_Presente = $civilesPresentes;
             $parteNovedad->estado = 2;
             $parteNovedad->confirmado_por = auth()->user()->id;
             $parteNovedad->save();
             DB::commit();
-            return redirect()->route('parte-novedades.index')->with('success', 'Parte de Departamento elevado correctamente.');
+            return redirect()->route('parte-novedades-tarde')->with('success', 'Parte de Departamento elevado correctamente.');
 
            // return redirect()->back()->with('success', 'Estado actualizado correctamente.');
         }
@@ -456,6 +552,26 @@ class ParteNovedadesController extends Controller
            //  return back()->withErrors($e->getMessage());
          }
     }
+
+
+    public function updateEstadoCursante(Request $request, $id)
+    {
+        $parteNovedad = ParteNovedadesCursantes::find($id);
+        try {
+            DB::beginTransaction();
+            $parteNovedad->estado = 2;
+            $parteNovedad->confirmado_por = auth()->user()->id;
+            $parteNovedad->save();
+            DB::commit();
+            return redirect()->route('parte-novedades.index')->with('success', 'Parte de novedades elevado correctamente.');
+        }
+         catch (\Exception $e) {
+             DB::rollback();
+             dd($e->getMessage());
+             return redirect()->back()->with('error', 'Registro no encontrado.');
+         }
+    }
+
     public function show($id, $persona_id)
     {
         $persona = Persona::find($persona_id);
@@ -480,6 +596,18 @@ class ParteNovedadesController extends Controller
         return view('layouts.modalEdit', compact('data', 'cursante', 'titulo', 'vista', 'id'));
     }
 
+    public function showTarde($id, $persona_id)
+    {
+        $persona = Persona::find($persona_id);
+        $grado = $persona->grado ? $persona->grado->abreviatura : '';
+        $titulo = $grado . ' ' . $persona->nombre . ' ' . $persona->apellido;
+        $vista = "parteNovedades.showTarde";
+
+        $data = ParteNovedadesTardeDetalle::where('parte_id', $id)->where('persona_id', $persona_id)->get();
+
+        return view('layouts.modalEdit', compact('data', 'persona', 'titulo', 'vista', 'id'));
+    }
+
     public function modificarCausa(Request $request, $id)
     {
         $registro = ParteNovedadDetalle::where('id', $id)->first();
@@ -499,6 +627,27 @@ class ParteNovedadesController extends Controller
         $registro->update_by = auth()->user()->id;
         $registro->save();
         return redirect()->route('parte-novedades.confeccionarParte', ['id' => $registro->parte_novedades_id, 'departamento_id' => $registro->departamento_id, 'fecha' => $registro->fecha])->with('success', 'Causa modificada con éxito.');
+    }
+
+    public function modificarCausaTarde(Request $request, $id)
+    {
+       // dd($request->input());
+        $registro = ParteNovedadesTardeDetalle::where('id', $id)->first();
+     //   dd($registro);
+        if (!$registro) {
+            return back()->withErrors('Error');
+        }
+      
+        $registro->presente = $request->input('presente');
+        $registro->novedad = $request->input('novedad');
+        if ($request->hasFile('certificado')) {
+            $file = $request->file('certificado');
+            $nombre = $registro->id . '.' . $file->getClientOriginalExtension();
+            $file->move(storage_path('app/public/certificadosTarde'), $nombre);
+        }
+        $registro->update_by = auth()->user()->id;
+        $registro->save();
+        return redirect()->route('parte-novedades-tarde')->with('success', 'Causa modificada con éxito.');
     }
     public function modificarCausaCursante(Request $request, $id)
     {
@@ -549,6 +698,68 @@ class ParteNovedadesController extends Controller
         }
         return response()->json(['success' => true, 'message' => 'Estado actualizado correctamente']);
     }
+
+    public function cambiarPresenteTarde(Request $request, $id)
+    {
+      //  dump($id);
+       // dump($request->input());
+        $registro = ParteNovedadesTardeDetalle::find($id);
+      //  dd($registro);
+        if ($registro) {
+            $registro->presente = 1;
+            $registro->novedad = "";
+            $registro->save();
+        }
+        return response()->json(['success' => true, 'message' => 'Estado actualizado correctamente']);
+    }
+
+    public function cambiarTarde(Request $request, $parteId, $id, $tarde)
+    {
+        
+        $registro = ParteNovedadDetalle::find($id);
+        $fecha = $registro->fecha;
+      // dump($registro);
+        $idtarde = ParteNovedadesTarde::where('fecha', $fecha)->first();
+//dump($idtarde);
+        if ($registro) {
+            if ($tarde == 'true') {
+                $registro->turno_tarde = 1;
+                $registro->presente = 0;
+                $registro->novedad = "Turno Tarde";
+                $registro->save();
+
+                // Crear el registro en parte_novedades_tarde
+                
+              
+                ParteNovedadesTardeDetalle::create([
+                    'fecha' => $registro->fecha,
+                    'persona_id' => $registro->persona_id,
+                    'departamento_id' => $registro->departamento_id,
+                    'create_by' => auth()->user()->id, // ID del usuario logueado
+                    "parte_id" => $idtarde->id,
+                    
+                ]);
+
+                return response()->json(['success' => true, 'message' => 'Estado actualizado correctamente']);
+            } else {
+                $registro->turno_tarde = 0;
+                $registro->novedad = "";
+                $registro->save();
+
+                // Buscar y eliminar el registro en parte_novedades_tarde
+                ParteNovedadesTardeDetalle::where('fecha', $registro->fecha)
+                    ->where('persona_id', $registro->persona_id)
+                    ->delete();
+
+                return response()->json(['success' => true, 'message' => 'Estado actualizado correctamente']);
+            }
+        }
+
+        return response()->json(['success' => false, 'message' => 'Registro no encontrado'], 404);
+    }
+
+
+
 
     public function cambiarPresenteCursante(Request $request, $id)
     {
@@ -655,6 +866,30 @@ class ParteNovedadesController extends Controller
 
 
         $pdf = Pdf::loadView('parteNovedades.generarPDF', compact('oficiales', 'suboficiales', 'soldados_voluntarios', 'fecha_actual_parte2', 'totalesPorTipo', 'civiles'));
+        return $pdf->stream();
+    }
+    public function confeccionarPDFTarde(Request $request, $fecha)
+    {
+       // $dpto = $request->input('departamento');
+        $fecha_actual = Carbon::parse($fecha)->format('Y-m-d');
+        setlocale(LC_TIME, 'es_ES.UTF-8');
+        Carbon::setLocale('es');
+        $fecha_actual_parte = Carbon::now()->translatedFormat('d \d\e F \d\e Y');
+        $fecha = Carbon::createFromFormat('Y-m-d', $fecha_actual);
+        $fecha_actual_parte = strtoupper($fecha_actual_parte);
+        $fecha_actual_parte2 = $fecha->translatedFormat('d \d\e F \d\e Y');
+        $fecha_actual_parte2 = strtoupper($fecha_actual_parte2);
+
+        $totalesPorTipo = ParteNovedadesTarde::whereDate('fecha', $fecha_actual)
+        ->selectRaw('SUM(of_FE) as total_of_FE, SUM(subof_FE) as total_subof_FE, SUM(SV_FE) as total_SV_FE, SUM(Civiles_FE) as total_Civiles_FE, SUM(of_Ausente) as total_of_Ausente, SUM(subof_Ausente) as total_subof_Ausente, SUM(SV_Ausente) as total_SV_Ausente, SUM(Civiles_ausente) as total_Civiles_Ausente,SUM(of_Presente) as total_of_Presente, SUM(subof_Presente) as total_subof_Presente, SUM(SV_Presente) as total_SV_Presente, SUM(Civiles_Presente) as total_Civiles_Presente')
+        ->first();
+
+        $data = ParteNovedadesTardeDetalle::where('fecha', $fecha_actual)
+        ->join('personas', 'parte_novedades_tarde_detalle.persona_id', '=', 'personas.id')
+        ->orderBy('personas.grado_id', 'desc')
+        ->orderBy('personas.id', 'asc')->get();       
+
+        $pdf = Pdf::loadView('parteNovedades.generarPDFTarde', compact('data', 'fecha_actual_parte2'));
         return $pdf->stream();
     }
 

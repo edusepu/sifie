@@ -13,8 +13,7 @@ return new class extends Migration
     {
         //
         Schema::table('personas', function (Blueprint $table) {
-            $table->boolean('turno_manana')->default(1);
-            $table->boolean('turno_tarde')->default(0);
+          //  $table->boolean('turno_manana')->default(1);
             $table->boolean('parte_novedades')->default(1);
 
         });

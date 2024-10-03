@@ -390,10 +390,16 @@ return [
         ],
         ['header' => 'Parte de Novedades', 'can' => ['novedades.cargar', 'novedadescursantes.ver']],
         [
-            'text'    => 'Confeccionar Parte',
+            'text'    => 'Confeccionar Parte Novedades',
             'icon'    => 'fa fa-id-card',
             'route'  => 'parte-novedades.index',
             'can' => 'novedades.ver'
+        ],
+        [
+            'text'    => 'Confeccionar Parte Novedades Tarde',
+            'icon'    => 'fa fa-id-card',
+            'route'  => 'parte-novedades-tarde',
+            'can' => 'novedades.tarde'
         ],
         [
             'text'    => 'Cursantes',

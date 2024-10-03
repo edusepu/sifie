@@ -70,8 +70,9 @@ class RoleSeeder extends Seeder
 
         //Roles para sistema de guardia
         $role17 = Role::firstOrCreate(['name' => 'Administrador Guardia']);
+        $role18 = Role::firstOrCreate(['name' => 'Parte Turno Tarde']);
+        Permission::firstOrCreate(['name' => 'novedades.tarde'])->syncRoles([$role18]);
         
-
 
 
 
