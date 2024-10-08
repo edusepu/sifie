@@ -93,7 +93,7 @@ class SolicitudTarjetaController extends Controller
             $dni = $request->input('dni');
             $reposicion = $request->input('primera_vez');
            // dd($request->all());
-            $existe = SolicitudTarjeta::where('dni', $dni)->where('activo'==1)->first();
+            $existe = SolicitudTarjeta::where('dni', $dni)->where('activo',1)->first();
             if ($existe && $reposicion == "Primera Vez") {
                 return redirect()->route('solicitudTarjeta.index')->with('error', 'Ya existe una solicitud con el DNI ingresado. Debe cargarlo como Reposición y adjuntar el Ticket de pago.');
             }
