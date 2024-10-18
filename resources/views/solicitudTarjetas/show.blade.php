@@ -42,9 +42,24 @@
                 </div>
                 <div>
                   {{--   <a href="{{ route('descargar.foto', ['dni' => $data->dni]) }}" class="btn btn-primary">Descargar Foto</a> --}}
-                    @if(Storage::disk('public')->exists('recibos/' . $data->dni . '.pdf'))
+                    @php
+                        $extensions = ['pdf', 'jpg', 'jpeg', 'png'];
+                        $fileExists = false;
+                        $filePath = '';
+
+                        foreach ($extensions as $ext) {
+                            $path = 'recibos/' . $data->dni . '.' . $ext;
+                            if (Storage::disk('public')->exists($path)) {
+                                $fileExists = true;
+                                $filePath = $path;
+                                break;
+                            }
+                        }
+                    @endphp
+
+                    @if($fileExists)
                         <strong>REPOSICIÓN</strong>
-                        <a href="{{ route('descargar.recibo', ['dni' => $data->dni]) }}" class="btn btn-sm btn-primary">Comprobante de Pago</a>
+                        <a href="{{ route('descargar.recibo', ['dni' => $data->dni, 'extension' => pathinfo($filePath, PATHINFO_EXTENSION)]) }}" class="btn btn-sm btn-primary">Comprobante de Pago</a>
                     @endif
                 </div>
 
