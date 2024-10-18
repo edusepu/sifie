@@ -411,9 +411,9 @@ class SolicitudTarjetaController extends Controller
         return response()->download($fotoPath);
     }
 
-    public function descargarRecibo($dni)
+    public function descargarRecibo($dni, $extension)
     {
-        $reciboPath = storage_path('app/public/recibos/' . $dni . '.pdf');
+        $reciboPath = storage_path('app/public/recibos/' . $dni . '.'.$extension);
         return response()->download($reciboPath);
     }
     public function impresion()

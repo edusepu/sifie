@@ -34,7 +34,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/solicitud-tarjeta/show', [SolicitudTarjetaController::class, 'show'])->name('solicitud-tarjeta.show');
     Route::get('showHistorial/{id}', [SolicitudTarjetaController::class, 'showHistorial'])->name('solicitudTarjeta.showHistorial');
     Route::get('descargar-foto/{dni}',[SolicitudTarjetaController::class, 'descargarFoto'])->name('descargar.foto');
-    Route::get('descargar-recibo/{dni}',[SolicitudTarjetaController::class, 'descargarRecibo'])->name('descargar.recibo');
+    Route::get('descargar-recibo/{dni}/{extension}',[SolicitudTarjetaController::class, 'descargarRecibo'])->name('descargar.recibo');
     Route::resource('tickets', TicketController::class);
 
 });
