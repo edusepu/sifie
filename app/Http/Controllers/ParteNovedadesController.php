@@ -622,8 +622,10 @@ class ParteNovedadesController extends Controller
             $file = $request->file('certificado');
             $nombre = $registro->id . '.' . $file->getClientOriginalExtension();
             $file->move(storage_path('app/public/certificados'), $nombre);
-
+            dump($nombre);
+            dump(storage_path('app/public/certificados'));
         }
+        dump($registro);
         $registro->update_by = auth()->user()->id;
         $registro->save();
         return redirect()->route('parte-novedades.confeccionarParte', ['id' => $registro->parte_novedades_id, 'departamento_id' => $registro->departamento_id, 'fecha' => $registro->fecha])->with('success', 'Causa modificada con éxito.');
@@ -633,7 +635,7 @@ class ParteNovedadesController extends Controller
     {
        // dd($request->input());
         $registro = ParteNovedadesTardeDetalle::where('id', $id)->first();
-     //   dd($registro);
+     //   dd($registro);    
         if (!$registro) {
             return back()->withErrors('Error');
         }
