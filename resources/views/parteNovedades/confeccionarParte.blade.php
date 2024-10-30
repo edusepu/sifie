@@ -262,9 +262,18 @@
                                         $extensions = ['jpg', 'png', 'pdf', 'jpeg'];
                                         $fileExists = false;
                                         foreach ($extensions as $extension) {
-                                            if (file_exists(public_path('storage/certificados/' . $datos->id . '.' . $extension))) {
+                                          //  @dump(public_path('storage/certificados/' . $datos->id . '.' . $extension));
+                                           /* if (file_exists(public_path('storage/certificados/' . $datos->id . '.' . $extension))) {
                                                 $fileExists = true;
                                                 $filePath = 'storage/certificados/' . $datos->id . '.' . $extension;
+                                                break;
+                                            }*/
+
+                                            $path = 'certificados/' .  $datos->id . '.' . $extension;
+                                            if (Storage::disk('public')->exists($path)) {
+                                                $fileExists = true;
+                                                $filePath = $path;
+                                              
                                                 break;
                                             }
                                         }
