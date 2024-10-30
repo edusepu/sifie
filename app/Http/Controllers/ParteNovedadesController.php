@@ -617,6 +617,8 @@ class ParteNovedadesController extends Controller
         }
         $registro->presente = $request->input('presente');
         $registro->novedad = $request->input('novedad');
+        dump($request->input());
+        dump($request->hasFile('certificado'));
         if ($request->hasFile('certificado')) {
             // Lógica para subir el certificado
             $file = $request->file('certificado');
