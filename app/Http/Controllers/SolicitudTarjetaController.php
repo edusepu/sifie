@@ -257,7 +257,7 @@ class SolicitudTarjetaController extends Controller
         }
         $tarjeta->estado_id = 2;
         $tarjeta->save();
-        switch ($tarjeta->tipoPersona->dependencia_id) {
+       /*  switch ($tarjeta->tipoPersona->dependencia_id) {
             case 8:
                 $usuariosOperadores = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
                 ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
@@ -279,7 +279,13 @@ class SolicitudTarjetaController extends Controller
                 ->select('users.*')
                 ->get();
                 break;
-        }
+        } */
+        $usuariosOperadores = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
+        ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
+        ->where('roles.id', $tarjeta->tipoPersona->dependencia_id)
+        ->select('users.*')
+        ->get();
+
 
         foreach ($usuariosOperadores as $usuario) {
             if($usuario->mail!=null){

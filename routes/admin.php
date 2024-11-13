@@ -29,6 +29,9 @@ use Illuminate\Support\Facades\Route;
     Route::resource('cursantes', CursanteController::class);
     Route::get('ordenar', [PersonaController::class, 'ordenar'])->name('ordenar');
     Route::post('/personas/get-personas', [PersonaController::class, 'getPersonasByGrado'])->name('personas.getPersonasByGrado');
+    Route::post('/personas/swap-antiguedad', [PersonaController::class, 'swapAntiguedad'])->name('personas.swapAntiguedad');
+
+
 
  });
 

@@ -35,6 +35,8 @@
                     <th>Nombre</th>                    
                     <th>DNI</th>
                     <th>Antigüedad</th>
+                    <th>Acciones</th>
+
                 </tr>
             </thead>
             <tbody>
@@ -57,37 +59,63 @@
     });
 
     function fetchPersonasByGrado(gradoId) {
-        fetch('{{ route('personas.getPersonasByGrado') }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({ grado_id: gradoId })
-        })
-        .then(response => response.json())
-        .then(data => {
-            const tbody = document.querySelector('#personasTable tbody');
-            tbody.innerHTML = '';
+    fetch('{{ route('personas.getPersonasByGrado') }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({ grado_id: gradoId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        const tbody = document.querySelector('#personasTable tbody');
+        tbody.innerHTML = '';
 
-            if (data.length > 0) {
-                document.getElementById('personasTable').style.display = '';
-                console.log( data);
-                data.forEach(persona => {
-                    const row = document.createElement('tr');
-                    row.innerHTML = `
-                        <td>${persona.nombre} ${persona.apellido}</td>
-                        <td>${persona.dni}</td>
-                        <td>${persona.antiguedad}</td>
-                        <td>${persona.grado.descripcion}</td> <!-- Mostrar la descripción del grado -->
-                    `;
-                    tbody.appendChild(row);
-                });
-            } else {
-                document.getElementById('personasTable').style.display = 'none';
-            }
-        });
-    }
+        if (data.length > 0) {
+            document.getElementById('personasTable').style.display = '';
+            data.forEach(persona => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${persona.nombre} ${persona.apellido}</td>
+                    <td>${persona.dni}</td>
+                    <td>${persona.antiguedad}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="swapAntiguedad(${persona.id}, 'up')">⬆️</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="swapAntiguedad(${persona.id}, 'down')">⬇️</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        } else {
+            document.getElementById('personasTable').style.display = 'none';
+        }
+    });
+}
+
+function swapAntiguedad(personaId, direccion) {
+    fetch('{{ route('personas.swapAntiguedad') }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({ persona_id: personaId, direccion: direccion })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Recargar la lista de personas para reflejar los cambios sin recargar la página
+            const gradoId = document.getElementById('grado_id').value;
+            fetchPersonasByGrado(gradoId);
+        } else {
+            alert(data.message);
+        }
+    });
+}
+
+
+
 </script>
 @endsection
 

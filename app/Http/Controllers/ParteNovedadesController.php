@@ -306,16 +306,15 @@ class ParteNovedadesController extends Controller
 
         $oficiales = Persona::whereHas('grado', function ($query) {
             $query->where('escalafon', 1);
-        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->get();
+        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->orderbyDesc('antiguedad')->get();
         $suboficiales = Persona::whereHas('grado', function ($query) {
             $query->where('escalafon', 2);
-        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->get();
+        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->orderbyDesc('antiguedad')->get();
         $soldados = Persona::whereHas('grado', function ($query) {
             $query->where('escalafon', 3);
-        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->get();
+        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->orderby('antiguedad', 'asc')->get();
 
-
-        // Obtener civiles con grado null (No incluye retirados)
+         // Obtener civiles con grado null (No incluye retirados)
        /* $civiles = Persona::where('departamento_id', $dpto)
             ->where('activo', 1)
             ->whereDoesntHave('grado')

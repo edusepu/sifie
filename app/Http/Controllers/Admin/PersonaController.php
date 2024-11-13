@@ -27,24 +27,69 @@ class PersonaController extends Controller
     }
 
     public function ordenar()
-    {
-        $personas = Persona::where('activo', 1)->get();
-        $grados = Grado::where('activo', 1)->get();
-     //   $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
+    {     
+        //   $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
      //   $departamentos = DB::table('departamentos')->where('activo', 1)->get()->pluck("descripcion", "id");
       //  $armas = Armas::where('activo', 1)->get()->pluck("descripcion", "id");
+        $personas = Persona::where('activo', 1)->get();
+        $grados = Grado::where('activo', 1)->get();
+
         return view('admin.personas.ordenamiento', compact('personas', 'grados'));
     }
 
     public function getPersonasByGrado(Request $request)
     {
-       // $personas = Persona::where('grado_id', $request->grado_id)->orderBy('antiguedad', 'asc')->get();
         $personas = Persona::where('grado_id', $request->grado_id)
         ->with('grado')  // Esto asegura que el grado esté disponible
         ->orderBy('antiguedad', 'asc')
         ->get();
         return response()->json($personas);
     }
+
+    public function swapAntiguedad(Request $request)
+    {
+        $personaId = $request->persona_id;
+        $direccion = $request->direccion;
+    
+        // Obtener la persona actual para conocer su antigüedad y grado_id
+        $persona = Persona::findOrFail($personaId);
+        $gradoId = $persona->grado_id;
+    
+        // Buscar la persona con el mismo grado_id y con el valor de antigüedad más cercano en la dirección indicada
+        if ($direccion === 'up') {
+            // Buscar el registro con antigüedad inmediatamente menor y el mismo grado_id
+            $otraPersona = Persona::where('grado_id', $gradoId)
+                                  ->where('antiguedad', '<', $persona->antiguedad)
+                                  ->orderBy('antiguedad', 'desc')
+                                  ->first();
+        } else {
+            // Buscar el registro con antigüedad inmediatamente mayor y el mismo grado_id
+            $otraPersona = Persona::where('grado_id', $gradoId)
+                                  ->where('antiguedad', '>', $persona->antiguedad)
+                                  ->orderBy('antiguedad', 'asc')
+                                  ->first();
+        }
+    
+        // Verificar que se encontró otra persona para el intercambio
+        if ($otraPersona) {
+            // Intercambiar los valores de antigüedad
+            $tempAntiguedad = $persona->antiguedad;
+            $persona->antiguedad = $otraPersona->antiguedad;
+            $otraPersona->antiguedad = $tempAntiguedad;
+    
+            // Guardar los cambios en la base de datos
+            $persona->save();
+            $otraPersona->save();
+    
+            return response()->json(['success' => true]);
+        }
+    
+        return response()->json(['success' => false, 'message' => 'No se encontró una persona para intercambiar']);
+    }
+    
+
+
+
     /**
      * Show the form for creating a new resource.
      */
