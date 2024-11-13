@@ -807,17 +807,22 @@ class ParteNovedadesController extends Controller
             $oficiales = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 1)
             ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
             ->orderBy('personas.grado_id', 'desc')
+            ->orderby('antiguedad', 'asc')
             ->orderBy('personas.id', 'asc')->get();
 
         $suboficiales = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 2)
             ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
             ->orderBy('personas.grado_id', 'desc')
+            ->orderby('antiguedad', 'asc')
             ->orderBy('personas.id', 'asc')->get();
 
         $soldados_voluntarios = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 3)
             ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
             ->orderBy('personas.grado_id', 'desc')
+            ->orderby('antiguedad', 'asc')
             ->orderBy('personas.id', 'asc')->get();
+
+         
 
         $civiles = ParteNovedadDetalle::where('fecha', $fecha_actual)->where('escalafon', 0)
             ->join('personas', 'parte_novedades_detalle.persona_id', '=', 'personas.id')
