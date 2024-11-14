@@ -616,8 +616,8 @@ class ParteNovedadesController extends Controller
         }
         $registro->presente = $request->input('presente');
         $registro->novedad = $request->input('novedad');
-        dump($request->input());
-        dump($request->hasFile('certificado'));
+       // dump($request->input());
+      //  dump($request->hasFile('certificado'));
         if ($request->hasFile('certificado')) {
             // Lógica para subir el certificado
             $file = $request->file('certificado');
@@ -626,7 +626,7 @@ class ParteNovedadesController extends Controller
             dump($nombre);
             dump(storage_path('app/public/certificados'));
         }
-        dd($registro);
+       // dd($registro);
         $registro->update_by = auth()->user()->id;
         $registro->save();
         return redirect()->route('parte-novedades.confeccionarParte', ['id' => $registro->parte_novedades_id, 'departamento_id' => $registro->departamento_id, 'fecha' => $registro->fecha])->with('success', 'Causa modificada con éxito.');
