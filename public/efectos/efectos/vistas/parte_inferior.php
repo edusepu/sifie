@@ -38,8 +38,8 @@
         <div class="modal-footer">
 
           <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancelar</button>
-          <a class="btn btn-primary" href="../bd/logout.php">Salir</a>
-  
+          <a class="btn btn-primary" href="../logout">Salir</a>
+
         </div>
       </div>
     </div>
@@ -55,9 +55,9 @@
   <!-- Custom scripts for all pages-->
   <script src="js/sb-admin-2.min.js"></script>
 
- 
 
-  
+
+
     <!-- datatables JS -->
     <script type="text/javascript" src="vendor/datatables/datatables.min.js"></script>
 
@@ -71,7 +71,7 @@
       <script src="https://cdn.datatables.net/buttons/2.2.3/js/buttons.print.min.js"></script>
       <script type="text/javascript">
       </script>
-      
+
 
 
       </body>
