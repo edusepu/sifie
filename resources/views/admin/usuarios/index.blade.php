@@ -37,6 +37,7 @@
                         <th class="p-3">{{ __('Nombre') }}</th>
                         <th class="p-3">{{ __('Email') }}</th>
                         <th class="p-3">{{ __('Roles') }}</th>
+                        <th class="p-3">{{ __('Último Login') }}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -56,6 +57,8 @@
                                             <span class="badge badge-success">{{ $item->name }}</span>
                                         @endforeach
                                     </td>
+                                    <td before="{{ __('Último Login') . ':' }}">
+                                      {{ $data->last_login_at ? (\Carbon\Carbon::parse($data->last_login_at)->format('d-m-Y (H:i:s \H\s.)')) : '' }}</td>
 
                             <td class="text-right">
                                 <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('usuarios.edit',$data->id) }}">Asignar Rol</a>
