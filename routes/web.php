@@ -46,7 +46,12 @@ Route::get('/sifiex', function () {
     $user = auth()->user();
 //return ("dfdsf");
     // Guarda el usuario en la sesión?
-    Session::put('usuario', $user->username);
+    if($user){
+        Session::put('usuario', 'admin');
+        Session::put('usuario', $user->username);
+    }else{
+        return redirect('sifie/login');
+    }
 
 //dd(session('usuario'));
     // Verifica si el archivo index.php en la carpeta sifie existe
@@ -65,7 +70,11 @@ Route::get('/guardiax', function () {
     $user = auth()->user();
 //return ("dfdsf");
     // Guarda el usuario en la sesión?
+    if($user){
     Session::put('usuario', $user->username);
+    }else{
+        return redirect('sifie/login');
+    }
 
 //dd(session('usuario'));
     // Verifica si el archivo index.php en la carpeta sifie existe
