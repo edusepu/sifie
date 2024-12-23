@@ -97,7 +97,7 @@ class SolicitudTarjetaController extends Controller
             if ($existe && $reposicion == "Primera Vez") {
                 return redirect()->route('solicitudTarjeta.index')->with('error', 'Ya existe una solicitud con el DNI ingresado. Debe cargarlo como Reposición y adjuntar el Ticket de pago.');
             }
-            
+
             $solicitud = new SolicitudTarjeta(); //forma correcta
             $solicitud->fill($request->except('ticket'));
             $solicitud->save();
@@ -249,7 +249,8 @@ class SolicitudTarjetaController extends Controller
 
     }
 
-    public function elevar(string $id)
+    public function elevar(string $id, Request $request)
+
     {
         $tarjeta = SolicitudTarjeta::find($id);
         if (!$tarjeta) {
@@ -296,14 +297,58 @@ class SolicitudTarjetaController extends Controller
 
         return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud Elevada con éxito.');
     }
+    public function procesar(Request $request, string $id)
+    {
+        $tarjeta = SolicitudTarjeta::find($id);
+    //    dd($request->all());
+        if (!$tarjeta) {
+            return back()->withErrors('Error: No se encontró la solicitud de tarjeta.');
+        }
 
-    public function confirmar(string $id)
+        // Actualizar las observaciones
+        $tarjeta->observaciones = $request->input('observaciones');
+
+        // Determinar la acción según el botón presionado
+        if ($request->input('accion') === 'Aprobar') {
+            $tarjeta->estado_id = 3; // Estado de aprobado
+            $tarjeta->save();
+
+            // Notificar a los usuarios de impresión
+            $usuariosImpresion = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
+                ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
+                ->where('roles.id', '5')
+                ->select('users.*')
+                ->get();
+
+            foreach ($usuariosImpresion as $usuario) {
+                if ($usuario->mail != null) {
+                    $mensaje = "Solicitud de tarjeta de ingreso lista para imprimir";
+                    Mail::to($usuario->mail)->send(new NotificacionTarjetas($mensaje));
+                }
+            }
+
+            return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud Confirmada con éxito.');
+        }
+
+        if ($request->input('accion') === 'Rechazar') {
+            $tarjeta->estado_id = 4; // Estado de rechazado
+            $tarjeta->save();
+
+            return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud Rechazada.');
+        }
+
+        return back()->withErrors('Error: Acción no válida.');
+    }
+
+
+    public function confirmar(Request $request, string $id)
     {
         $tarjeta = SolicitudTarjeta::find($id);
         if (!$tarjeta) {
             return back()->withErrors('Error');
         }
         $tarjeta->estado_id = 3;
+        $tarjeta->observaciones = $request->input('observaciones'); // Guardar las observaciones
         $tarjeta->save();
         $usuariosImpresion = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
         ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
@@ -320,13 +365,14 @@ class SolicitudTarjetaController extends Controller
         return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud Confirmada con éxito.');
     }
 
-    public function rechazar(string $id)
+    public function rechazar(Request $request, string $id)
     {
         $tarjeta = SolicitudTarjeta::find($id);
         if (!$tarjeta) {
             return back()->withErrors('Error');
         }
         $tarjeta->estado_id = 4;
+        $tarjeta->observaciones = $request->input('observaciones'); // Guardar las observaciones
         $tarjeta->save();
         return redirect()->route('solicitudTarjeta.index')->with('success', 'Solicitud Rechazada.');
     }

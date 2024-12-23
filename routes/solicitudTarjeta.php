@@ -21,9 +21,14 @@ use App\Models\tarjetasIngreso\SolicitudTarjeta;
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('tarjeta.impresion', [SolicitudTarjetaController::class, 'impresion'])->name('tarjeta.impresion');
     Route::post('tarjeta/imprimir', [SolicitudTarjetaController::class, 'imprimir'])->name('tarjeta.imprimir');
-    Route::get('tarjeta.elevar/{id}', [SolicitudTarjetaController::class,'elevar'])->name('tarjeta.elevar');
-    Route::get('tarjeta.confirmar/{id}', [SolicitudTarjetaController::class,'confirmar'])->name('tarjeta.confirmar');
+  /*   Route::get('tarjeta.elevar/{id}', [SolicitudTarjetaController::class,'elevar'])->name('tarjeta.elevar'); */
+    Route::post('tarjeta.elevar/{id}', [SolicitudTarjetaController::class,'elevar'])->name('tarjeta.elevar');
+  /*   Route::get('tarjeta.confirmar/{id}', [SolicitudTarjetaController::class,'confirmar'])->name('tarjeta.confirmar');
     Route::get('tarjeta.rechazar/{id}', [SolicitudTarjetaController::class,'rechazar'])->name('tarjeta.rechazar');
+   */
+    Route::post('tarjeta/procesar/{id}', [SolicitudTarjetaController::class, 'procesar'])->name('tarjeta.procesar');
+
+
     Route::get('tarjeta.confirmar-impresion/{id}', [SolicitudTarjetaController::class,'confirmarImpresion'])->name('tarjeta.confirmar-impresion');
     Route::post('tarjeta.confirmar-impresion', [SolicitudTarjetaController::class,'confirmarImpresion'])->name('tarjeta.confirmar-impresion');
     Route::get('tarjeta.entregar/{id}', [SolicitudTarjetaController::class,'entregar'])->name('tarjeta.entregar');

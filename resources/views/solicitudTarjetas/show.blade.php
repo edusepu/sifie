@@ -1,4 +1,4 @@
-<div class="modal-body">
+<div class="modal-body cuerpo">
 @if (isset($data))
     <div class="card">
         <div>
@@ -64,13 +64,29 @@
                 </div>
 
             </div>
-
         </div>
+    </div>
+    <div>
+        @if($data->estado_id == 4 || $data->observaciones != null)
+            <div class="card">
+                <div class="card-header">
+                    <h5>Observaciones</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ $data->observaciones }}</p>
+                </div>
+            </div>
+        @endif
     </div>
     <div class="modal-footer d-flex justify-content-center">
         @can('tarjetas.abm')
             @if ($data->estado_id==1)
-            {!! link_to_route('tarjeta.elevar', 'Confirmar', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
+            {!! Form::open(['route' => ['tarjeta.elevar', $data->id], 'onsubmit' => 'mostrarSpinner()']) !!}
+         {{--    {!! link_to_route('tarjeta.elevar', 'Confirmar', ['id' => $data->id], ['class' => 'btn btn-success']) !!} --}}
+                {!! Form::hidden('id', $data->id) !!}
+                {!! Form::submit('Confirmar', ['class' => 'btn btn-success']) !!}
+            {!! Form::close() !!}
+           {{--  {!! link_to_route('tarjeta.elevar', 'Confirmar', ['id' => $data->id], ['class' => 'btn btn-success']) !!} --}}
             @endif
             @if ($data->estado_id==5||$data->estado_id==6)
             {!! link_to_route('tarjeta.entregar', 'Entregar Tarjeta', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
@@ -78,27 +94,57 @@
         @endcan
         @can('tarjetas.aprobar')
             @if ($data->estado_id==2)
-                {!! link_to_route('tarjeta.confirmar', 'Aprobar', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
-                {!! link_to_route('tarjeta.rechazar', 'Rechazar', ['id' => $data->id], ['class' => 'btn btn-danger']) !!}
+                {!! Form::open(['route' => ['tarjeta.procesar', $data->id], 'method' => 'POST', 'onsubmit' => 'mostrarSpinner()']) !!}
+                    {{-- Campo de Observaciones --}}
+                    <div class="form-group">
+                        {!! Form::label('observaciones', 'Observaciones:') !!}
+                        {!! Form::textarea('observaciones', null, ['class' => 'form-control', 'rows' => 2, 'placeholder' => 'Escribe tus observaciones aquí']) !!}
+                    </div>
+
+                    {{-- Botones de Envío --}}
+                    <div class="form-group">
+                        {!! Form::submit('Aprobar', ['class' => 'btn btn-success', 'name' => 'accion', 'value' => 'aprobar']) !!}
+                        {!! Form::submit('Rechazar', ['class' => 'btn btn-danger', 'name' => 'accion', 'value' => 'rechazar']) !!}
+                    </div>
+                {!! Form::close() !!}
+
             @endif
         @endcan
         @can('tarjetas.imprimir')
         <div>
             @if ($data->estado_id==3)
-            {!! Form::open(['route' => 'tarjeta.confirmar-impresion']) !!}
+            {!! Form::open(['route' => ['tarjeta.confirmar-impresion'], 'method' => 'POST','onsubmit' => 'mostrarSpinner()']) !!}
                 {!! Form::label('nro_tarjeta', 'Número de Tarjeta:') !!}
                 {!! Form::text('nro_tarjeta', null,) !!}
                 {!! Form::hidden('id', $data->id) !!}
-{{--                             {!! link_to_route('tarjeta.confirmar-impresion', 'Tarjeta Lista', ['id' => $data->id], ['class' => 'btn btn-success']) !!}
---}}                            {!! Form::submit('Tarjeta Lista', ['class' => 'btn btn-primary']) !!}
+                {!! Form::submit('Tarjeta Lista', ['class' => 'btn btn-primary']) !!}
             {!! Form::close() !!}
             @endif
         </div>
         @endcan
-        <div>
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
-        </div>
     </div>
-@endif
-</div>
 
+@endif
+
+</div>
+<div id="spinner" class="spinner" style="display: none; text-align: center;">
+    <div class="spinner-border text-primary" role="status">
+        <span class="sr-only">Cargando...</span>
+    </div>
+    <p>Cargando, por favor espera...</p>
+</div>
+<script>
+    function mostrarSpinner(event) {
+        console.log('Mostrando spinner...');
+        document.querySelectorAll('.cuerpo').forEach(el => el.style.display = 'none'); // Ocultar todos los elementos con clase "cuerpo"
+        document.querySelectorAll('.spinner').forEach(el => el.style.display = 'block'); // Mostrar todos los elementos con clase "spinner"
+
+
+
+        console.log('Spinner mostrado');
+       // event.preventDefault();
+        event.target.submit();
+
+
+    }
+</script>
