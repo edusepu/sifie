@@ -1,4 +1,9 @@
 <x-guest-layout>
+    <!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap JS + Popper.js -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
@@ -8,9 +13,19 @@
         <!-- username Address -->
         <div>
             <x-input-label for="username" :value="__('Usuario')" />
-            <input type="text" class="border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm block mt-1 w-full" name="username" required autofocus autocomplete="username" id="username" value="{{ old('username') }}"/>
-{{--             <x-text-input id="username" class="block mt-1 w-full" type="input" name="username" :value="old('username')" required autofocus autocomplete="username" />
- --}}            <x-input-error :messages="$errors->get('username')" class="mt-2" />
+            <div class="input-group">
+                <input type="text" class="form-control border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm"
+                       name="username" required autofocus autocomplete="username" id="username" value="{{ old('username') }}"/>
+
+                <!-- Icono con tooltip -->
+                <span class="input-group-text bg-transparent border-0">
+                    <img src="{{ asset('imagenes/pregunta.png') }}"
+                         width="35" height="35"
+                         data-bs-toggle="tooltip"
+                         data-bs-placement="right"
+                         title="Inicie sesión con el mismo usuario y contraseña con el que ingresa a su computadora"/>
+                </span>
+            </div>
         </div>
 
         <!-- Password -->
@@ -46,3 +61,12 @@
         </div>
     </form>
 </x-guest-layout>
+<!-- Activar los tooltips de Bootstrap -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function(tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
