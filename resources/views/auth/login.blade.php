@@ -170,7 +170,7 @@
         </div>
 
         <div class="flex items-left justify-left mt-4">
-            <input type="button" id="btn-1" value="No tengo usuario" onclick="mostrarBoton()"  class="btn btn-sm btn-secondary "/>
+            <input type="button" id="btn-1" style="display: none;" value="No tengo usuario" onclick="mostrarBoton()"  class="btn btn-sm btn-secondary "/>
             <div class="text-center" id="google" style="display: none;">
                 <p>Alumnos o Cursantes</p>
                 <a href="{{ route('google.login') }}">
