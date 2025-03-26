@@ -7,7 +7,13 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GuiaTelefonicaController;
 use App\Http\Controllers\TicketController;
+use App\Models\Persona;
 use Illuminate\Support\Facades\Session;
+use Laravel\Socialite\Facades\Socialite;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Spatie\Permission\Models\Role;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -87,5 +93,35 @@ Route::get('/guardiax', function () {
         return response('El archivo index.php no existe en la carpeta sifie.', 404);
     }
 })->name('sifie.guardia');
+// Redirigir a Google
+Route::get('/sifie/login/google', function () {
+    return Socialite::driver('google')->redirect();
+})->name('google.login');
 
+Route::get('/sifie/login/callback', function () {
+    $googleUser = Socialite::driver('google')->user();
+    $idPersona = Persona::where('email', $googleUser->getEmail())->first()->id ?? null;
+    $user = User::firstOrCreate([
+        'email' => $googleUser->getEmail(),
+    ], [
+        'name' => $googleUser->getName(),
+        'username' => $googleUser->getEmail(),
+        'password' => bcrypt(str()->random(16)),
+        'id_persona' => $idPersona,
+    ]);
+
+    // Verificar si el rol "usuario" existe, si no, crearlo
+    if (!Role::where('name', 'usuario')->exists()) {
+        Role::create(['name' => 'usuario']);
+    }
+
+    // Asignar el rol si el usuario no lo tiene
+    if (!$user->hasRole('usuario')) {
+        $user->assignRole('usuario');
+    }
+
+    Auth::login($user);
+
+    return redirect()->intended('/dashboard');
+});
 require __DIR__.'/ParteNovedades.php';

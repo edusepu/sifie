@@ -25,6 +25,7 @@ class User extends Authenticatable implements LdapAuthenticatable
      * @var array<int, string>
      */
     protected $guarded = [];
+    protected $guard_name = 'web';
     /* protected $fillable = [
         'name',
         'email',

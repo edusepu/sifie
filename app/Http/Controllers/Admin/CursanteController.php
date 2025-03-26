@@ -9,8 +9,11 @@ use App\Models\Cursante;
 use App\Models\Grado;
 use App\Models\Persona;
 use App\Models\TipoPersona;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\Models\Permission;
 
 class CursanteController extends Controller
 {
@@ -79,6 +82,33 @@ class CursanteController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
+    public function cambiarBedel(Request $request, $id)
+    {
+        $registro = Cursante::find($id);
+        $mail = $registro->persona->email;
+        $idPersona = $registro->persona_id;
+        $usuario = User::where('email', $mail)->first();
+        //dump($usuario);
+        if (!$usuario) {
+            return response()->json(['success' => false, 'message' => 'Usuario no encontrado. Para obtener permiso de BEDEL, debe primero loguearse al menos una vez y tener cargado correctamente su email.'], 404);
+        }
+      /*   if (!Role::where('name', 'Bedel')->where('guard_name', 'web')->exists()) {
+            Role::create(['name' => 'Bedel', 'guard_name' => 'web']);
+        } */
+
+        // Si el cursante se activa como bedel, asignar el rol; si no, removerlo
+        if ($registro->bedel == 1) {
+            $usuario->removeRole('Bedel');
+        } else {
+            if (!$usuario->hasRole('Bedel')) {
+                $usuario->assignRole('Bedel');
+            }
+        }
+        $registro->bedel = !$registro->bedel;
+        $registro->save();
+
+        return response()->json(['success' => true, 'message' => 'Bedel actualizado correctamente']);
+    }
     public function edit(string $id)
     {
         //

@@ -45,6 +45,7 @@
                         <th class="p-3">{{ __('Nombre y Apellido') }}</th>
                         <th class="p-3">{{ __('DNI') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
+                        <th class="p-3">{{ __('Observaciones') }}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -64,7 +65,7 @@
                                     <span class="badge badge-success">Activo</span>
                                 @endif --}}
                                 </td>
-
+                            <td>{{ $data->observaciones }}</td>
                             <td class="text-right">
                                 @can('tarjetas.ver')
                                     <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('solicitudTarjeta.show',$data->id) }}">Ver</a>

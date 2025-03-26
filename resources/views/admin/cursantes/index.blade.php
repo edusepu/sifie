@@ -73,6 +73,8 @@
                             @endif
                         </td>
                         <td class="text-right">
+                            <input type="checkbox" id="checkbox-{{ $data->id }}" class="cambiar-bedel custom-checkbox" data-id="{{ $data->id }}"
+                            @if ($data->bedel == 1) checked @endif>
                             <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('cursantes.edit',$data->id) }}">Editar</a>
                             <form method="POST" action="{{ route('cursantes.destroy', $data->id) }}" style="display:inline">
                                 @csrf
@@ -108,7 +110,7 @@
     referrerpolicy="no-referrer"
   ></script>
 
-    <script>       
+    <script>
         var $j = jQuery.noConflict();
         $j(document).ready(function() {
             console.log('Número de elementos selectize:', $j('.personas-select').length);
@@ -139,6 +141,39 @@
             });
         });
 
+        $(document).ready(function() {
+            $('.cambiar-bedel').click(function() {
+                var id = $(this).data('id');
+                var checkbox = $(this);
+                var row = $('#fila-' + id);
+                var bedel = checkbox.is(':checked');
+
+                console.log(checkbox.is(':checked'));
+                var url = '{{ route("cambiar-bedel", ["id" => ":id"]) }}';
+                url = url.replace(':id', id);
+console.log(url);
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: {
+                        _token: '{{ csrf_token() }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            alert('Estado actualizado correctamente.');
+                            alert('message: ' + response.message);
+                        } else {
+                            alert('Error al actualizar el estado.');
+                            alert('message: ' + response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Usuario no encontrado. Para obtener permiso de BEDEL, debe primero loguearse al menos una vez y tener cargado correctamente su email.' );
+                        checkbox.prop('checked', !bedel);
+                    }
+                });
+            });
+        });
 
  </script>
 @endpush

@@ -10,6 +10,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\TarjetasEstadoController;
 use App\Http\Controllers\Admin\TipoPersonaController;
 use App\Http\Controllers\Admin\UserController;
+use App\Models\Cursante;
 use App\Models\Persona;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +32,7 @@ use Illuminate\Support\Facades\Route;
     Route::post('/personas/get-personas', [PersonaController::class, 'getPersonasByGrado'])->name('personas.getPersonasByGrado');
     Route::post('/personas/swap-antiguedad', [PersonaController::class, 'swapAntiguedad'])->name('personas.swapAntiguedad');
 
+    Route::post('/cambiar-bedel/{id}/', [CursanteController::class, 'cambiarBedel'])->name('cambiar-bedel');
 
 
  });
