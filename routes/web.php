@@ -99,7 +99,9 @@ Route::get('/sifie/login/google', function () {
 })->name('google.login');
 
 Route::get('/sifie/login/callback', function () {
-    $googleUser = Socialite::driver('google')->user();
+   // $googleUser = Socialite::driver('google')->user();
+    $googleUser = Socialite::driver('google')->stateless()->user();
+
     $idPersona = Persona::where('email', $googleUser->getEmail())->first()->id ?? null;
     $user = User::firstOrCreate([
         'email' => $googleUser->getEmail(),
