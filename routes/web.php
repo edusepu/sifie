@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GuiaTelefonicaController;
 use App\Http\Controllers\TicketController;
+use App\Models\Cursante;
 use App\Models\Persona;
 use Illuminate\Support\Facades\Session;
 use Laravel\Socialite\Facades\Socialite;
@@ -116,10 +117,20 @@ Route::get('/sifie/login/callback', function () {
     if (!Role::where('name', 'usuario')->exists()) {
         Role::create(['name' => 'usuario']);
     }
+    if(!Role::where('name', 'cursante')->exists()) {
+        Role::create(['name' => 'cursante']);
+    }
 
     // Asignar el rol si el usuario no lo tiene
     if (!$user->hasRole('usuario')) {
         $user->assignRole('usuario');
+    }
+    $cursante = Cursante::where('persona_id', $user->id_persona)->first();
+    if($cursante){
+        if (!$user->hasRole('cursante')) {
+            $user->assignRole('cursante');
+            $user->assignRole('Bedel');
+        }
     }
 
     Auth::login($user);
