@@ -45,6 +45,7 @@
                         <th class="p-3">{{ __('Nombre y Apellido') }}</th>
                         <th class="p-3">{{ __('DNI') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
+                        <th class="p-3">{{ __('Nro Tarjeta') }}</th>
                         <th class="p-3">{{ __('Observaciones') }}</th>
                         <th></th>
                     </tr>
@@ -55,16 +56,28 @@
                             <td class="">{{ $data->id }}</td>
                             <td>{{ $data->tipoPersona->descripcion }}</td>
                             <td>{{ $data->grado ? $data->grado->abreviatura : '' }} {{ $data->nombre }}  {{ $data->apellido }}</td>
-                                <td>{{ $data->dni }}</td>
-                                <td>
+                            <td>{{ $data->dni }}</td>
+                            <td>
+                                <span style="font-size: 0.8rem; color: #eeeeee;   background-color: {{$data->estado->color}};" class="badge">{{$data->estado->descripcion}}</span>
+                                @php
+                                    $extensions = ['pdf', 'jpg', 'jpeg', 'png'];
+                                    $fileExists = false;
+                                    $filePath = '';
+                                    foreach ($extensions as $ext) {
+                                        $path = 'recibos/' . $data->dni . '.' . $ext;
+                                        if (Storage::disk('public')->exists($path)) {
+                                            $fileExists = true;
+                                            $filePath = $path;
+                                            break;
+                                        }
+                                    }
+                                @endphp
 
-                               {{--  @if($data->activo==0)   --}}
-                                    <span style="font-size: 0.8rem; color: #eeeeee;   background-color: {{$data->estado->color}};" class="badge">{{$data->estado->descripcion}}</span>
-
-                                    {{-- @else
-                                    <span class="badge badge-success">Activo</span>
-                                @endif --}}
-                                </td>
+                                @if($fileExists)
+                                    <span style="font-size: 0.8rem; color: #eeeeee;   background-color: #17A2B8;" class="badge">REPOSICIÓN</span>
+                                @endif
+                            </td>
+                            <td>{{ $data->nro_tarjeta }}</td>
                             <td>{{ $data->observaciones }}</td>
                             <td class="text-right">
                                 @can('tarjetas.ver')
