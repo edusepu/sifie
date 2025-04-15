@@ -42,6 +42,7 @@
                     <tr>
                         <th class="p-3">{{ __('Nro') }}</th>
                         <th class="p-3">{{ __('Tipo') }}</th>
+                        <th class="p-3">{{ __('Escalafón') }}</th>
                         <th class="p-3">{{ __('Nombre y Apellido') }}</th>
                         <th class="p-3">{{ __('DNI') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
@@ -55,6 +56,22 @@
                     <tr>
                             <td class="">{{ $data->id }}</td>
                             <td>{{ $data->tipoPersona->descripcion }}</td>
+                            <td>
+                                @if($data->grado)
+                                    {{$data->grado->escalafon}}
+                                @endif
+                                {{-- @if($data->grado->escalafon)
+                                    @if($data->grado->escalafon==1)
+                                        Oficial
+                                    @elseif($data->grado->escalafon==2)
+                                        Suboficial
+                                    @elseif($data->grado->escalafon==3)
+                                        Soldado Voluntario
+                                    @endif
+
+                                @endif --}}
+                            </td>
+                            {{-- <td>{{ $data->grado ? $data->grado->descripcion : '' }}</td> --}}
                             <td>{{ $data->grado ? $data->grado->abreviatura : '' }} {{ $data->nombre }}  {{ $data->apellido }}</td>
                             <td>{{ $data->dni }}</td>
                             <td>

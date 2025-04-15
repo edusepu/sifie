@@ -38,6 +38,7 @@ class SolicitudTarjetaController extends Controller
             $datos = SolicitudTarjeta::whereHas('tipoPersona', function ($query) use ($roleIds) {
                     $query->whereIn('dependencia_id', $roleIds);
                 })
+                ->with('grado')
                 ->where('activo', 1)
                 ->orderBy('id', 'asc')
                 ->get();
@@ -131,7 +132,7 @@ class SolicitudTarjetaController extends Controller
      */
     public function show(string $id)
     {
-        $data = SolicitudTarjeta::find($id);
+        $data = SolicitudTarjeta::with('grado')->find($id);
         $actividades = Activity::where('subject_id', $id)->get();
 
         $titulo = 'Datos de la Solicitud';
