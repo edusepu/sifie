@@ -5,8 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Grado;
 use App\Models\Ticket;
 use App\Models\TipoPersona;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\NotificacionTicket;
+use Illuminate\Support\Facades\DB;
 
 class TicketController extends Controller
 {
@@ -15,10 +19,32 @@ class TicketController extends Controller
      */
     public function index()
     {
-        //
         $user = Auth::user();
-        $tickets = Ticket::all();
-        return "hola";
+        $tickets = Ticket::where('usuario_id', $user->id)
+            ->orderBy('id', 'DESC')
+            ->get();
+
+        $roles = Auth::user()->getRoleNames();
+        if($roles->contains('Mantenimiento Tickets')){
+            $tickets = Ticket::where('tipo', 2)
+                ->where('usuario_id', $user->id)
+                ->orderBy('id', 'DESC')
+                ->get();
+        }
+        if($roles->contains('Soporte Tickets')){
+            $tickets = Ticket::where('tipo', 1)
+                ->where('usuario_id', $user->id)
+                ->orderBy('id', 'DESC')
+                ->get();
+        }
+        if($roles->contains('Administrador Tickets')){
+            $tickets = Ticket::orderBy('id', 'DESC')->get();
+        }
+
+
+       // dd($tickets);
+
+        return view('tickets.index', compact('tickets'));
 
     }
 
@@ -38,8 +64,92 @@ class TicketController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'titulo' => 'required|string|max:255',
+            'descripcion' => 'required|string',
+            'tipo' => 'required|in:1,2', // 1 = Informática, 2 = Mantenimiento
+            'prioridad' => 'required|integer|min:1|max:3',
+            'imagenes.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            // Crear Ticket
+            $ticket = new Ticket();
+            $ticket->titulo = $request->titulo;
+            $ticket->descripcion = $request->descripcion;
+            $ticket->usuario_id = auth()->id();
+            $ticket->departamento_id = auth()->user()->persona->departamento_id;
+            $ticket->tipo = $request->tipo;
+            $ticket->prioridad = $request->prioridad;
+            $ticket->estado = 1; // Abierto
+            $ticket->save();
+
+            // Guardar Adjuntos (si hay)
+            if ($request->hasFile('imagenes')) {
+                foreach ($request->file('imagenes') as $imagen) {
+                    $ruta = $imagen->store('tickets', 'public');
+
+                    $ticket->adjuntos()->create([
+                        'archivo' => $ruta,
+                    ]);
+                }
+            }
+
+            DB::commit();
+
+            // Enviar notificaciones (fuera de la transacción)
+            $rol = ($ticket->tipo == 1) ? 'Soporte Tickets' : 'Mantenimiento Tickets';
+            $usuariosSoporte = User::role($rol)->get();
+
+            foreach ($usuariosSoporte as $usuario) {
+                if ($usuario->mail != null) {
+                    $mensaje = "Se ha creado un nuevo ticket con ID: " . $ticket->id;
+                    Mail::to($usuario->mail)->queue(new NotificacionTicket($ticket, $mensaje));
+                }
+            }
+
+            return redirect()->route('tickets.index')->with('status', 'Ticket creado con éxito!');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->withErrors('Ocurrió un error al crear el ticket. Intente nuevamente.');
+        }
     }
+
+    public function cambiarEstado(Request $request, $id)
+    {
+        $ticket = Ticket::findOrFail($id);
+        $ticket->estado = $request->estado;
+        if($ticket->estado == 3 || $ticket->estado == 4){
+            $ticket->resuelto_por = auth()->id();
+            $ticket->fecha_cierre = now();
+
+        }
+        $ticket->save();
+
+        return back()->with('success', 'Estado actualizado correctamente.');
+    }
+    public function cambiarEstadoAjax(Request $request, $id)
+    {
+        $ticket = Ticket::findOrFail($id);
+        $ticket->estado = $request->input('estado');
+        if($ticket->estado == 3 || $ticket->estado == 4){
+            $ticket->resuelto_por = auth()->id();
+            $ticket->fecha_cierre = now();
+
+        }
+        $ticket->save();
+
+        return response()->json([
+            'id' => $ticket->id,
+            'estado' => $ticket->estado
+        ]);
+    }
+
+
+
 
     /**
      * Display the specified resource.

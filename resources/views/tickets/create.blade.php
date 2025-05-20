@@ -7,124 +7,203 @@
 
 @endpush
 @section('content_header')
-    <h1>Nuevo Ticket</h1>
+   {{--  <h1>Nuevo Ticket</h1> --}}
 @stop
 
 @section('content')
-@if (session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f4f6f8;
+    }
+
+    h1 {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+    }
+
+    .card-title {
+        color: #6c63ff;
+        font-weight: 600;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #6c63ff;
+        box-shadow: 0 0 0 0.2rem rgba(108, 99, 255, 0.25);
+    }
+
+    .btn-primary {
+        background-color: #6c63ff;
+        border: none;
+        border-radius: 12px;
+    }
+
+    .btn-primary:hover {
+        background-color: #574fd6;
+    }
+
+    .btn-secondary {
+        border-radius: 12px;
+    }
+
+    .input-group-text {
+        background-color: #f0f0f0;
+        border: none;
+        border-radius: 12px 0 0 12px;
+    }
+
+
+    /* Estilo del spinner */
+    .spinner {
+        border: 10px solid #f3f3f3;        /* Gris claro */
+        border-top: 10px solid #3498db;    /* Azul */
+        border-radius: 50%;
+        width: 100px;
+        height: 100px;
+        animation: spin 1s linear infinite;
+    }
+
+    /* Animación */
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    </style>
+{{-- Bootstrap Icons --}}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<div id="loaderOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center;">
+    <div class="spinner"></div>
+    <div style="color: white; margin-top: 15px; font-size: 1.2rem;">Cargando ticket...</div>
+</div>
+<div class="container mt-4">
+
+
+    <h1 class="mb-4">🎫 Crear Nuevo Ticket</h1>
+
+    {{-- Datos del Usuario --}}
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row mb-1">
+            <h5 class="card-title mb-2">👤 Datos del Usuario</h5>
+            </div>
+            <div class="row mb-1">
+                <div class="col-md-6">
+                    <p><strong>Nombre:</strong> {{ Auth::user()->name }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Correo Electrónico:</strong> {{ Auth::user()->mail }}</p>
+                </div>
+            </div>
+            <div class="row mb-1">
+                <div class="col-md-12">
+                    <p><strong>Departamento:</strong> {{ Auth::user()->persona->departamento->descripcion }}</p>
+
+                </div>
+            </div>
+
+{{--             <p class="mb-3 p3"><strong>   </strong> {{ Auth::user()->name }}</p>
+            <p class="mb-3"><strong>Departamento:</strong> Sistemas</p> --}}
+        </div>
     </div>
-@endif
-<div class="container">
+
+    {{-- Errores --}}
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- Formulario --}}
     <div class="card">
         <div class="card-body">
-            {!! Form::open(['route' => 'solicitudTarjeta.store', 'files' => true]) !!}
-            <div class="row">
-                <div class="col-9">
-                    <div class="row">
-                        {{-- <div class="col-3">
-                            {!! Form::label('tipo_persona_id', 'Tipo Persona:') !!}
-                            {!! Form::select('tipo_persona_id', $tipoPersonas , null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
+            <form action="{{ route('tickets.store') }}" method="POST" enctype="multipart/form-data" id="formTicket">
+                {{-- CSRF Token --}}
+                @csrf
 
-                        </div> --}}
-                        <div class="col-3">
-                            {!! Form::label('tipo', 'Tipo Solicitud:') !!}
-                            {!! Form::select('tipo', $tipo , null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
-
-                        </div>
-                        <div class="col-3" id="divGrado"  style="display: none;">
-                                {!! Form::label('grado_id', 'Grado:') !!}
-                                {!! Form::select('grado_id', $grados, null, ['placeholder' => 'Seleccione', 'class' => 'form-control']) !!}
-
-                        </div>
-                        <div class="col">
-                            {!! Form::label('nombre', 'Nombre:') !!}
-                            {!! Form::text('nombre', null, ['class' => 'form-control', 'required' => true]) !!}
-                        </div>
-                        <div class="col">
-                                {!! Form::label('apellido', 'Apellido:') !!}
-                                {!! Form::text('apellido', null, ['class' => 'form-control', 'required' => true]) !!}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-lg-4">
-                            {!! Form::label('dni', 'DNI:') !!}
-                            {!! Form::text('dni', null, ['class' => 'form-control', 'required' => true, 'maxlength'=>'8']) !!}
-                        </div>
-                        <div class="col-lg-4">
-                            {!! Form::label('email', 'Email') !!}
-                            {!! Form::email('email', null, ['placeholder' => '', 'class' => 'form-control', 'required']) !!}
-                        </div>
-                        <div class="col-lg-4">
-                            {!! Form::label('celular', 'Telefono') !!}
-                            {!! Form::tel('celular', null, [ 'class' => 'form-control']) !!}
-                        </div>
-
-                        <input type="hidden" name="image" id="image" class="image-tag">
+                {{-- Título --}}
+                <div class="mb-3">
+                    <label for="titulo" class="form-label">Título</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-pencil-square"></i></span>
+                        <input type="text" name="titulo" class="form-control" id="titulo" value="{{ old('titulo') }}" required>
                     </div>
                 </div>
-                <div class="col-3">
-                    <div class="card">
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="" style="text-align: center">
-                                <br/>
-                                <div id="results">
-                                    <img src="{{ asset('imagenes/usuario.png') }}" alt="Usuario" style="width: 50%;">
-                                </div>
-                                <button type="button" class="btn btn-primary m-2" data-toggle="modal" data-target="#camaraModal">
-                                    Capturar Foto
-                                </button>
-                            </div>
-                        </div>
-                        <div class="col-12">
-                            <div id="results"></div>
-                        </div>
-                    </div>
+
+                {{-- Descripción --}}
+                <div class="mb-3">
+                    <label for="descripcion" class="form-label">Descripción</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+                        <textarea name="descripcion" class="form-control" id="descripcion" rows="5" required>{{ old('descripcion') }}</textarea>
                     </div>
                 </div>
-            </div>
 
-            <hr />
-            <div class="row">
-                <div class="col-lg-2 m-2">
-                    {!! Form::radio('primera_vez', 'Primera Vez', true, ['id' => 'primera_vez']) !!}
-                    {!! Form::label('primera_vez', 'Primera Vez') !!}
-                </div>
-                <div class="col-lg-2 m-2">
-                    {!! Form::radio('primera_vez', 'Reposición', false, ['id' => 'reposicion']) !!}
-                    {!! Form::label('reposicion', 'Reposición') !!}
-                </div>
-            </div>
-            <div class="row ticket" style="display: none">
-
-                <div class="col-lg-7">
-
-                    <div class="card" style="padding: 20px">
-                        {!! Form::label('ticket', 'Adjuntar Ticket de Pago (PDF, JPG, PNG)', ['class' => 'form-label', 'style' => 'padding: 5px']) !!}
-                        {!! Form::file('ticket', ['class' => '', 'id' => 'ticket', 'aria-label' => 'Upload']) !!}
+                {{-- Prioridad --}}
+                <div class="mb-3">
+                    <label for="prioridad" class="form-label">Prioridad</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-exclamation-circle"></i></span>
+                        <select name="prioridad" id="prioridad" class="form-select">
+                            <option value="1" {{ old('prioridad') == 1 ? 'selected' : '' }}>Baja</option>
+                            <option value="2" {{ old('prioridad') == 2 ? 'selected' : '' }}>Media</option>
+                            <option value="3" {{ old('prioridad') == 3 ? 'selected' : '' }}>Alta</option>
+                        </select>
                     </div>
-
                 </div>
-            </div>
 
-
-                <div class="text-right">
-                    <a class="btn btn-secondary me-2 ms-2" href="{{ route('solicitudTarjeta.index') }}">{{ __('Cancelar') }}</a>
-                    {!! Form::submit('Guardar', ['class' => 'btn btn-primary']) !!}
+                {{-- Categoría --}}
+                <div class="mb-3">
+                    <label for="categoria" class="form-label">Categoría</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-tags"></i></span>
+                        <select name="tipo" class="form-control" required>
+                            <option value="1">Informática</option>
+                            <option value="2">Mantenimiento</option>
+                        </select>
+                    </div>
                 </div>
-                @include('solicitudTarjetas/camara')
 
-            {!! Form::close() !!}
+                {{-- Adjuntar Imagen --}}
+                <div class="mb-3">
+                    <label for="imagen" class="form-label">Adjuntar Imagen (opcional)</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-image"></i></span>
+                        <input type="file" name="imagenes[]" class="form-control" multiple accept="image/*">
+
+                    </div>
+                </div>
+
+                {{-- Botones --}}
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-send-fill me-1"></i> Crear Ticket
+                </button>
+                <a href="{{ route('tickets.index') }}" class="btn btn-secondary ms-2">
+                    <i class="bi bi-arrow-left me-1"></i> Cancelar
+                </a>
+            </form>
         </div>
     </div>
 </div>
-
 @stop
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/webcamjs/1.0.25/webcam.min.js"></script>
 
 <script type="text/javascript">
     $(document).ready(function() {
@@ -155,46 +234,28 @@
                 }
             });
         }
+        var form = document.getElementById('formTicket');
+        form.addEventListener('submit', function() {
+            var overlay = document.getElementById('loaderOverlay');
+            if (overlay) overlay.style.display = 'flex';
 
-    Webcam.set({
-        width: 490,
-        height: 390,
-        image_format: 'jpeg',
-        jpeg_quality: 90
-    });
+            var submitButton = form.querySelector('button[type="submit"]');
+            if (submitButton) submitButton.disabled = true;
+        });
 
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        // Intentar acceder a la cámara
-        navigator.mediaDevices.getUserMedia({ video: true })
-            .then(function (stream) {
-                // La cámara está disponible, puedes adjuntarla
-                Webcam.attach('#my_camera');
-            })
-            .catch(function (error) {
-                // La cámara no está disponible o el usuario no dio permisos
-                console.log('Error al acceder a la cámara:', error);
-                // Puedes manejar el error de manera adecuada, por ejemplo, mostrando un mensaje al usuario
+
+            // Ocultar el loader al cargar la página (por si queda activo por error)
+            window.addEventListener('load', function() {
+                // Asegurarse que siempre esté oculto al iniciar
+                var overlay = document.getElementById('loaderOverlay');
+                if (overlay) overlay.style.display = 'none';
             });
-   } else {
-        // El navegador no es compatible con la API de getUserMedia
-        console.error('El navegador no es compatible con la API de getUserMedia'. error);
-        // Puedes manejar esta situación de manera adecuada, por ejemplo, mostrando un mensaje al usuario
-   }
+
 
 
     });
-    function take_snapshot() {
-         // Verificar si Webcam está adjunta antes de tomar una instantánea
-        if (Webcam && Webcam.loaded) {
-            Webcam.snap(function (data_uri) {
-                $(".image-tag").val(data_uri);
-                document.getElementById('results').innerHTML = '<img style="width: 70%;" src="' + data_uri + '"/>';
-            });
-        } else {
-            console.error('La cámara no está disponible o no se ha adjuntado.');
-            // Puedes manejar esta situación de manera adecuada, por ejemplo, mostrando un mensaje al usuario
-        }
-    }
+
+
 
 </script>
 

@@ -10,7 +10,7 @@
         pointer-events: none; /* Hace que el enlace no sea clicable */
         cursor: not-allowed; /* Cambia el cursor para indicar que está deshabilitado */
     }
-</style>    
+</style>
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
@@ -36,16 +36,16 @@
                                             <li>{{ $role }}</li>
                                         @endforeach
                                     </ul>
-                                    
+
                                     <h3>Permisos:</h3>
                                     <ul>
                                         @foreach($permissions as $permission)
                                             <li>{{ $permission->name }}</li>
                                         @endforeach
                                     </ul>
-                                    
+
                                 </ul> --}}
-                                
+
                                     <div class="row">
                                         <div class="col-md-6 p-4">
                                             <a href="{{ route('parte-novedades.index') }}" class="card-link">
@@ -65,6 +65,17 @@
                                                 </div>
                                             </a>
                                         </div>
+                                        @can('tickets.ver')
+                                        <div class="col-md-6 p-4">
+                                            <a href="{{ route('tickets.index') }}" class="card-link">
+                                                <div class="card">
+                                                    <div class="card-body">
+                                                        TICKETS
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                        @endcan
                                         <div class="col-md-6 p-4">
                                             @if(auth()->user()->hasRole('Administrador Efectos'))
                                                 <a href="{{ route('sifie.index') }}" class="card-link">
@@ -82,7 +93,7 @@
                                                 </div>
                                             @endif
                                         </div>
-                                        
+
                                         <div class="col-md-6 p-4">
                                             @if(auth()->user()->hasRole('Administrador Efectos'))
                                                 <a href="{{ route('sifie.guardia') }}" class="card-link">

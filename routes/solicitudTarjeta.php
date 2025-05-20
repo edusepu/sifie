@@ -19,13 +19,19 @@ use App\Models\tarjetasIngreso\SolicitudTarjeta;
 })->middleware(['auth', 'verified'])->name('dashboard'); */
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::resource('solicitudTarjeta', SolicitudTarjetaController::class);
     Route::get('tarjeta.impresion', [SolicitudTarjetaController::class, 'impresion'])->name('tarjeta.impresion');
     Route::post('tarjeta/imprimir', [SolicitudTarjetaController::class, 'imprimir'])->name('tarjeta.imprimir');
   /*   Route::get('tarjeta.elevar/{id}', [SolicitudTarjetaController::class,'elevar'])->name('tarjeta.elevar'); */
     Route::post('tarjeta.elevar/{id}', [SolicitudTarjetaController::class,'elevar'])->name('tarjeta.elevar');
-  /*   Route::get('tarjeta.confirmar/{id}', [SolicitudTarjetaController::class,'confirmar'])->name('tarjeta.confirmar');
+    Route::get('tarjeta.elevar/{id}', [SolicitudTarjetaController::class,'elevar'])->name('tarjeta.elevar');
+    Route::get('tarjeta.confirmar/{id}', [SolicitudTarjetaController::class,'confirmar'])->name('tarjeta.confirmar');
+
+    /*   Route::get('tarjeta.confirmar/{id}', [SolicitudTarjetaController::class,'confirmar'])->name('tarjeta.confirmar');
     Route::get('tarjeta.rechazar/{id}', [SolicitudTarjetaController::class,'rechazar'])->name('tarjeta.rechazar');
    */
+  Route::get('tarjeta.rechazar/{id}', [SolicitudTarjetaController::class,'rechazar'])->name('tarjeta.rechazar');
+
     Route::post('tarjeta/procesar/{id}', [SolicitudTarjetaController::class, 'procesar'])->name('tarjeta.procesar');
 
 
@@ -40,6 +46,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('showHistorial/{id}', [SolicitudTarjetaController::class, 'showHistorial'])->name('solicitudTarjeta.showHistorial');
     Route::get('descargar-foto/{dni}',[SolicitudTarjetaController::class, 'descargarFoto'])->name('descargar.foto');
     Route::get('descargar-recibo/{dni}/{extension}',[SolicitudTarjetaController::class, 'descargarRecibo'])->name('descargar.recibo');
+
+
     Route::resource('tickets', TicketController::class);
 
 });

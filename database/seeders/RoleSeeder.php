@@ -72,7 +72,22 @@ class RoleSeeder extends Seeder
         $role17 = Role::firstOrCreate(['name' => 'Administrador Guardia']);
         $role18 = Role::firstOrCreate(['name' => 'Parte Turno Tarde']);
         Permission::firstOrCreate(['name' => 'novedades.tarde'])->syncRoles([$role18]);
-        
+
+        //Roles para sistema de tickets
+        $role19 = Role::firstOrCreate(['name' => 'Administrador Tickets']);
+        $role20 = Role::firstOrCreate(['name' => 'Soporte Tickets']);
+        $role22 = Role::firstOrCreate(['name' => 'Mantenimiento Tickets']);
+        $role21 = Role::firstOrCreate(['name' => 'usuario']);
+        Permission::firstOrCreate(['name' => 'tickets.abm'])->syncRoles([$role19]);
+        Permission::firstOrCreate(['name' => 'tickets.ver'])->syncRoles([$role19,$role20,$role21,$role22]);
+        Permission::firstOrCreate(['name' => 'tickets.cargar'])->syncRoles([$role19,$role20,$role21,$role22]);
+        Permission::firstOrCreate(['name' => 'tickets.resolver'])->syncRoles([$role19,$role20,$role22]);
+        Permission::firstOrCreate(['name' => 'tickets.comentar'])->syncRoles([$role19,$role20,$role21,$role22]);
+        Permission::firstOrCreate(['name' => 'tickets.cambiarEstado'])->syncRoles([$role19,$role20,$role22]);
+        Permission::firstOrCreate(['name' => 'tickets.cerrar'])->syncRoles([$role19,$role20, $role22]);
+        Permission::firstOrCreate(['name' => 'tickets.reabrir'])->syncRoles([$role19,$role20, $role22]);
+        Permission::firstOrCreate(['name' => 'tickets.asignar'])->syncRoles([$role19,$role20, $role22]);
+
 
 
 

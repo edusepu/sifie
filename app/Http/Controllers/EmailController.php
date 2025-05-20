@@ -26,7 +26,11 @@ class EmailController extends Controller
             'mail' => 'required|email|unique:users,mail',
         ]); */
         $user = User::where('id', auth()->id())->first();
+        if (!$user->hasRole('usuario')) {
+            $user->assignRole('usuario');
+        }
         $user->mail = $request->input('email');
+        $user->email = $request->input('email');
         $user->email_verified_at = now();
         $user->id_persona = $request->input('persona_id');
         $user->save();
