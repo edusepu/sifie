@@ -162,7 +162,7 @@
                         <span class="input-group-text"><i class="bi bi-exclamation-circle"></i></span>
                         <select name="prioridad" id="prioridad" class="form-select">
                             <option value="1" {{ old('prioridad') == 1 ? 'selected' : '' }}>Baja</option>
-                            <option value="2" {{ old('prioridad') == 2 ? 'selected' : '' }}>Media</option>
+                            <option value="2" {{ old('prioridad') == 2 ? 'selected' : '' }}>Normal</option>
                             <option value="3" {{ old('prioridad') == 3 ? 'selected' : '' }}>Alta</option>
                         </select>
                     </div>
@@ -182,7 +182,7 @@
 
                 {{-- Adjuntar Imagen --}}
                 <div class="mb-3">
-                    <label for="imagen" class="form-label">Adjuntar Imagen (opcional)</label>
+                    <label for="imagen" class="form-label">Adjuntar Imagen (5 MB Máximo)</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-image"></i></span>
                         <input type="file" name="imagenes[]" class="form-control" multiple accept="image/*">

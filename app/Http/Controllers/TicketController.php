@@ -27,13 +27,13 @@ class TicketController extends Controller
         $roles = Auth::user()->getRoleNames();
         if($roles->contains('Mantenimiento Tickets')){
             $tickets = Ticket::where('tipo', 2)
-                ->where('usuario_id', $user->id)
+                //->where('usuario_id', $user->id)
                 ->orderBy('id', 'DESC')
                 ->get();
         }
         if($roles->contains('Soporte Tickets')){
             $tickets = Ticket::where('tipo', 1)
-                ->where('usuario_id', $user->id)
+                //->where('usuario_id', $user->id)
                 ->orderBy('id', 'DESC')
                 ->get();
         }
