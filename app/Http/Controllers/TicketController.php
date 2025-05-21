@@ -11,6 +11,12 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\NotificacionTicket;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Facades\Image;
+use Illuminate\Support\Str;
+use Intervention\Image\ImageManager;
+
+
 
 class TicketController extends Controller
 {
@@ -88,9 +94,19 @@ class TicketController extends Controller
 
             // Guardar Adjuntos (si hay)
             if ($request->hasFile('imagenes')) {
+                $manager = new ImageManager(
+                    new \Intervention\Image\Drivers\Gd\Driver()
+                );
                 foreach ($request->file('imagenes') as $imagen) {
-                    $ruta = $imagen->store('tickets', 'public');
+                    $image = $manager->read($imagen->getPathname());
 
+                    // Comprimir sin cambiar resolución
+                    $imageStream = $image->toJpeg(75); // 75 es la calidad, podés ajustar
+
+                    $nombreArchivo = uniqid('ticket_') . '.jpg';
+                    $ruta = 'tickets/' . $nombreArchivo;
+
+                    Storage::disk('public')->put($ruta, $imageStream);
                     $ticket->adjuntos()->create([
                         'archivo' => $ruta,
                     ]);

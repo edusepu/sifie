@@ -142,7 +142,7 @@ class SolicitudTarjetaController extends Controller
     public function showHistorial(string $id)
     {
         $data = SolicitudTarjeta::find($id);
-        $actividades = Activity::where('subject_id', $id)->get();
+        $actividades = Activity::where('subject_id', $id)->where('subject_type', SolicitudTarjeta::class)->get();
         $colecciones = collect();
         $solicitante = $data->nombre . ' ' . $data->apellido;
 
