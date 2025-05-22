@@ -12,11 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\NotificacionTicket;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Facades\Image;
 use Illuminate\Support\Str;
-use Intervention\Image\ImageManager;
-
-
 
 class TicketController extends Controller
 {
@@ -92,23 +88,27 @@ class TicketController extends Controller
             $ticket->estado = 1; // Abierto
             $ticket->save();
 
+
             // Guardar Adjuntos (si hay)
             if ($request->hasFile('imagenes')) {
-                $manager = new ImageManager(
-                    new \Intervention\Image\Drivers\Gd\Driver()
-                );
+                $rutaCarpetaEnDiscoPublico = 'tickets/';
                 foreach ($request->file('imagenes') as $imagen) {
-                    $image = $manager->read($imagen->getPathname());
+                    $imageData = file_get_contents($imagen->getRealPath());
+                    $extension = $imagen->getClientOriginalExtension();
+                    if (!$extension) {
+                        // Intenta adivinar la extensión si getClientOriginalExtension() falla
+                        $extension = $imagen->guessExtension();
+                    }
+                    if (!$extension) {
+                        $extension = 'bin'; // Fallback a una extensión genérica
+                    }
+                    $imageName = 'ticket_'. Str::uuid()->toString() . '.' . $extension;
+                    $rutaCompletaDeAlmacenamiento = $rutaCarpetaEnDiscoPublico . $imageName;
+                    Storage::disk('public')->put($rutaCompletaDeAlmacenamiento, $imageData);
+                   // $ruta = $imagen->store('tickets', 'public');
 
-                    // Comprimir sin cambiar resolución
-                    $imageStream = $image->toJpeg(75); // 75 es la calidad, podés ajustar
-
-                    $nombreArchivo = uniqid('ticket_') . '.jpg';
-                    $ruta = 'tickets/' . $nombreArchivo;
-
-                    Storage::disk('public')->put($ruta, $imageStream);
                     $ticket->adjuntos()->create([
-                        'archivo' => $ruta,
+                        'archivo' => 'tickets/'.$imageName,
                     ]);
                 }
             }

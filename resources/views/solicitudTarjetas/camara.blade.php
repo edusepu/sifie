@@ -33,19 +33,6 @@
         document.getElementById('fileInput').click();
     }
 
-    /* document.getElementById('fileInput').addEventListener('change', function (e) {
-        var file = e.target.files[0];
-
-        if (file) {
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                document.getElementById('results').innerHTML = '<img src="' + e.target.result + '" alt="Usuario" style="width: 50%;">';
-                document.getElementById('image').value = e.target.result;
-                $('#camaraModal').modal('hide');
-            };
-            reader.readAsDataURL(file);
-        }
-    }); */
     document.getElementById('fileInput').addEventListener('change', function (e) {
         var file = e.target.files[0];
 
