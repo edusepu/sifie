@@ -1,6 +1,8 @@
 @extends('adminlte::page')
 
-@section('title', 'Solicitud de Tarjeras de Ingreso a la FIE')
+@section('title', 'Nuevo Ticket')
+
+{{-- Estilos personalizados --}}
 @push('css')
  <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}">
  <link rel="stylesheet" href="{{ asset('css/estilo.css') }}">

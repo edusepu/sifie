@@ -6,6 +6,7 @@ use App\Http\Controllers\EmailController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GuiaTelefonicaController;
+use App\Http\Controllers\SalidaGuarnicionController;
 use App\Http\Controllers\TicketController;
 use App\Models\Cursante;
 use App\Models\Persona;
@@ -138,3 +139,18 @@ Route::get('/sifie/login/callback', function () {
     return redirect()->intended('/dashboard');
 });
 require __DIR__.'/ParteNovedades.php';
+
+// Rutas para Salida de Guarnición
+Route::group(['prefix' => 'salida-guarnicion', 'middleware' => ['auth']], function () {
+    Route::get('/', [SalidaGuarnicionController::class, 'index'])->name('salida-guarnicion.index');
+    Route::get('/create', [SalidaGuarnicionController::class, 'create'])->name('salida-guarnicion.create');
+    Route::post('/', [SalidaGuarnicionController::class, 'store'])->name('salida-guarnicion.store');
+    Route::get('/{salidaGuarnicion}', [SalidaGuarnicionController::class, 'show'])->name('salida-guarnicion.show');
+    Route::get('/{salidaGuarnicion}/edit', [SalidaGuarnicionController::class, 'edit'])->name('salida-guarnicion.edit');
+    Route::put('/{salidaGuarnicion}', [SalidaGuarnicionController::class, 'update'])->name('salida-guarnicion.update');
+    Route::delete('/{salidaGuarnicion}', [SalidaGuarnicionController::class, 'destroy'])->name('salida-guarnicion.destroy');
+
+    // Rutas adicionales para aprobar/rechazar
+    Route::post('/{salidaGuarnicion}/aprobar', [SalidaGuarnicionController::class, 'aprobar'])->name('salida-guarnicion.aprobar');
+    Route::post('/{salidaGuarnicion}/rechazar', [SalidaGuarnicionController::class, 'rechazar'])->name('salida-guarnicion.rechazar');
+});

@@ -64,11 +64,11 @@ return [
     */
 
     'logo' => '<b>SIFIE</b>',
-    'logo_img' => 'vendor/adminlte/dist/img/AdminLTELogo.png',
+    'logo_img' => 'imagenes/Escudo FIE + EJERCITO.png',
     'logo_img_class' => 'brand-image img-circle elevation-3',
     'logo_img_xl' => null,
     'logo_img_xl_class' => 'brand-image-xs',
-    'logo_img_alt' => 'Admin Logo',
+    'logo_img_alt' => 'FIE Logo',
 
     /*
     |--------------------------------------------------------------------------
@@ -150,8 +150,8 @@ return [
 
     'layout_topnav' => null,
     'layout_boxed' => null,
-    'layout_fixed_sidebar' => null,
-    'layout_fixed_navbar' => null,
+    'layout_fixed_sidebar' => true,
+    'layout_fixed_navbar' => true,
     'layout_fixed_footer' => null,
     'layout_dark_mode' => null,
 
@@ -197,6 +197,82 @@ return [
     'classes_topnav' => 'navbar-white navbar-light',
     'classes_topnav_nav' => 'navbar-expand',
     'classes_topnav_container' => 'container',
+
+    'navbar_color' => '',
+    'navbar_class' => 'navbar-white navbar-light',
+
+    'navbar_brand_text' => [
+        'enabled' => true,
+        'text' => 'FACULTAD DE INGENIERIA DEL EJERCITO',
+    ],
+
+    'navbar_brand_logo' => [
+        'enabled' => true,
+        'img' => 'vendor/adminlte/dist/img/AdminLTELogo.png',
+        'alt' => 'FIE Logo',
+    ],
+
+    'navbar_brand_logo_xs' => [
+        'enabled' => false,
+        'img' => '',
+        'alt' => '',
+    ],
+
+    'navbar_brand_logo_xl' => [
+        'enabled' => false,
+        'img' => '',
+        'alt' => '',
+    ],
+
+    'navbar_brand_logo_xl_class' => '',
+
+    'navbar_brand_logo_img_class' => '',
+
+    'navbar_brand_logo_img_xl_class' => '',
+
+    'navbar_brand_logo_img_xs_class' => '',
+
+    'navbar_brand_logo_img_alt' => '',
+
+    'navbar_brand_logo_img_xl_alt' => '',
+
+    'navbar_brand_logo_img_xs_alt' => '',
+
+    'navbar_brand_logo_img_xl_width' => '',
+
+    'navbar_brand_logo_img_xs_width' => '',
+
+    'navbar_brand_logo_img_width' => '',
+
+    'navbar_brand_logo_img_height' => '',
+
+    'navbar_brand_logo_img_xl_height' => '',
+
+    'navbar_brand_logo_img_xs_height' => '',
+
+    'navbar_brand_logo_img_class' => '',
+
+    'navbar_brand_logo_img_xl_class' => '',
+
+    'navbar_brand_logo_img_xs_class' => '',
+
+    'navbar_brand_logo_img_alt' => '',
+
+    'navbar_brand_logo_img_xl_alt' => '',
+
+    'navbar_brand_logo_img_xs_alt' => '',
+
+    'navbar_brand_logo_img_width' => '',
+
+    'navbar_brand_logo_img_xl_width' => '',
+
+    'navbar_brand_logo_img_xs_width' => '',
+
+    'navbar_brand_logo_img_height' => '',
+
+    'navbar_brand_logo_img_xl_height' => '',
+
+    'navbar_brand_logo_img_xs_height' => '',
 
     /*
     |--------------------------------------------------------------------------
@@ -407,6 +483,13 @@ return [
             'route'  => 'parte-novedades-cursantes.index',
             'can' => 'novedadescursantes.gestionar'
         ],
+        ['header' => 'Salida de Guarnicion', 'can' => 'salida-guarnicion.ver'],
+        [
+            'text'    => 'Salida de Guarnicion',
+            'icon'    => 'fa fa-id-card',
+            'route'  => 'salida-guarnicion.index',
+            'can' => 'salida-guarnicion.ver'
+        ],
 
        /*  ['header' => 'labels'],
         [
@@ -582,4 +665,14 @@ return [
     */
 
     'livewire' => false,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Custom Views
+    |--------------------------------------------------------------------------
+    */
+
+    'custom_views' => [
+        'navbar' => 'vendor.adminlte.partials.navbar.navbar',
+    ],
 ];

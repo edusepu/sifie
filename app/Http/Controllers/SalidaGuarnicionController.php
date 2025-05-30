@@ -1,0 +1,205 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Persona;
+use App\Models\SalidaGuarnicion;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+class SalidaGuarnicionController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $salidas = SalidaGuarnicion::with(['persona', 'personaAutoriza'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+        $persona = Auth::user()->persona;
+        $roles = Auth::user()->roles;
+        $esAprobador = $roles->contains('name', 'Aprobador Salida de Guarnicion');
+        $esAdministrador = $roles->contains('name', 'Administrador Salida de Guarnicion');
+        $esBedel = $roles->contains('name', 'Bedel');
+
+        if($esAprobador||$esAdministrador){
+            $salidas = SalidaGuarnicion::with(['persona', 'personaAutoriza'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+            return view('salida_guarnicion.index', compact('salidas', 'persona', 'esAprobador', 'esAdministrador', 'esBedel'));
+
+        }
+
+        if($esBedel){
+            return view('salida_guarnicion.create');
+        }
+
+        
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $personas = Persona::orderBy('apellido')->get();
+        $motivos = [
+            1 => 'Visita Familiar',
+            2 => 'Turismo',
+            3 => 'Motivos Personales',
+            4 => 'Otro'
+        ];
+        $cursos = [
+            1 => '1er Año',
+            2 => '2do Año',
+            3 => '3er Año',
+            4 => '4to Año',
+            5 => '5to Año'
+        ];
+        $estados = [
+            1 => 'Pendiente',
+            2 => 'Aprobado',
+            3 => 'Rechazado',
+            4 => 'Finalizado'
+        ];
+        return view('salida_guarnicion.create', compact('personas', 'motivos', 'cursos', 'estados'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $validatedData = $request->validate([
+          //  'persona_id' => 'required|exists:personas,id',
+           // 'curso' => 'required|integer|between:1,5',
+            'lugar' => 'required|string|max:100',
+            'telefono' => 'required|string|max:20',
+            'motivo' => 'required|integer',
+            'fecha_desde' => 'required|date|after_or_equal:today',
+            'fecha_hasta' => 'required|date|after_or_equal:fecha_desde',
+            'observaciones' => 'nullable|string|max:1000'
+        ], [
+         //   'persona_id.required' => 'Debe seleccionar una persona.',
+         //   'persona_id.exists' => 'La persona seleccionada no existe.',
+          //  'curso.required' => 'Debe seleccionar un curso.',
+           // 'curso.between' => 'El curso debe estar entre 1 y 5.',
+            'lugar.required' => 'El lugar de destino es obligatorio.',
+            'lugar.max' => 'El lugar no puede exceder 100 caracteres.',
+            'telefono.required' => 'El teléfono es obligatorio.',
+            'telefono.max' => 'El teléfono no puede exceder 20 caracteres.',
+            'motivo.required' => 'Debe seleccionar un motivo.',
+            'motivo.exists' => 'El motivo seleccionado no existe.',
+            'fecha_desde.required' => 'La fecha desde es obligatoria.',
+            'fecha_desde.after_or_equal' => 'La fecha desde no puede ser anterior a hoy.',
+            'fecha_hasta.required' => 'La fecha hasta es obligatoria.',
+            'fecha_hasta.after_or_equal' => 'La fecha hasta debe ser igual o posterior a la fecha desde.',
+            'observaciones.max' => 'Las observaciones no pueden exceder 1000 caracteres.'
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $persona = Auth::user()->persona;
+            $validatedData['persona_id'] = $persona->id;
+            $validatedData['curso'] = $persona->cursante->anio; // Asignar el curso de la persona
+            $validatedData['estado'] = 1; // Estado inicial: Pendiente
+           // dd($validatedData);
+            $salidaGuarnicion = SalidaGuarnicion::create($validatedData);
+
+            DB::commit();
+
+            return redirect()->route('salida-guarnicion.show', $salidaGuarnicion)
+                ->with('success', 'Solicitud de salida de guarnición creada exitosamente.');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Error al crear la solicitud: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        //
+        $salida = SalidaGuarnicion::find($id);
+        return view('salida_guarnicion.show', compact('salida'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        //
+    }
+
+    public function aprobar(Request $request, string $id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $salida = SalidaGuarnicion::findOrFail($id);
+            $salida->estado = 2; // Aprobado
+            $salida->persona_autoriza = Auth::user()->persona->id;
+            $salida->observaciones_autoriza = $request->observaciones;
+            $salida->fecha_autoriza = now();
+            $salida->save();
+
+            DB::commit();
+
+            return redirect()->route('salida-guarnicion.index')
+                ->with('success', 'Solicitud de salida de guarnición aprobada exitosamente.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()
+                ->with('error', 'Error al aprobar la solicitud: ' . $e->getMessage());
+        }
+    }
+
+    public function rechazar(Request $request, string $id)
+    {
+        try {
+            DB::beginTransaction();
+
+            $salida = SalidaGuarnicion::findOrFail($id);
+            $salida->estado = 3; // Rechazado
+            $salida->persona_autoriza = Auth::user()->persona->id;
+            $salida->observaciones_autoriza = $request->observaciones;
+            $salida->fecha_autoriza = now();
+            $salida->save();
+
+            DB::commit();
+
+            return redirect()->route('salida-guarnicion.index')
+                ->with('success', 'Solicitud de salida de guarnición rechazada exitosamente.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()
+                ->with('error', 'Error al rechazar la solicitud: ' . $e->getMessage());
+        }
+    }
+}

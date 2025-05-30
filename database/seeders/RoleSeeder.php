@@ -88,6 +88,16 @@ class RoleSeeder extends Seeder
         Permission::firstOrCreate(['name' => 'tickets.reabrir'])->syncRoles([$role19,$role20, $role22]);
         Permission::firstOrCreate(['name' => 'tickets.asignar'])->syncRoles([$role19,$role20, $role22]);
 
+        //Roles para sistema de salida de guarnicion
+        $role23 = Role::firstOrCreate(['name' => 'Administrador Salida de Guarnicion']);
+        $role24 = Role::firstOrCreate(['name' => 'Aprobador Salida de Guarnicion']);
+
+        Permission::firstOrCreate(['name' => 'salida-guarnicion.ver'])->syncRoles([$role23, $role14, $role24]);
+        Permission::firstOrCreate(['name' => 'salida-guarnicion.crear'])->syncRoles([$role23, $role14]);
+        Permission::firstOrCreate(['name' => 'salida-guarnicion.editar'])->syncRoles([$role23, $role24]);
+        Permission::firstOrCreate(['name' => 'salida-guarnicion.aprobar'])->syncRoles([$role23, $role24]);
+        Permission::firstOrCreate(['name' => 'salida-guarnicion.rechazar'])->syncRoles([$role23, $role24]);
+        Permission::firstOrCreate(['name' => 'salida-guarnicion.eliminar'])->syncRoles([$role23]);
 
 
 
