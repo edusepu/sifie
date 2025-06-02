@@ -77,8 +77,6 @@
                                         </div>
                                         @endcan
                                         @can('salida-guarnicion.ver')
-
-                                        <div class="col-md-6 p-4">
                                             <div class="col-md-6 p-4">
                                                 <a href="{{ route('salida-guarnicion.index') }}" class="card-link">
                                                     <div class="card">
@@ -88,8 +86,10 @@
                                                     </div>
                                                 </a>
                                             </div>
-                                        </div>
                                         @endcan
+                                        </div>
+                                        <div class="row">
+                                        <div class="col-md-6 p-4">
                                             @if(auth()->user()->hasRole('Administrador Efectos'))
                                                 <a href="{{ route('sifie.index') }}" class="card-link">
                                                     <div class="card">
@@ -123,6 +123,7 @@
                                                     </div>
                                                 </div>
                                             @endif
+                                        </div>
                                         </div>
                                         {{-- <div class="col-md-4">
                                             <div class="card">
