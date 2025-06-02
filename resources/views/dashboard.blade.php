@@ -76,7 +76,20 @@
                                             </a>
                                         </div>
                                         @endcan
+                                        @can('salida-guarnicion.ver')
+
                                         <div class="col-md-6 p-4">
+                                            <div class="col-md-6 p-4">
+                                                <a href="{{ route('salida-guarnicion.index') }}" class="card-link">
+                                                    <div class="card">
+                                                        <div class="card-body">
+                                                            SALIDA DE GUARNICION
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        @endcan
                                             @if(auth()->user()->hasRole('Administrador Efectos'))
                                                 <a href="{{ route('sifie.index') }}" class="card-link">
                                                     <div class="card">
