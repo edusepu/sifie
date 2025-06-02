@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NotificacionSalidaGuarnicion;
 use App\Models\Persona;
 use App\Models\SalidaGuarnicion;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class SalidaGuarnicionController extends Controller
 {
@@ -36,7 +39,7 @@ class SalidaGuarnicionController extends Controller
             return view('salida_guarnicion.create');
         }
 
-        
+
     }
 
     /**
@@ -110,7 +113,20 @@ class SalidaGuarnicionController extends Controller
             $salidaGuarnicion = SalidaGuarnicion::create($validatedData);
 
             DB::commit();
+            $usuariosOperadores = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
+            ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
+            ->where('roles.id', 26)
+            ->orWhere('roles.id', 25)
+            ->select('users.*')
+            ->get();
 
+            foreach ($usuariosOperadores as $usuario) {
+                if($usuario->mail!=null){
+                    $mensaje = "Se ha creado una nueva solicitud de salida de guarnición";
+                    Mail::to($usuario->mail)->send(new NotificacionSalidaGuarnicion($mensaje));
+                }
+            }
+          
             return redirect()->route('salida-guarnicion.show', $salidaGuarnicion)
                 ->with('success', 'Solicitud de salida de guarnición creada exitosamente.');
 

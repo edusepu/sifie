@@ -17,7 +17,7 @@ class NotificacionTicket extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(protected $ticket, protected $mensaje)
+    public function __construct(protected $mensaje)
     {
         //
     }
@@ -41,7 +41,6 @@ class NotificacionTicket extends Mailable
         return new Content(
             view: 'mail.notificacionTicket',
             with: [
-                'ticket' => $this->ticket,
                 'mensaje' => $this->mensaje],
         );
     }
