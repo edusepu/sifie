@@ -441,10 +441,10 @@
                                                     @endcan
                                                     @if($salida->esPendiente())
                                                         @can('salida-guarnicion.editar')
-                                                            <a href="{{ route('salida-guarnicion.edit', $salida) }}"
+                                                           {{--  <a href="{{ route('salida-guarnicion.edit', $salida) }}"
                                                             class="btn btn-sm btn-outline-secondary" title="Editar">
                                                                 <i class="fas fa-edit"></i>
-                                                            </a>
+                                                            </a> --}}
                                                         @endcan
                                                         @can('salida-guarnicion.aprobar')
                                                             <button type="button" class="btn btn-sm btn-outline-success"

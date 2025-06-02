@@ -126,7 +126,7 @@ class SalidaGuarnicionController extends Controller
                     Mail::to($usuario->mail)->send(new NotificacionSalidaGuarnicion($mensaje));
                 }
             }
-          
+
             return redirect()->route('salida-guarnicion.show', $salidaGuarnicion)
                 ->with('success', 'Solicitud de salida de guarnición creada exitosamente.');
 
@@ -171,6 +171,10 @@ class SalidaGuarnicionController extends Controller
     public function destroy(string $id)
     {
         //
+        $salida = SalidaGuarnicion::findOrFail($id);
+        $salida->delete();
+        return redirect()->route('salida-guarnicion.index')
+            ->with('success', 'Solicitud de salida de guarnición eliminada exitosamente.');
     }
 
     public function aprobar(Request $request, string $id)
@@ -184,6 +188,14 @@ class SalidaGuarnicionController extends Controller
             $salida->observaciones_autoriza = $request->observaciones;
             $salida->fecha_autoriza = now();
             $salida->save();
+           // dump($salida->persona->email);
+           // dd($request->all());
+            $mensaje = "Su solicitud de salida de guarnición ha sido aprobada por " . Auth::user()->name;
+            $mensaje.=". \n\n";
+            $mensaje.="Observación: ".$request->observaciones;
+            $mensaje.="\n\n";
+           // dd($mensaje);
+            Mail::to($salida->persona->email)->queue(new NotificacionSalidaGuarnicion($mensaje));
 
             DB::commit();
 
@@ -209,7 +221,12 @@ class SalidaGuarnicionController extends Controller
             $salida->save();
 
             DB::commit();
-
+            $mensaje = "Su solicitud de salida de guarnición ha sido rechazada por " . Auth::user()->name;
+            $mensaje.=". \n\n";
+            $mensaje.="Observación: ".$request->observaciones;
+            $mensaje.="\n\n";
+            Mail::to($salida->persona->email)->queue(new NotificacionSalidaGuarnicion($mensaje));
+            
             return redirect()->route('salida-guarnicion.index')
                 ->with('success', 'Solicitud de salida de guarnición rechazada exitosamente.');
         } catch (\Exception $e) {
