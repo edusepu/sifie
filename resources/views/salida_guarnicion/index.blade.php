@@ -1,6 +1,6 @@
 @extends('adminlte::page')
 
-@section('title', 'Parte de Novedades')
+@section('title', 'Solicitudes de Salida de Guarnicion')
 @push('css')
  <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}">
  <link rel="stylesheet" href="{{ asset('css/estilo.css') }}">

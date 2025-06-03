@@ -113,7 +113,7 @@
                                                                     <p><strong>Título:</strong> {{ $ticket->titulo }}</p>
                                                                     <p class="mb-5"><strong>Descripción:</strong> {{ $ticket->descripcion }}</p>
                                                                     <hr class="hr" />
-                                                                    <p><strong>Categoría:</strong> {{ $ticket->tipo == 1 ? 'Mantenimiento' : 'Informática' }}</p>
+                                                                    <p><strong>Categoría:</strong> {{ $ticket->tipo_nombre }}</p>
                                                                     <p><strong>Prioridad:</strong>
                                                                         @if ($ticket->prioridad == 1)
                                                                             Baja
