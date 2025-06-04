@@ -450,12 +450,14 @@
                                                             <button type="button" class="btn btn-sm btn-outline-success"
                                                                     onclick="aprobarSolicitud({{ $salida->id }})" title="Aprobar">
                                                                 <i class="fas fa-check"></i>
+                                                                <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                                                             </button>
                                                         @endcan
                                                         @can('salida-guarnicion.rechazar')
                                                             <button type="button" class="btn btn-sm btn-outline-danger"
                                                                     onclick="rechazarSolicitud({{ $salida->id }})" title="Rechazar">
                                                                 <i class="fas fa-times"></i>
+                                                                <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                                                             </button>
                                                         @endcan
                                                     @endif
@@ -564,7 +566,10 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-success">Aprobar Solicitud</button>
+                        <button type="submit" class="btn btn-success">
+                            <span class="button-text">Aprobar Solicitud</span>
+                            <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        </button>
                     </div>
                 </form>
             </div>
@@ -596,7 +601,10 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-danger">Rechazar Solicitud</button>
+                        <button type="submit" class="btn btn-danger">
+                            <span class="button-text">Rechazar Solicitud</span>
+                            <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                        </button>
                     </div>
                 </form>
             </div>
@@ -727,66 +735,103 @@ let personas = @json(\App\Models\Persona::orderBy('apellido')->get(['id', 'apell
 let persona_autoriza = @json(Auth::user()->id);
 const baseUrl = '{{ url("") }}';
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Llenar selectores de personas en modales
-    const personaSelectAprobar = document.getElementById('persona_autoriza_aprobar');
-    const personaSelectRechazar = document.getElementById('persona_autoriza_rechazar');
+// Función para mostrar/ocultar spinner en un botón
+function toggleSpinner(button, show) {
+    if (!button) return;
 
-   /*  personas.forEach(persona => {
-        const option = new Option(`${persona.grado} ${persona.apellido}, ${persona.nombre}`, persona.id);
-        personaSelectAprobar.add(option.cloneNode(true));
-        personaSelectRechazar.add(option.cloneNode(true));
-    }); */
-    persona_autoriza = personas.find(persona => persona.id === persona_autoriza);
-    // Filtros
-    const filtroEstado = document.getElementById('filtroEstado');
-    const filtroCurso = document.getElementById('filtroCurso');
-    const filtroPersona = document.getElementById('filtroPersona');
+    const icon = button.querySelector('i');
+    const spinner = button.querySelector('.spinner-border');
+    const text = button.querySelector('.button-text');
 
-    [filtroEstado, filtroCurso, filtroPersona].forEach(filtro => {
-        filtro.addEventListener('change', aplicarFiltros);
-        filtro.addEventListener('keyup', aplicarFiltros);
-    });
-});
+    button.disabled = show;
 
-function aplicarFiltros() {
-   // alert('Aplicando filtros...'); // Para depuración
-    const estado = document.getElementById('filtroEstado').value;
-    const curso = document.getElementById('filtroCurso').value;
-    const persona = document.getElementById('filtroPersona').value.toLowerCase();
+    if (icon) {
+        icon.classList.toggle('d-none', show);
+    }
 
-    const filas = document.querySelectorAll('#tablaSolicitudes tbody tr');
+    if (spinner) {
+        spinner.classList.toggle('d-none', !show);
+    }
 
-    filas.forEach(fila => {
-        if (fila.cells.length === 1) return; // Fila de "no hay datos"
+    if (text) {
+        text.classList.toggle('d-none', show);
+    }
+}
 
-        // Obtener el estado de la fila buscando el badge dentro de la celda correspondiente
-        const badgeElement = fila.cells[5].querySelector('.badge'); // La columna de estado es la 6ta (índice 5)
-        let estadoFila;
+// Función para aprobar solicitud
+function aprobarSolicitud(id) {
+    const button = event.currentTarget;
+    toggleSpinner(button, true);
 
-        if (badgeElement.classList.contains('bg-warning')) {
-            estadoFila = '1'; // Pendiente
-        } else if (badgeElement.classList.contains('bg-success')) {
-            estadoFila = '2'; // Aprobado
-        } else if (badgeElement.classList.contains('bg-danger')) {
-            estadoFila = '3'; // Rechazado
-        } else if (badgeElement.classList.contains('bg-secondary')) {
-            estadoFila = '4'; // Finalizado
-        }
+    $('#modalAprobar2').modal('show');
+    const form = document.getElementById('formAprobar2');
+    form.action = `${baseUrl}/salida-guarnicion/${id}/aprobar`;
 
-        const cursoFila = fila.cells[2].textContent.includes('Primer') ? '1' :
-                         fila.cells[2].textContent.includes('Segundo') ? '2' :
-                         fila.cells[2].textContent.includes('Tercer') ? '3' :
-                         fila.cells[2].textContent.includes('Cuarto') ? '4' : '5';
+    form.onsubmit = function(e) {
+        e.preventDefault();
+        const submitButton = form.querySelector('button[type="submit"]');
+        toggleSpinner(submitButton, true);
 
-        const personaFila = fila.cells[1].textContent.toLowerCase();
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al procesar la solicitud');
+            toggleSpinner(submitButton, false);
+            toggleSpinner(button, false);
+            $('#modalAprobar2').modal('hide');
+        });
+    };
+}
 
-        const mostrar = (!estado || estadoFila === estado) &&
-                       (!curso || cursoFila === curso) &&
-                       (!persona || personaFila.includes(persona));
+// Función para rechazar solicitud
+function rechazarSolicitud(id) {
+    const button = event.currentTarget;
+    toggleSpinner(button, true);
 
-        fila.style.display = mostrar ? '' : 'none';
-    });
+    $('#modalRechazar2').modal('show');
+    const form = document.getElementById('formRechazar2');
+    form.action = `${baseUrl}/salida-guarnicion/${id}/rechazar`;
+
+    form.onsubmit = function(e) {
+        e.preventDefault();
+        const submitButton = form.querySelector('button[type="submit"]');
+        toggleSpinner(submitButton, true);
+
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error al procesar la solicitud');
+            toggleSpinner(submitButton, false);
+            toggleSpinner(button, false);
+            $('#modalRechazar2').modal('hide');
+        });
+    };
 }
 
 function limpiarFiltros() {
@@ -794,18 +839,6 @@ function limpiarFiltros() {
     document.getElementById('filtroCurso').value = '';
     document.getElementById('filtroPersona').value = '';
     aplicarFiltros();
-}
-
-function aprobarSolicitud(id) {
-    const modal = new bootstrap.Modal(document.getElementById('modalAprobar2'));
-    document.getElementById('formAprobar2').action = `${baseUrl}/salida-guarnicion/${id}/aprobar`;
-    modal.show();
-}
-
-function rechazarSolicitud(id) {
-    const modal = new bootstrap.Modal(document.getElementById('modalRechazar2'));
-    document.getElementById('formRechazar2').action = `${baseUrl}/salida-guarnicion/${id}/rechazar`;
-    modal.show();
 }
 
 function eliminarSolicitud(id) {

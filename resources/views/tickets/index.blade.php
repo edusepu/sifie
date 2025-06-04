@@ -363,6 +363,21 @@
 
 {{-- CSS para fade/slide --}}
 <style>
+    html, body {
+        min-height: 100vh;
+    }
+
+    body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .content-wrapper {
+        flex: 1;
+        background-color: #3c8dbc !important; /* Color azul de AdminLTE */
+        min-height: 100vh !important;
+    }
+
     .fade-table {
         max-height: 0;
         /* overflow: hidden; */
@@ -380,6 +395,11 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    /* Asegurar que las cards tengan fondo blanco */
+    .card {
+        background-color: white;
     }
 </style>
 
