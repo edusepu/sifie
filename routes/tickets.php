@@ -37,6 +37,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     //Route::get('descargar-foto/{dni}',[SolicitudTarjetaController::class, 'descargarFoto'])->name('descargar.foto');
     //Route::get('descargar-recibo/{dni}',[SolicitudTarjetaController::class, 'descargarRecibo'])->name('descargar.recibo');
    // Route::prefix('tickets')->middleware(['auth'])->group(function () {
+        Route::get('/tickets/{id}/historial', [TicketController::class, 'showHistorial'])->name('tickets.showHistorial');
+
         Route::get('tickets/', [TicketController::class, 'index'])->name('tickets.index');
         Route::get('tickets/create', [TicketController::class, 'create'])->name('tickets.create');
         Route::post('tickets/store', [TicketController::class, 'store'])->name('tickets.store');
@@ -45,7 +47,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('tickets/{ticket}/cerrar', [TicketController::class, 'cerrar'])->name('tickets.cerrar');
         Route::post('/tickets/{id}/estado', [TicketController::class, 'cambiarEstado'])->name('tickets.cambiarEstado');
         Route::post('/tickets/{id}/cambiar-estado', [TicketController::class, 'cambiarEstadoAjax'])->name('tickets.cambiarEstadoAjax');
-      //  Route::post('/tickets/{ticket}/cambiar-estado', [TicketController::class, 'cambiarEstado'])->name('tickets.cambiar-estado');
+       // Route::get('/tickets/showHistorial/{id}', [TicketController::class, 'showHistorial'])->name('tickets.showHistorial');
+        //  Route::post('/tickets/{ticket}/cambiar-estado', [TicketController::class, 'cambiarEstado'])->name('tickets.cambiar-estado');
 
 
    // });

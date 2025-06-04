@@ -13,6 +13,7 @@ use App\Mail\NotificacionTicket;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Spatie\Activitylog\Models\Activity;
 
 class TicketController extends Controller
 {
@@ -165,7 +166,51 @@ class TicketController extends Controller
     }
 
 
+    public function showHistorial(string $id)
+{
+    $ticket = Ticket::findOrFail($id);
+    $actividades = Activity::where('subject_id', $id)->where('subject_type', Ticket::class)->get();
+    $colecciones = collect();
+    $solicitante = $ticket->nombre . ' ' . $ticket->apellido;
 
+    foreach ($actividades as $actividad) {
+     //   dump($actividad);
+        $colecciones->push([
+            'usuario' => $actividad->causer->name ?? $solicitante,
+            'valor_actual_estado_id' => $actividad->properties['attributes']['estado'] ?? null,
+            'valor_anterior_estado_id' => $actividad->properties['old']['estado'] ?? null,
+            'accion' => $this->personalizarValor($actividad->properties['old']['estado'] ?? null, $actividad->properties['attributes']['estado'] ?? null),
+            'fecha_creacion' => $actividad->created_at,
+        ]);
+    }
+//dd($colecciones);
+    // IMPORTANTE: Verificar si es petición AJAX
+    if (request()->ajax()) {
+        return response()->json([
+            'ticket' => $ticket,
+            'historial' => $colecciones,
+            'html' => view('tickets.historial-modal-content', compact('ticket', 'colecciones'))->render()
+        ]);
+    }
+
+    // Vista normal
+    $titulo = 'Historial del Ticket';
+    $vista = "tickets.showHistorial";
+    return view('tickets.showHistorial', compact('ticket', 'titulo', 'vista', 'id', 'colecciones'));
+}
+
+    private function personalizarValor($estadoAnterior, $estadoNuevo) {
+        if ($estadoNuevo == 1) {
+            return "Abierto";
+        } elseif ($estadoNuevo == 2) {
+            return "En Proceso";
+        } elseif ($estadoNuevo == 3) {
+            return "Resuelto";
+        } elseif ($estadoNuevo == 4) {
+            return "Cerrado";
+        } 
+        return "No definido";
+    }
 
     /**
      * Display the specified resource.

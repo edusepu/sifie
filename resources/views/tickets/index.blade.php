@@ -1,6 +1,7 @@
 @extends('adminlte::page')
 
 @section('content')
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-12">
@@ -82,6 +83,9 @@
                                                                 <button class="btn btn-info btn-sm mx-1" data-bs-toggle="modal" data-bs-target="#ticketModal{{ $ticket->id }}">
                                                                 Ver
                                                             </button>
+                                                            <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#historialModal" onclick="cargarHistorial('{{ $ticket->id }}')">
+                                                                Historial
+                                                            </button>
                                                             @can('tickets.cambiarEstado')
                                                             <div class="dropdown">
                                                                 <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -97,6 +101,27 @@
                                                             @endcan
                                                         </td>
                                                     </tr>
+                                                    <!-- Modal -->
+                                                <div class="modal fade" id="historialModal" tabindex="-1" aria-labelledby="historialModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title" id="historialModalLabel">Historial del Ticket</h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            </div>
+                                                            <div class="modal-body" id="historialModalBody">
+                                                                <div class="text-center">
+                                                                    <div class="spinner-border" role="status">
+                                                                        <span class="visually-hidden">Cargando...</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                                     {{-- Modal --}}
                                                     <div class="modal fade" id="ticketModal{{ $ticket->id }}" tabindex="-1" aria-labelledby="ticketModalLabel{{ $ticket->id }}" aria-hidden="true">
                                                         <div class="modal-dialog modal-lg">
@@ -217,6 +242,12 @@
                                                         <button class="btn btn-info btn-sm mx-1" data-bs-toggle="modal" data-bs-target="#ticketModal{{ $ticket->id }}">
                                                             Ver
                                                         </button>
+
+                                                <!-- Botón para abrir el modal -->
+                                                <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#historialModal" onclick="cargarHistorial('{{ $ticket->id }}')">
+                                                    Historial
+                                                </button>
+
                                                         @can('tickets.cambiarEstado')
                                                         <div class="dropdown mx-1">
                                                             <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -232,6 +263,31 @@
                                                         @endcan
                                                     </td>
                                                 </tr>
+
+
+
+
+                                                <!-- Modal -->
+                                                <div class="modal fade" id="historialModal" tabindex="-1" aria-labelledby="historialModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-lg">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title" id="historialModalLabel">Historial del Ticket</h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            </div>
+                                                            <div class="modal-body" id="historialModalBody">
+                                                                <div class="text-center">
+                                                                    <div class="spinner-border" role="status">
+                                                                        <span class="visually-hidden">Cargando...</span>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                                 {{-- Modal --}}
                                                 <div class="modal fade" id="ticketModal{{ $ticket->id }}" tabindex="-1" aria-labelledby="ticketModalLabel{{ $ticket->id }}" aria-hidden="true">
                                                     <div class="modal-dialog modal-lg">
@@ -363,9 +419,10 @@
     <!-- Bootstrap Bundle con Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script>
         // Mostrar/Ocultar con animación
+
         const CSRF_TOKEN = '{{ csrf_token() }}';
         document.getElementById('btnMostrarTickets').addEventListener('click', function() {
             var tabla = document.getElementById('tablaTickets');
@@ -387,7 +444,7 @@
         });
 
         // Activar DataTable
-        $(document).ready(function() {
+        /* $(document).ready(function() {
             $('#tablaListado').DataTable({
                 order: [[0, 'desc']],
                 language: {
@@ -410,7 +467,7 @@
                 }
             });
 
-        });
+        }); */
         $(document).ready(function () {
             $(document).on('click', '.cambiar-estado-dropdown .dropdown-item', function (e) {
                 e.preventDefault();
@@ -446,8 +503,53 @@
             });
 
         });
+        function cargarHistorial(ticketId) {
+    console.log('=== DEBUG HISTORIAL ===');
+    console.log('Ticket ID recibido:', ticketId);
 
+    // Usar la URL base de Laravel
+    const baseUrl = "{{ url('/') }}";
+    const url = `${baseUrl}/tickets/${ticketId}/historial`;
 
+    console.log('URL base:', baseUrl);
+    console.log('URL completa:', url);
+
+    // Mostrar spinner
+    document.getElementById('historialModalBody').innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+        </div>
+    `;
+
+    fetch(url, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        return response.json();
+    })
+    .then(data => {
+        document.getElementById('historialModalBody').innerHTML = data.html;
+        document.getElementById('historialModalLabel').textContent = `Historial del Ticket #${data.ticket.id}`;
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('historialModalBody').innerHTML = `
+            <div class="alert alert-danger">
+                Error al cargar el historial: ${error.message}
+            </div>
+        `;
+    });
+}
     </script>
 
 @endsection

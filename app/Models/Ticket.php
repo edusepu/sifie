@@ -16,8 +16,9 @@ class Ticket extends Model
   public function getActivitylogOptions(): LogOptions
     {
         $user = Auth::user();
+
         return LogOptions::defaults()
-            ->logOnly(['id', 'estado_id']);
+            ->logOnly(['id', 'estado']);
     }
     public function usuario()
     {

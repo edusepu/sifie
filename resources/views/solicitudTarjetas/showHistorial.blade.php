@@ -34,6 +34,7 @@
                                         @endphp
                                         @forelse($colecciones as $actividad)
                                             <tr>
+                                                
                                                 <td>{{ $cont++ }}</td>
                                                 <td>{{$actividad['accion']}}</td>
                                                 <td>{{ $actividad['usuario'] }}</td>
