@@ -74,10 +74,11 @@
                               <div class="tab-content" id="custom-tabs-one-tabContent">
                                 <div class="tab-pane fade active show" id="custom-tabs-one-home" role="tabpanel" aria-labelledby="custom-tabs-one-home-tab">
                                     <div class="">
-                                        <table id="tablaActivos" class="table table-striped table-bordered table-hover">
+                                        <table id="tablaActivos" class="table table-striped table-bordered table-hover tablaIndex">
                                             <thead class="table-dark">
                                                 <tr>
-                                                    <th>ID</th>
+                                                    <th>Nro</th>
+                                                    <th>Usuario</th>
                                                     <th>Título</th>
                                                     <th>Categoría</th>
                                                     <th>Prioridad</th>
@@ -90,6 +91,7 @@
                                                 @foreach ($tickets->whereIn('estado', [1, 2]) as $ticket)
                                                 <tr class="text-sm text-nowrap py-1" data-id="{{ $ticket->id }}">
                                                         <td>{{ $ticket->id }}</td>
+                                                        <td>{{ $ticket->usuario->name }}</td>
                                                         <td  class="texto-limitado">{{ $ticket->titulo }}</td>
                                                         <td>{{ $ticket->tipo_nombre }}</td>
                                                         <td>{{$ticket->prioridad_nombre}}</td>
@@ -169,7 +171,9 @@
                                                                         <div class="row">
                                                                             @foreach ($ticket->adjuntos as $adjunto)
                                                                                 <div class="col-md-4 mb-3">
-                                                                                    <img src="{{ asset('storage/' . $adjunto->archivo) }}" class="img-fluid rounded">
+                                                                                    <a href="{{ asset('storage/' . $adjunto->archivo) }}" download>
+                                                                                        <img src="{{ asset('storage/' . $adjunto->archivo) }}" class="img-fluid rounded" style="cursor: pointer;" title="Haz clic para descargar">
+                                                                                    </a>
                                                                                 </div>
                                                                             @endforeach
                                                                         </div>
@@ -212,10 +216,11 @@
                                     <div class="">
                                         {{-- Tabla de Tickets Cerrados --}}
 
-                                    <table id="tablaCerrados" class="table table-striped table-bordered table-hover">
+                                    <table id="tablaCerrados" class="table table-striped table-bordered table-hover tablaIndex">
                                         <thead class="table-dark">
                                             <tr>
-                                                <th>ID</th>
+                                                <th>Nro</th>
+                                                <th>Usuario</th>
                                                 <th>Título</th>
                                                 <th>Categoría</th>
                                                 <th>Prioridad</th>
@@ -228,6 +233,7 @@
                                             @foreach ($tickets->whereIn('estado', [3, 4]) as $ticket)
                                             <tr class="text-sm text-nowrap py-1" data-id="{{ $ticket->id }}">
                                                     <td>{{ $ticket->id }}</td>
+                                                    <td>{{ $ticket->usuario->name }}</td>
                                                     <td  class="texto-limitado">{{ $ticket->titulo }}</td>
                                                     <td>{{ $ticket->tipo_nombre }}</td>
                                                     <td>{{$ticket->prioridad_nombre}}</td>
@@ -310,7 +316,9 @@
                                                                     <div class="row">
                                                                          @foreach ($ticket->adjuntos as $adjunto)
                                                                             <div class="col-md-4 mb-3">
-                                                                                <img src="{{ asset('storage/' . $adjunto->archivo) }}" class="img-fluid rounded">
+                                                                                <a href="{{ asset('storage/' . $adjunto->archivo) }}" download>
+                                                                                    <img src="{{ asset('storage/' . $adjunto->archivo) }}" class="img-fluid rounded" style="cursor: pointer;" title="Haz clic para descargar">
+                                                                                </a>
                                                                             </div>
                                                                         @endforeach
                                                                     </div>
@@ -408,12 +416,12 @@
     {{-- FontAwesome (iconos) ya lo trae AdminLTE --}}
 
     {{-- DataTables --}}
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
     <!-- Bootstrap Bundle con Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="{{ asset('js/datatables.min.js') }}"></script>
+
     <script>
         // Mostrar/Ocultar con animación
         const CSRF_TOKEN = '{{ csrf_token() }}';
@@ -522,6 +530,23 @@
                 });
             });
         });
+
+        var $j = jQuery.noConflict();
+        $j(document).ready(function() {
+            $j('.tablaIndex').DataTable({
+                "paging": true,
+                "lengthChange": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "autoWidth": false,
+                "responsive": true,
+                "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+
+                "order": [[0, "desc"]]
+            });
+        });
+
     </script>
 
 @endsection
