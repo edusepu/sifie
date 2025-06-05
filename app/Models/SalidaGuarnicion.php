@@ -34,6 +34,10 @@ class SalidaGuarnicion extends Model
     {
         return $this->belongsTo(Persona::class, 'persona_id');
     }
+    public function cursante(): BelongsTo
+    {
+        return $this->belongsTo(Cursante::class, 'persona_id');
+    }
 
    /*  public function motivo(): BelongsTo
     {

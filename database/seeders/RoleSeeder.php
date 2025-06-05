@@ -91,12 +91,13 @@ class RoleSeeder extends Seeder
         //Roles para sistema de salida de guarnicion
         $role23 = Role::firstOrCreate(['name' => 'Administrador Salida de Guarnicion']);
         $role24 = Role::firstOrCreate(['name' => 'Aprobador Salida de Guarnicion']);
+        $role25 = Role::firstOrCreate(['name' => 'Aprobador Salida de Guarnicion Cursantes']);
 
-        Permission::firstOrCreate(['name' => 'salida-guarnicion.ver'])->syncRoles([$role23, $role14, $role24]);
+        Permission::firstOrCreate(['name' => 'salida-guarnicion.ver'])->syncRoles([$role23, $role14, $role24, $role25]);
         Permission::firstOrCreate(['name' => 'salida-guarnicion.crear'])->syncRoles([$role23, $role14]);
         Permission::firstOrCreate(['name' => 'salida-guarnicion.editar'])->syncRoles([$role23, $role24]);
-        Permission::firstOrCreate(['name' => 'salida-guarnicion.aprobar'])->syncRoles([$role23, $role24]);
-        Permission::firstOrCreate(['name' => 'salida-guarnicion.rechazar'])->syncRoles([$role23, $role24]);
+        Permission::firstOrCreate(['name' => 'salida-guarnicion.aprobar'])->syncRoles([$role23, $role24, $role25]);
+        Permission::firstOrCreate(['name' => 'salida-guarnicion.rechazar'])->syncRoles([$role23, $role24, $role25]);
         Permission::firstOrCreate(['name' => 'salida-guarnicion.eliminar'])->syncRoles([$role23]);
 
 

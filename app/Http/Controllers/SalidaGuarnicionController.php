@@ -24,6 +24,7 @@ class SalidaGuarnicionController extends Controller
         $persona = Auth::user()->persona;
         $roles = Auth::user()->roles;
         $esAprobador = $roles->contains('name', 'Aprobador Salida de Guarnicion');
+        $esAprobadorCursantes = $roles->contains('name', 'Aprobador Salida de Guarnicion Cursantes');
         $esAdministrador = $roles->contains('name', 'Administrador Salida de Guarnicion');
         $esBedel = $roles->contains('name', 'Bedel');
 
@@ -35,7 +36,18 @@ class SalidaGuarnicionController extends Controller
 
         }
 
+        //solo las salidas con curso mayor a 0
+        if($esAprobadorCursantes){
+            $salidas = SalidaGuarnicion::with(['persona', 'personaAutoriza'])
+            ->where('curso', '>', 0)
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+            return view('salida_guarnicion.index', compact('salidas', 'persona', 'esAprobadorCursantes', 'esBedel'));
+        }
         if($esBedel){
+            return view('salida_guarnicion.create');
+        }
+        if($persona->grado){
             return view('salida_guarnicion.create');
         }
 
@@ -107,7 +119,13 @@ class SalidaGuarnicionController extends Controller
 
             $persona = Auth::user()->persona;
             $validatedData['persona_id'] = $persona->id;
-            $validatedData['curso'] = $persona->cursante->anio; // Asignar el curso de la persona
+
+            if($persona->cursante){
+                $validatedData['curso'] = $persona->cursante->anio; // Asignar el curso de la persona
+            }else{
+                $validatedData['curso'] = 0;
+            }
+
             $validatedData['estado'] = 1; // Estado inicial: Pendiente
            // dd($validatedData);
             $salidaGuarnicion = SalidaGuarnicion::create($validatedData);
@@ -115,8 +133,14 @@ class SalidaGuarnicionController extends Controller
             DB::commit();
             $usuariosOperadores = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
             ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
-            ->where('roles.id', 26)
-            ->orWhere('roles.id', 25)
+            ->where('roles.id', 23)
+            ->orWhere('roles.id', 24)
+            ->select('users.*')
+            ->get();
+
+            $usuariosOperadoresCursantes = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
+            ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
+            ->where('roles.id', 25)
             ->select('users.*')
             ->get();
 
@@ -124,6 +148,15 @@ class SalidaGuarnicionController extends Controller
                 if($usuario->mail!=null){
                     $mensaje = "Se ha creado una nueva solicitud de salida de guarnición";
                     Mail::to($usuario->mail)->send(new NotificacionSalidaGuarnicion($mensaje));
+                }
+            }
+
+            foreach ($usuariosOperadoresCursantes as $usuario) {
+                if($usuario->mail!=null){
+                    if($salidaGuarnicion->curso>0){
+                        $mensaje = "Se ha creado una nueva solicitud de salida de guarnición";
+                        Mail::to($usuario->mail)->send(new NotificacionSalidaGuarnicion($mensaje));
+                    }
                 }
             }
 
@@ -226,7 +259,7 @@ class SalidaGuarnicionController extends Controller
             $mensaje.="Observación: ".$request->observaciones;
             $mensaje.="\n\n";
             Mail::to($salida->persona->email)->queue(new NotificacionSalidaGuarnicion($mensaje));
-            
+
             return redirect()->route('salida-guarnicion.index')
                 ->with('success', 'Solicitud de salida de guarnición rechazada exitosamente.');
         } catch (\Exception $e) {

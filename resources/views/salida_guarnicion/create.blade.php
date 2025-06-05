@@ -182,6 +182,7 @@
                                 <p><strong>Nombre:</strong> {{ Auth::user()->name }}</p>
                             </div>
                             <div class="col-md-6">
+                            @if(Auth::user()->persona->cursante)
                                 <p><strong>Curso:</strong>
                                 @php
                                     $anio = Auth::user()->persona->cursante->anio;
@@ -207,6 +208,9 @@
 
                                 @endswitch
                                 </p>
+                                @else
+                                    <p><strong>Departamento:</strong> {{ Auth::user()->persona->departamento->descripcion }}</p>
+                                @endif
                             </div>
                         </div>
                         <div class="row mb-1">

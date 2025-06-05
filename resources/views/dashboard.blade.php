@@ -216,6 +216,7 @@
 
             <div class="cards-container">
                 <!-- Parte de Novedades -->
+                @can('novedades.ver')
                 <a href="{{ route('parte-novedades.index') }}" class="card-link">
                     <div class="card">
                         <div class="card-icon icon-novedades"></div>
@@ -224,8 +225,17 @@
                         <div class="card-arrow">→</div>
                     </div>
                 </a>
+                @else
+                    <div class="card disabled-link">
+                        <div class="card-icon icon-novedades"></div>
+                        <div class="card-body">PARTE DE NOVEDADES</div>
+                        <div class="card-description">Confección y consulta del parte diario de novedades</div>
+                        <div class="disabled-lock">🔒</div>
+                    </div>
+                @endcan
 
                 <!-- Tarjetas de Ingreso -->
+                @can('tarjetas.ver')
                 <a href="{{ route('solicitudTarjeta.index') }}" class="card-link">
                     <div class="card">
                         <div class="card-icon icon-tarjetas"></div>
@@ -234,6 +244,14 @@
                         <div class="card-arrow">→</div>
                     </div>
                 </a>
+                @else
+                    <div class="card disabled-link">
+                        <div class="card-icon icon-tarjetas"></div>
+                        <div class="card-body">TARJETAS DE INGRESO</div>
+                        <div class="card-description">Administra las tarjetas de acceso y permisos de entrada a la facultad</div>
+                        <div class="disabled-lock">🔒</div>
+                    </div>
+                @endcan
 
                 <!-- Tickets (con permiso) -->
                 @can('tickets.ver')
@@ -247,7 +265,7 @@
                 </a>
                 @endcan
 
-                <!-- Salida de Guarnición (con permiso) -->
+                <!-- Salida de Guarnición -->
                 @can('salida-guarnicion.ver')
                 <a href="{{ route('salida-guarnicion.index') }}" class="card-link">
                     <div class="card">
@@ -257,6 +275,13 @@
                         <div class="card-arrow">→</div>
                     </div>
                 </a>
+                @else
+                    <div class="card disabled-link">
+                        <div class="card-icon icon-salida"></div>
+                        <div class="card-body">SALIDA DE GUARNICIÓN</div>
+                        <div class="card-description">Procesa las solicitudes de salida de guarnición del personal militar</div>
+                        <div class="disabled-lock">🔒</div>
+                    </div>
                 @endcan
 
                 <!-- Sistema de Efectos (solo para Administrador Efectos) -->

@@ -230,7 +230,11 @@ function rechazarSolicitud(id) {
 
                             </div>
                             <div class="col-md-4 mb-3">
-                                <p><strong>Curso:</strong> {{ $salida->curso_texto }}</p>
+                                @if($salida->persona->cursante)
+                                    <p><strong>Curso:</strong> {{ $salida->curso_texto }}</p>
+                                @else
+                                    <p><strong>Departamento:</strong> {{ $salida->persona->departamento->descripcion }}</p>
+                                @endif
 
                                 <p><strong>Teléfono:</strong> {{ $salida->telefono }}</p>
                             </div>
