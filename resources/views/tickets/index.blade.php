@@ -73,8 +73,8 @@
                             <div class="card-body">
                               <div class="tab-content" id="custom-tabs-one-tabContent">
                                 <div class="tab-pane fade active show" id="custom-tabs-one-home" role="tabpanel" aria-labelledby="custom-tabs-one-home-tab">
-                                    <div class="">
-                                        <table id="tablaActivos" class="table table-striped table-bordered table-hover tablaIndex">
+                                    <div class="table-responsive">
+                                        <table id="tablaActivos" class="table table-striped table-bordered table-hover tablaIndex dt-responsive nowrap">
                                             <thead class="table-dark">
                                                 <tr>
                                                     <th>Nro</th>
@@ -213,32 +213,30 @@
                                     </div>
                                 </div>
                                 <div class="tab-pane fade" id="custom-tabs-one-profile" role="tabpanel" aria-labelledby="custom-tabs-one-profile-tab">
-                                    <div class="">
-                                        {{-- Tabla de Tickets Cerrados --}}
-
-                                    <table id="tablaCerrados" class="table table-striped table-bordered table-hover tablaIndex">
-                                        <thead class="table-dark">
-                                            <tr>
-                                                <th>Nro</th>
-                                                <th>Usuario</th>
-                                                <th>Título</th>
-                                                <th>Categoría</th>
-                                                <th>Prioridad</th>
-                                                <th>Estado</th>
-                                                <th>Fecha</th>
-                                                <th>Acciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($tickets->whereIn('estado', [3, 4]) as $ticket)
-                                            <tr class="text-sm text-nowrap py-1" data-id="{{ $ticket->id }}">
-                                                    <td>{{ $ticket->id }}</td>
-                                                    <td>{{ $ticket->usuario->name }}</td>
-                                                    <td  class="texto-limitado">{{ $ticket->titulo }}</td>
-                                                    <td>{{ $ticket->tipo_nombre }}</td>
-                                                    <td>{{$ticket->prioridad_nombre}}</td>
-                                                    <td class="estado-texto">{{$ticket->estado_nombre}}</td>
-                                                    <td>{{ $ticket->created_at->format('d/m/Y H:i') }}</td>
+                                    <div class="table-responsive">
+                                        <table id="tablaCerrados" class="table table-striped table-bordered table-hover tablaIndex dt-responsive nowrap">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th>Nro</th>
+                                                    <th>Usuario</th>
+                                                    <th>Título</th>
+                                                    <th>Categoría</th>
+                                                    <th>Prioridad</th>
+                                                    <th>Estado</th>
+                                                    <th>Fecha</th>
+                                                    <th>Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($tickets->whereIn('estado', [3, 4]) as $ticket)
+                                                <tr class="text-sm text-nowrap py-1" data-id="{{ $ticket->id }}">
+                                                        <td>{{ $ticket->id }}</td>
+                                                        <td>{{ $ticket->usuario->name }}</td>
+                                                        <td  class="texto-limitado">{{ $ticket->titulo }}</td>
+                                                        <td>{{ $ticket->tipo_nombre }}</td>
+                                                        <td>{{$ticket->prioridad_nombre}}</td>
+                                                        <td class="estado-texto">{{$ticket->estado_nombre}}</td>
+                                                        <td>{{ $ticket->created_at->format('d/m/Y H:i') }}</td>
                                                        {{--  @if ($ticket->adjunto)
                                                             <a href="{{ asset('storage/tickets/' . $ticket->adjunto) }}" target="_blank">Ver Adjunto</a>
                                                         @else
@@ -413,20 +411,94 @@
 
 {{-- Scripts --}}
 @section('js')
-    {{-- FontAwesome (iconos) ya lo trae AdminLTE --}}
-
-    {{-- DataTables --}}
-    <!-- Bootstrap Bundle con Popper -->
+    {{-- Bootstrap Bundle con Popper --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="{{ asset('js/datatables.min.js') }}"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
 
     <script>
         // Mostrar/Ocultar con animación
         const CSRF_TOKEN = '{{ csrf_token() }}';
 
         $(document).ready(function() {
+            // Variables para almacenar las instancias de las tablas
+            let tablaActivos;
+            let tablaCerrados;
+
+            // Configuración común para ambas tablas
+            const configTabla = {
+                "scrollX": true,
+                "autoWidth": false,
+                "ordering": false,
+                "order": [[0, "desc"]],
+                "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
+                "responsive": false,
+                "columnDefs": [
+                    { "width": "auto", "targets": 0 },  // Nro - ajuste automático
+                    { "width": "150px", "targets": 1 }, // Usuario
+                    { "width": "200px", "targets": 2 }, // Título
+                    { "width": "120px", "targets": 3 }, // Categoría
+                    { "width": "100px", "targets": 4 }, // Prioridad
+                    { "width": "100px", "targets": 5 }, // Estado
+                    { "width": "120px", "targets": 6 }, // Fecha
+                    { "width": "200px", "targets": 7 }  // Acciones
+                ],
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json",
+                    "lengthMenu": "Mostrar _MENU_ registros",
+                    "zeroRecords": "No se encontraron resultados",
+                    "info": "Mostrando registros del _START_ al _END_ de un total de _TOTAL_ registros",
+                    "infoEmpty": "Mostrando registros del 0 al 0 de un total de 0 registros",
+                    "infoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "search": "Buscar:",
+                    "paginate": {
+                        "first": "Primero",
+                        "last": "Último",
+                        "next": "Siguiente",
+                        "previous": "Anterior"
+                    }
+                }
+            };
+
+            // Inicializar las tablas
+            tablaActivos = $('#tablaActivos').DataTable(configTabla);
+            tablaCerrados = $('#tablaCerrados').DataTable(configTabla);
+
+            // Función para ajustar las tablas
+            function ajustarTablas() {
+                setTimeout(function() {
+                    tablaActivos.columns.adjust();
+                    tablaCerrados.columns.adjust();
+                }, 200);
+            }
+
+            // Evento para cuando se muestra una pestaña
+            $('a[data-toggle="pill"]').on('shown.bs.tab', function (event) {
+                ajustarTablas();
+            });
+
+            // También ajustar cuando la tabla se hace visible por primera vez
+            document.getElementById('btnMostrarTickets').addEventListener('click', function() {
+                var tabla = document.getElementById('tablaTickets');
+                tabla.classList.toggle('show');
+
+                if (tabla.classList.contains('show')) {
+                    this.innerHTML = '<i class="fas fa-times-circle"></i> Ocultar Tickets';
+                    ajustarTablas();
+                } else {
+                    this.innerHTML = '<i class="fas fa-ticket-alt"></i> Mis Tickets';
+                }
+            });
+
+            // Ajustar las tablas cuando la ventana cambie de tamaño
+            $(window).on('resize', ajustarTablas);
+
+            // Ajuste inicial
+            ajustarTablas();
+
             // Inicializar los modales de Bootstrap
             var myModal = new bootstrap.Modal(document.getElementById('historialModal'));
 
@@ -434,17 +506,6 @@
             $(document).on('click', '[data-bs-target="#historialModal"]', function(e) {
                 e.preventDefault();
                 myModal.show();
-            });
-
-            document.getElementById('btnMostrarTickets').addEventListener('click', function() {
-                var tabla = document.getElementById('tablaTickets');
-                tabla.classList.toggle('show');
-
-                if (tabla.classList.contains('show')) {
-                    this.innerHTML = '<i class="fas fa-times-circle"></i> Ocultar Tickets';
-                } else {
-                    this.innerHTML = '<i class="fas fa-ticket-alt"></i> Mis Tickets';
-                }
             });
         });
 
@@ -530,23 +591,6 @@
                 });
             });
         });
-
-        var $j = jQuery.noConflict();
-        $j(document).ready(function() {
-            $j('.tablaIndex').DataTable({
-                "paging": true,
-                "lengthChange": true,
-                "searching": true,
-                "ordering": true,
-                "info": true,
-                "autoWidth": false,
-                "responsive": true,
-                "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
-
-                "order": [[0, "desc"]]
-            });
-        });
-
     </script>
 
 @endsection
@@ -554,6 +598,70 @@
 {{-- DataTables CSS --}}
 @section('css')
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+    <style>
+        .table-responsive {
+            width: 100%;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .texto-limitado {
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Estilos específicos para los encabezados y celdas */
+        .table th, .table td {
+            white-space: nowrap;
+            min-width: 100px; /* Ancho mínimo base */
+            padding: 8px;
+            vertical-align: middle;
+        }
+
+        /* La primera columna (Nro) se ajusta al contenido */
+        .table th:first-child,
+        .table td:first-child {
+            width: auto !important;
+            min-width: auto !important;
+            white-space: nowrap;
+        }
+
+        /* Anchos específicos para las demás columnas (th y td) */
+        .table th:nth-child(2), .table td:nth-child(2) { min-width: 100px; width: 150px; } /* Usuario */
+        .table th:nth-child(3), .table td:nth-child(3) { min-width: 200px; width: 200px; } /* Título */
+        .table th:nth-child(4), .table td:nth-child(4) { min-width: 80px; width: 120px; } /* Categoría */
+        .table th:nth-child(5), .table td:nth-child(5) { min-width: 80px; width: 100px; } /* Prioridad */
+        .table th:nth-child(6), .table td:nth-child(6) { min-width: 70px; width: 100px; } /* Estado */
+        .table th:nth-child(7), .table td:nth-child(7) { min-width: 100px; width: 120px; } /* Fecha */
+        .table th:nth-child(8), .table td:nth-child(8) { min-width: 180px; width: 200px; } /* Acciones */
+
+        @media screen and (max-width: 768px) {
+            .dataTables_wrapper {
+                overflow-x: auto;
+            }
+
+            .table {
+                width: 100% !important;
+            }
+
+            .texto-limitado {
+                max-width: 100px;
+            }
+        }
+
+        /* Asegurar consistencia en el diseño de ambas tablas */
+        #tablaActivos, #tablaCerrados {
+            width: 100% !important;
+        }
+
+        .dataTables_wrapper {
+            width: 100%;
+        }
+    </style>
 @endsection
 
 @endsection
