@@ -15,7 +15,7 @@
             <div class="mx-3">
                 <img src="{{ asset('imagenes/Escudo FIE + EJERCITO.png') }}" alt="Escudo FIE" style="height: 50px; width: auto;">
             </div>
-            <div class="text-start">
+            <div class="text-start d-none d-md-block">
                 <h5 class="mb-0" style="color: #081E4B; font-weight: 600;">FACULTAD DE INGENIERIA DEL EJERCITO</h5>
                 <p class="mb-0" style="color: #3E3A42; font-size: 0.9rem;">Universidad de la Defensa Nacional</p>
             </div>
