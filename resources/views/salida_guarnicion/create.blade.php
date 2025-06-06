@@ -1,9 +1,12 @@
 @extends('adminlte::page')
 
 @section('title', 'Solicitud de Salida de Guarnición')
+@section('plugins.Moment', true)
 @push('css')
 <link rel="stylesheet" href="{{ asset('css/datatables.min.css') }}">
 <link rel="stylesheet" href="{{ asset('css/estilo.css') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
 <style>
     /* Colores principales */
     :root {
@@ -58,7 +61,7 @@
     .form-control, .form-select {
         border: 1px solid #A59F97;
         border-radius: 8px;
-        padding: 0.75rem;
+        /* padding: 0.75rem; */
     }
 
     .form-control:focus, .form-select:focus {
@@ -326,13 +329,13 @@
                                 <label for="motivo_id" class="form-label fw-bold">
                                     Motivo <span class="text-danger">*</span>
                                 </label>
-                                <select name="motivo" id="motivo" class="form-control" required>
+                                <select name="motivo" id="motivo" class="form-control"required>
                                     <option value="">Seleccione</option>
                                     @php
                                     $motivos = [
                                         1 => 'Visita Familiar',
                                         2 => 'Turismo',
-                                        3 => 'Motivos Personals',
+                                        3 => 'Motivos Personales',
                                         4 => 'Otro'
                                     ];
                                     @endphp
@@ -351,21 +354,31 @@
                         </div>
 
                         <div class="row">
-                            <!-- Fechas -->
+                            <!-- Fechas con Horarios -->
                             <div class="col-md-6 mb-4">
                                 <label for="fecha_desde" class="form-label fw-bold">
-                                    Fecha Desde <span class="text-danger">*</span>
+                                    Fecha y Hora Desde <span class="text-danger">*</span>
                                 </label>
-                                <input type="date" name="fecha_desde" id="fecha_desde" class="form-control"
-                                       value="{{ old('fecha_desde') }}" required min="{{ date('Y-m-d') }}">
+                                <input type="text"
+                                       name="fecha_desde"
+                                       id="fecha_desde"
+                                       class="form-control flatpickr"
+                                       value="{{ old('fecha_desde') }}"
+                                       required
+                                       placeholder="Seleccione fecha y hora">
                             </div>
 
                             <div class="col-md-6 mb-4">
                                 <label for="fecha_hasta" class="form-label fw-bold">
-                                    Fecha Hasta <span class="text-danger">*</span>
+                                    Fecha y Hora Hasta <span class="text-danger">*</span>
                                 </label>
-                                <input type="date" name="fecha_hasta" id="fecha_hasta" class="form-control"
-                                       value="{{ old('fecha_hasta') }}" required>
+                                <input type="text"
+                                       name="fecha_hasta"
+                                       id="fecha_hasta"
+                                       class="form-control flatpickr"
+                                       value="{{ old('fecha_hasta') }}"
+                                       required
+                                       placeholder="Seleccione fecha y hora">
                             </div>
                         </div>
 
@@ -410,79 +423,109 @@
     </div>
 </div>
 @stop
-@push('scripts')
+@section('js')
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const personaSelect = document.getElementById('persona_id');
-    const apellidoInput = document.getElementById('apellido_display');
-    const nombreInput = document.getElementById('nombre_display');
-    const fechaDesde = document.getElementById('fecha_desde');
-    const fechaHasta = document.getElementById('fecha_hasta');
+    document.addEventListener('DOMContentLoaded', function() {
+        // Configuración base de Flatpickr
+        flatpickr.localize(flatpickr.l10ns.es);
 
-    // Actualizar campos cuando se selecciona una persona
-    personaSelect.addEventListener('change', function() {
-        const selectedOption = this.options[this.selectedIndex];
-        if (selectedOption.value) {
-            const fullText = selectedOption.text;
-            // Extraer apellido y nombre del texto seleccionado
-            const parts = fullText.split(' ');
-            if (parts.length >= 3) {
-                // Formato: "Grado APELLIDO, Nombre"
-                const apellidoParts = [];
-                const nombreParts = [];
-                let foundComma = false;
-
-                for (let i = 1; i < parts.length; i++) {
-                    if (parts[i].includes(',')) {
-                        apellidoParts.push(parts[i].replace(',', ''));
-                        foundComma = true;
-                    } else if (!foundComma) {
-                        apellidoParts.push(parts[i]);
-                    } else {
-                        nombreParts.push(parts[i]);
+        // Inicializar Flatpickr para fecha desde
+        const fpDesde = flatpickr("#fecha_desde", {
+            enableTime: true,
+            dateFormat: "Y-m-d H:i",
+            minDate: "today",
+            time_24hr: true,
+            minuteIncrement: 1,
+            defaultHour: 0,
+            defaultMinute: 0,
+            onChange: function(selectedDates, dateStr) {
+                if(fpHasta) {
+                    fpHasta.set('minDate', dateStr);
+                    if (fpHasta.selectedDates[0] && fpHasta.selectedDates[0] < selectedDates[0]) {
+                        fpHasta.setDate(dateStr);
                     }
                 }
-
-                apellidoInput.value = apellidoParts.join(' ').toUpperCase();
-                nombreInput.value = nombreParts.join(' ');
             }
-        } else {
-            apellidoInput.value = '';
-            nombreInput.value = '';
-        }
+        });
+
+        // Inicializar Flatpickr para fecha hasta
+        const fpHasta = flatpickr("#fecha_hasta", {
+            enableTime: true,
+            dateFormat: "Y-m-d H:i",
+            time_24hr: true,
+            minuteIncrement: 1,
+            defaultHour: 0,
+            defaultMinute: 0,
+            onChange: function(selectedDates, dateStr) {
+                if (fpDesde && fpDesde.selectedDates[0] && selectedDates[0] < fpDesde.selectedDates[0]) {
+                    alert('La fecha hasta debe ser igual o posterior a la fecha desde');
+                    this.clear();
+                }
+            }
+        });
+
+        // Resto del código JavaScript existente
+        const personaSelect = document.getElementById('persona_id');
+        const apellidoInput = document.getElementById('apellido_display');
+        const nombreInput = document.getElementById('nombre_display');
+
+        // Actualizar campos cuando se selecciona una persona
+        personaSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption.value) {
+                const fullText = selectedOption.text;
+                // Extraer apellido y nombre del texto seleccionado
+                const parts = fullText.split(' ');
+                if (parts.length >= 3) {
+                    // Formato: "Grado APELLIDO, Nombre"
+                    const apellidoParts = [];
+                    const nombreParts = [];
+                    let foundComma = false;
+
+                    for (let i = 1; i < parts.length; i++) {
+                        if (parts[i].includes(',')) {
+                            apellidoParts.push(parts[i].replace(',', ''));
+                            foundComma = true;
+                        } else if (!foundComma) {
+                            apellidoParts.push(parts[i]);
+                        } else {
+                            nombreParts.push(parts[i]);
+                        }
+                    }
+
+                    apellidoInput.value = apellidoParts.join(' ').toUpperCase();
+                    nombreInput.value = nombreParts.join(' ');
+                }
+            } else {
+                apellidoInput.value = '';
+                nombreInput.value = '';
+            }
+        });
+
+        // Contador de caracteres para observaciones
+        const observaciones = document.getElementById('observaciones');
+        const maxLength = 1000;
+
+        observaciones.addEventListener('input', function() {
+            const remaining = maxLength - this.value.length;
+            const helpText = this.nextElementSibling;
+            helpText.textContent = `${remaining} caracteres restantes`;
+
+            if (remaining < 50) {
+                helpText.style.color = '#dc3545';
+            } else {
+                helpText.style.color = '#6c757d';
+            }
+        });
     });
+</script>
+@endsection
 
-    // Validar que fecha hasta sea mayor o igual a fecha desde
-    fechaDesde.addEventListener('change', function() {
-        fechaHasta.min = this.value;
-        if (fechaHasta.value && fechaHasta.value < this.value) {
-            fechaHasta.value = this.value;
-        }
-    });
-
-    fechaHasta.addEventListener('change', function() {
-        if (fechaDesde.value && this.value < fechaDesde.value) {
-            alert('La fecha hasta debe ser igual o posterior a la fecha desde');
-            this.value = fechaDesde.value;
-        }
-    });
-
-    // Contador de caracteres para observaciones
-    const observaciones = document.getElementById('observaciones');
-    const maxLength = 1000;
-
-    observaciones.addEventListener('input', function() {
-        const remaining = maxLength - this.value.length;
-        const helpText = this.nextElementSibling;
-        helpText.textContent = `${remaining} caracteres restantes`;
-
-        if (remaining < 50) {
-            helpText.style.color = '#dc3545';
-        } else {
-            helpText.style.color = '#6c757d';
-        }
-    });
-});
+@push('scripts')
+<script>
+    // Cualquier script adicional que necesites
 </script>
 @endpush
 

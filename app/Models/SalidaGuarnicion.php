@@ -25,8 +25,8 @@ class SalidaGuarnicion extends Model
     ];
 
     protected $casts = [
-        'fecha_desde' => 'date',
-        'fecha_hasta' => 'date',
+        'fecha_desde' => 'datetime',
+        'fecha_hasta' => 'datetime',
     ];
 
     // Relaciones

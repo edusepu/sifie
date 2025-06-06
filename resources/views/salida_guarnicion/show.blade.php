@@ -253,10 +253,10 @@ function rechazarSolicitud(id) {
                                 <p><strong>Lugar:</strong> {{ $salida->lugar }}</p>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <p><strong>Fecha Desde:</strong> {{ $salida->fecha_desde->format('d/m/Y') }}</p>
+                                <p><strong>Fecha Desde:</strong> {{ $salida->fecha_desde->format('d/m/Y H:i') }}hs.</p>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <p><strong>Fecha Hasta:</strong> {{ $salida->fecha_hasta->format('d/m/Y') }}</p>
+                                <p><strong>Fecha Hasta:</strong> {{ $salida->fecha_hasta->isoFormat('DD/MM/YYYY HH:mm') }}hs.</p>
                             </div>
                             <div class="col-md-12 mb-3">
                                 <p><strong>Motivo:</strong>
