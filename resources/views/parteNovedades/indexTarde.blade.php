@@ -80,104 +80,28 @@
 
     <div class="card shadow mb-4">
         <div class="card-header">
-            <div class="row">
-                <div class="col-1 col-lg-2">
+            <div class="row mx-2">
+                <div class="col-12 col-md-2 mb-2">
+                    <div class="text-left">
+                        @can('novedades.imprimir')
+                        <a class="btn btn-dark" href="{{ route('parte-novedades.index', ['fecha'=>$soloFecha]) }}" > <i class="fa fa-arrow-left"> </i> Volver</a>
+                        @endcan
+                    </div>
                 </div>
-                <div class="col-8 col-lg-8">
-                    {{-- <div class="card-group">
-                        <div class="card">
-                            <div class="card-header">
-                                Oficiales
-                              </div>
-                              <ul class="list-group list-group-flush">
-                                <li class="list-group-item">Fuerza Efectiva:  {{ $data->filter(function ($item) {
-                                    return $item->escalafon == 1 ;
-                                })->count();}}</li>
-                                <li class="list-group-item">Presentes: {{$data->filter(function ($item) {
-                                    return $item->escalafon == 1 && $item->presente == 1;
-                                })->count();}} </li>
-                                <li class="list-group-item">Ausentes: {{$data->filter(function ($item) {
-                                    return $item->escalafon == 1 && $item->presente == 2;
-                                })->count();}}</li>
-                              </ul>
-                        </div>
-                        <div class="card">
-                            <div class="card-header">
-                                Suboficiales
-                              </div>
-                              <ul class="list-group list-group-flush">
-                                <li class="list-group-item">Fuerza Efectiva:  {{ $data->filter(function ($item) {
-                                    return $item->escalafon == 2 ;
-                                })->count();}}</li>
-                                <li class="list-group-item">Presentes: {{$data->filter(function ($item) {
-                                    return $item->escalafon == 2 && $item->presente == 1;
-                                })->count();}} </li>
-                                <li class="list-group-item">Ausentes: {{$data->filter(function ($item) {
-                                    return $item->escalafon == 2 && $item->presente == 2;
-                                })->count();}}</li>
-                              </ul>
-                        </div>
-                        <div class="card">
-                            <div class="card-header">
-                                Soldados Voluntarios
-                              </div>
-                              <ul class="list-group list-group-flush">
-                                <li class="list-group-item">Fuerza Efectiva:  {{ $data->filter(function ($item) {
-                                    return $item->escalafon == 3 ;
-                                })->count();}}</li>
-                                <li class="list-group-item">Presentes: {{$data->filter(function ($item) {
-                                    return $item->escalafon == 3 && $item->presente == 1;
-                                })->count();}} </li>
-                                <li class="list-group-item">Ausentes: {{$data->filter(function ($item) {
-                                    return $item->escalafon == 3 && $item->presente == 2;
-                                })->count();}}</li>
-                              </ul>
-                        </div>
-                        <div class="card">
-                            <div class="card-header">
-                                Civiles
-                              </div>
-                              <ul class="list-group list-group-flush">
-                                <li class="list-group-item">Fuerza Efectiva:  {{ $data->filter(function ($item) {
-                                    return $item->escalafon == null ;
-                                })->count();}}</li>
-                                <li class="list-group-item">Presentes: {{$data->filter(function ($item) {
-                                    return $item->escalafon == null && $item->presente == 1;
-                                })->count();}} </li>
-                                <li class="list-group-item">Ausentes: {{$data->filter(function ($item) {
-                                    return $item->escalafon == null && $item->presente == 2;
-                                })->count();}}</li>
-                              </ul>
-                        </div>
-                      </div> --}}
-                </div>
-                <div class="col-1 col-lg-2">
+                <div class="col-12 col-md-8">
+                    {{-- Resumen de personal aquí si se necesita --}}
                 </div>
             </div>
         </div>
 
         <div class="card-body">
             <div class="row">
-                <div class="col-1 col-lg-1">
-
-                </div>
-                <div class="col-6 col-lg-10">
-                    <table class="table table-striped tablaIndex">
-                        <thead class="text-sm">
-                            <div class="row">
-                                {{-- <div class="col-12 text-right">
-                                    <a class="btn btn-info btn-sm" href="{{ route('parteNovedades.confeccionarPDFParcial', ['fecha' => $soloFecha, 'departamento' => $departamento]) }}" target="_blank"><i class="fa fa-file"></i> DESCARGAR PARTE DE NOVEDADES</a>
-                                </div> --}}
-                            </div>
-{{--  //cambio --}}
-                            <div class="text-left">
-                               {{--  @can('novedades.imprimir')
-                                <a class="btn btn-dark" href="{{ route('parte-novedades.index', ['fecha'=>$soloFecha]) }}" > <i class="fa fa-arrow-left"> </i> Volver</a>
-                                @endcan --}}
-                            </div>
-                            <label class="table-caption">Estado: @if($parte->estado == 1) Sin Confeccionar @else Elevado @endif </label>
-                            <div class="text-right">
-                                <h5>Parte del día: {{ \Carbon\Carbon::parse($soloFecha)->format('d-m-Y') }}</h5>
+                <div class="col-12">
+                    <div class="mb-3">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+                            <label class="table-caption mb-2 mb-md-0">Estado: @if($parte->estado == 1) Sin Confeccionar @else Elevado @endif </label>
+                            <h5 class="mb-2 mb-md-0">Parte del día: {{ \Carbon\Carbon::parse($soloFecha)->format('d-m-Y') }}</h5>
+                            <div>
                                 @can('novedades.cargar')
                                     @if($parte->estado == 1)
                                     <form id="updateEstadoForm" action="{{ route('parte-novedades.update-estado-tarde', $parte->id) }}" method="POST">
@@ -187,23 +111,27 @@
                                     @endif
                                 @endcan
                             </div>
-                            <tr class="text-right">
-                                <th class="">{{ __('Nro') }}</th>
-                                <th class="">{{ __('Grado') }}</th>
-                                <th style="display: none">{{ __('Escalafon') }}</th>
-                                <th class="">{{ __('Nombre y Apellido') }}</th>
-                                <th class="text-center">{{ __('Departamento') }}</th>
-                                <th class="text-center">{{ __('Estado') }}</th>
-                                <th class="text-center">{{ __('Novedad') }}</th>
-                                <th class="">Certificado</th>
-                                <th class=""></th>
-                               
-                            </tr>
-                        </thead>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped table-sm tablaIndex">
+                            <thead class="text-sm">
+                                <tr>
+                                    <th class="text-center align-middle">{{ __('Nro') }}</th>
+                                    <th class="text-center align-middle">{{ __('Grado') }}</th>
+                                    <th style="display: none">{{ __('Escalafon') }}</th>
+                                    <th class="text-left align-middle">{{ __('Nombre y Apellido') }}</th>
+                                    <th class="text-center align-middle">{{ __('Departamento') }}</th>
+                                    <th class="text-center align-middle">{{ __('Estado') }}</th>
+                                    <th class="text-center align-middle">{{ __('Novedad') }}</th>
+                                    <th class="text-center align-middle">Certificado</th>
+                                    <th class="text-center align-middle">Acciones</th>
+                                </tr>
+                            </thead>
                             <tbody class="text-sm">
                                 @foreach ($data->detalle as $datos)
-                               
-                                <tr id="fila-{{ $datos->id }}" class="small-row">                                   
+                                <tr id="fila-{{ $datos->id }}" class="small-row">
                                     <td @if ($datos->turno_tarde == 1) style="opacity: 0.5; pointer-events: none;" @endif>{{ $loop->iteration }}</td>
                                     <td @if ($datos->turno_tarde == 1) style="opacity: 0.5; pointer-events: none;" @endif>{{$datos->persona->grado ? $datos->persona->grado->abreviatura : '' }} </td>
                                     <td style="display:none">{{$datos->escalafon}}</td>
@@ -220,8 +148,8 @@
                                                 <span style="font-size: 0.8rem; color: #eeeeee;" class="badge badge-danger p-2">Ausente</span>
                                             @endif
                                         </td>
-                                    @endif                                 
-                                   
+                                    @endif
+
                                     <td @if ($datos->turno_tarde == 1) style="opacity: 0.5; pointer-events: none;" @endif class="text-center">
                                         {{$datos->novedad}}
                                     </td>
@@ -232,7 +160,7 @@
                                         foreach ($extensions as $extension) {
                                             if (file_exists(public_path('storage/certificadosTarde/' . $datos->id . '.' . $extension))) {
                                                 $fileExists = true;
-                                                $filePath = 'storage/certificadosTarde/' . $datos->id . '.' . $extension;                                               
+                                                $filePath = 'storage/certificadosTarde/' . $datos->id . '.' . $extension;
                                                 break;
                                             }
                                         }
@@ -251,17 +179,17 @@
                                               @if($parte->estado == 1)
                                                 <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('parteNovedades.showTarde',['id' => $datos->parte_id, 'persona_id' => $datos->persona_id]) }}">Editar</a>
                                             @endif
-                                           
+
                                         @endcan
                                     </td>
-                                    
+
                                 </tr>
                                 @endforeach
                             </tbody>
-                    </table>
+                        </table>
+                    </div>
                 </div>
-                <div class="col-1 col-lg-1">
-                </div>
+            </div>
         </div>
         <input type="hidden" id="parteId" value="{{ $parteId }}">
     </div>
@@ -303,8 +231,8 @@
                     }
                 });
             });
-        });       
-        
+        });
+
     </script>
 
     <script>

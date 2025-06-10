@@ -71,48 +71,43 @@
 
     <div class="card shadow mb-4">
         <div class="card-header">
-            <div class="row">
-
+            <div class="row mx-2">
+                <div class="col-12 text-left mb-2">
+                    @can('novedades.imprimir')
+                    <a class="btn btn-dark" href="{{ route('parte-novedades-cursantes.index') }}" > <i class="fa fa-arrow-left"> </i> Volver</a>
+                    @endcan
+                </div>
             </div>
         </div>
 
-        <div class="card-body">
-            <div class="row">
-                {{-- <div class="col-1 col-lg-2">
-
-                </div> --}}
-                <div class="col-12 col-lg-12">
-                    <table class="table table-striped ">
-                        <thead class="text-sm">
-                            <div class="text-left">
-                                @can('novedades.imprimir')
-                                <a class="btn btn-dark" href="{{ route('parte-novedades-cursantes.index') }}" > <i class="fa fa-arrow-left"> </i> Volver</a>
-                                @endcan
-                            </div>
-                            <label class="table-caption">Estado: @if($parte->estado == 1) Sin Confeccionar @else Elevado @endif </label>
-                            <div class="text-right">
-                                @can('novedadescursantes.cargar')
-                                    @if($parte->estado == 1)
-                                    <form id="updateEstadoForm" action="{{ route('parte-novedades-cursantes.update-estado', $parteId) }}" method="POST">
-                                        @csrf
-                                        <button type="button" id="elevar" class="btn btn-primary me-2 ms-2">Elevar Parte</button>
-                                    </form>
-                                    @endif
-                                @endcan
-                            </div>
-                            <tr class="text-right">
-                                <th class="">{{ __('Nro') }}</th>
-                              {{--   <th class="">{{ __('Grado') }}</th> --}}
-                                <th style="display: none">{{ __('Escalafon') }}</th>
-                                <th class="text-left">{{ __('Cursante') }}</th>
-                                <th class="text-center">{{ __('Estado') }}</th>
-                                @can('novedadescursantes.gestionar')
-                                    <th class="text-center">{{ __('Novedad') }}</th>
-                                @endcan
-                                <th class="text-left">Acción</th>
-
-                            </tr>
-                        </thead>
+        <div class="card-body px-0">
+            <div class="row mx-2">
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-sm">
+                            <thead class="text-sm">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <label class="table-caption mb-0">Estado: @if($parte->estado == 1) Sin Confeccionar @else Elevado @endif </label>
+                                    @can('novedadescursantes.cargar')
+                                        @if($parte->estado == 1)
+                                        <form id="updateEstadoForm" action="{{ route('parte-novedades-cursantes.update-estado', $parteId) }}" method="POST">
+                                            @csrf
+                                            <button type="button" id="elevar" class="btn btn-primary">Elevar Parte</button>
+                                        </form>
+                                        @endif
+                                    @endcan
+                                </div>
+                                <tr>
+                                    <th class="">{{ __('Nro') }}</th>
+                                    <th style="display: none">{{ __('Escalafon') }}</th>
+                                    <th class="text-left">{{ __('Cursante') }}</th>
+                                    <th class="text-center">{{ __('Estado') }}</th>
+                                    @can('novedadescursantes.gestionar')
+                                        <th class="text-center">{{ __('Novedad') }}</th>
+                                    @endcan
+                                    <th class="text-left">Acción</th>
+                                </tr>
+                            </thead>
                             <tbody class="text-sm">
                                 @foreach ($data as $datos)
                                 <tr class="small-row">
@@ -153,10 +148,10 @@
                                     </tr>
                                 @endforeach
                             </tbody>
-                    </table>
+                        </table>
+                    </div>
                 </div>
-                {{-- <div class="col-1 col-lg-2">
-                </div> --}}
+            </div>
         </div>
     </div>
 
@@ -228,41 +223,19 @@
     <script>
         var $j = jQuery.noConflict();
         $j(document).ready(function() {
-        $j('.tablaIndex').DataTable({
-            "paging": false, // Deshabilitar el paginado
-            "searching": false, // Deshabilitar la búsqueda
-            "ordering": false, // Deshabilitar el ordenamiento
-            "info": false, // Deshabilitar la información
-            "order": [[0, 'asc']],
-
-
-        });
-        document.addEventListener('DOMContentLoaded', function() {
-            const form = document.getElementById('updateEstadoForm');
-            const button = document.getElementById('elevar');
-            console.log("hola");
-console.log(button);
-            button.addEventListener('click', function(event) {
-                event.preventDefault();
-                $('button[type="submit"]').html('Elevando...');
-                $('button[type="submit"]').attr('disabled', true);
-                Swal.fire({
-                    title: '¿Elevar Parte de Novedades?',
-                    text: 'Esta acción no se puede deshacer. ¿Desea continuar?',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonText: 'Sí, elevar',
-                    cancelButtonText: 'No, cancelar'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }else{
-                        $('button[type="submit"]').html('Elevar Parte');
-                        $('button[type="submit"]').attr('disabled', false);}
-                });
+            $j('.table').DataTable({
+                "paging": false,
+                "searching": false,
+                "ordering": false,
+                "info": false,
+                "responsive": true,
+                "autoWidth": false,
+                "scrollX": false,
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Spanish.json"
+                }
             });
         });
-    });
         $j(document).on('click', '.showModalNew', function () {
             var url = $(this).data('attr');
             $.get(url, function (data) {
