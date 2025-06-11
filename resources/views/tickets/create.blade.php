@@ -308,6 +308,7 @@
                         <select name="tipo" class="form-control" required>
                             <option value="1">Informática</option>
                             <option value="2">Mantenimiento</option>
+                            <option value="3">SIU</option>
                         </select>
                     </div>
                 </div>

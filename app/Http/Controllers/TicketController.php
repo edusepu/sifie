@@ -23,32 +23,41 @@ class TicketController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $tickets = Ticket::where('usuario_id', $user->id)
-            ->orderBy('id', 'DESC')
-            ->get();
+        $roles = $user->getRoleNames();
 
-        $roles = Auth::user()->getRoleNames();
-        if($roles->contains('Mantenimiento Tickets')){
-            $tickets = Ticket::where('tipo', 2)
-                //->where('usuario_id', $user->id)
-                ->orderBy('id', 'DESC')
-                ->get();
-        }
-        if($roles->contains('Soporte Tickets')){
-            $tickets = Ticket::where('tipo', 1)
-                //->where('usuario_id', $user->id)
-                ->orderBy('id', 'DESC')
-                ->get();
-        }
-        if($roles->contains('Administrador Tickets')){
-            $tickets = Ticket::orderBy('id', 'DESC')->get();
-        }
+        $query = Ticket::query()->orderBy('id', 'DESC');
 
+        // Si es administrador, puede ver todos los tickets
+        if ($roles->contains('Administrador Tickets')) {
+            $tickets = $query->get();
+        }
+        // Si tiene roles específicos de tickets
+        else {
+            $tiposPermitidos = [];
 
-       // dd($tickets);
+            if ($roles->contains('Soporte Tickets')) {
+                $tiposPermitidos[] = 1;
+            }
+            if ($roles->contains('Mantenimiento Tickets')) {
+                $tiposPermitidos[] = 2;
+            }
+            if ($roles->contains('SIU Tickets')) {
+                $tiposPermitidos[] = 3;
+            }
+
+            // Si tiene roles de soporte, muestra los tickets de esos tipos
+            if (!empty($tiposPermitidos)) {
+                $tickets = $query->where(function($q) use ($tiposPermitidos) {
+                    $q->whereIn('tipo', $tiposPermitidos);
+                })->get();
+            }
+            // Si no tiene roles especiales, solo ve sus propios tickets
+            else {
+                $tickets = $query->where('usuario_id', $user->id)->get();
+            }
+        }
 
         return view('tickets.index', compact('tickets'));
-
     }
 
     /**
@@ -58,7 +67,7 @@ class TicketController extends Controller
     {
         $grados = Grado::where('activo', 1)->get()->pluck("descripcion", "id");
         $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
-        $tipo = array(1=>'Informática', 2=>'Mantenimiento');
+        $tipo = array(1=>'Informática', 2=>'Mantenimiento', 3=>'SIU');
         return view('tickets.create', compact('grados', 'tipoPersonas', 'tipo'));
     }
 
@@ -70,7 +79,7 @@ class TicketController extends Controller
         $request->validate([
             'titulo' => 'required|string|max:255',
             'descripcion' => 'required|string',
-            'tipo' => 'required|in:1,2', // 1 = Informática, 2 = Mantenimiento
+            'tipo' => 'required|in:1,2,3', // 1 = Informática, 2 = Mantenimiento, 3 = SIU
             'prioridad' => 'required|integer|min:1|max:3',
             'imagenes.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
         ]);
@@ -117,7 +126,14 @@ class TicketController extends Controller
             DB::commit();
 
             // Enviar notificaciones (fuera de la transacción)
-            $rol = ($ticket->tipo == 1) ? 'Soporte Tickets' : 'Mantenimiento Tickets';
+            $rol = match($ticket->tipo) {
+                "1" => 'Soporte Tickets',
+                "2" => 'Mantenimiento Tickets',
+                "3" => 'SIU Tickets',
+                default => 'Soporte Tickets'
+            };
+
+
             $usuariosSoporte = User::role($rol)->get();
 
             foreach ($usuariosSoporte as $usuario) {
@@ -183,7 +199,6 @@ class TicketController extends Controller
             'fecha_creacion' => $actividad->created_at,
         ]);
     }
-//dd($colecciones);
     // IMPORTANTE: Verificar si es petición AJAX
     if (request()->ajax()) {
         return response()->json([
@@ -208,7 +223,7 @@ class TicketController extends Controller
             return "Resuelto";
         } elseif ($estadoNuevo == 4) {
             return "Cerrado";
-        } 
+        }
         return "No definido";
     }
 

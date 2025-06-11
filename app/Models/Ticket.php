@@ -45,6 +45,8 @@ class Ticket extends Model
                 return 'Informática';
             case 2:
                 return 'Mantenimiento';
+            case 3:
+                return 'SIU';
             default:
                 return 'Desconocido';
         }
