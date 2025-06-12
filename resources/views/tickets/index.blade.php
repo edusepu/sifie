@@ -24,6 +24,28 @@
     </div>
 </div>
 
+{{-- Modal de Comentarios --}}
+<div class="modal fade" id="comentariosModal" tabindex="-1" aria-labelledby="comentariosModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="comentariosModalLabel">Comentarios del Ticket</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="comentariosModalBody">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-12">
@@ -97,6 +119,7 @@
                                                         <td>{{$ticket->prioridad_nombre}}</td>
                                                         <td class="estado-texto">{{$ticket->estado_nombre}}</td>
                                                         <td>{{ $ticket->created_at->format('d/m/Y H:i') }}</td>
+
                                                         {{--  @if ($ticket->adjunto)
                                                                 <a href="{{ asset('storage/tickets/' . $ticket->adjunto) }}" target="_blank">Ver Adjunto</a>
                                                             @else
@@ -107,10 +130,13 @@
                                                                 <button class="btn btn-info btn-sm mx-1" data-bs-toggle="modal" data-bs-target="#ticketModal{{ $ticket->id }}">
                                                                 Ver
                                                             </button>
-                                                            <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#historialModal" onclick="cargarHistorial('{{ $ticket->id }}')">
+                                                            <button type="button" class="btn btn-warning btn-sm mx-1" data-bs-toggle="modal" data-bs-target="#historialModal" onclick="cargarHistorial('{{ $ticket->id }}')">
                                                                 Historial
                                                             </button>
-                                                            @can('tickets.cambiarEstado')
+                                                            <button type="button" class="btn btn-success btn-sm mx-1" data-bs-toggle="modal" data-bs-target="#comentariosModal" onclick="cargarComentarios('{{ $ticket->id }}')">
+                                                                Comentarios
+                                                            </button>
+                                                           {{--  @can('tickets.cambiarEstado')
                                                             <div class="dropdown">
                                                                 <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                                                     {{ $ticket->estado == 1 ? 'Abierto' : ($ticket->estado == 2 ? 'En Proceso' : 'Cerrado') }}
@@ -122,7 +148,7 @@
                                                                     <li><a class="dropdown-item" data-estado="4" href="#">Cerrado</a></li>
                                                                 </ul>
                                                             </div>
-                                                            @endcan
+                                                            @endcan --}}
                                                         </td>
                                                     </tr>
                                                     <!-- Modal -->
@@ -248,10 +274,14 @@
                                                             Ver
                                                         </button>
 
-                                                        <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#historialModal" onclick="cargarHistorial('{{ $ticket->id }}')">
+                                                        <button type="button" class="btn btn-warning btn-sm mx-1" data-bs-toggle="modal" data-bs-target="#historialModal" onclick="cargarHistorial('{{ $ticket->id }}')">
                                                             Historial
                                                         </button>
 
+                                                        <button type="button" class="btn btn-success btn-sm mx-1" data-bs-toggle="modal" data-bs-target="#comentariosModal" onclick="cargarComentarios('{{ $ticket->id }}')">
+                                                            Comentarios
+                                                        </button>
+{{--
                                                         @can('tickets.cambiarEstado')
                                                         <div class="dropdown mx-1">
                                                             <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -264,7 +294,7 @@
                                                                 <li><a class="dropdown-item" data-estado="4" href="#">Cerrado</a></li>
                                                             </ul>
                                                         </div>
-                                                        @endcan
+                                                        @endcan --}}
                                                     </td>
                                                 </tr>
                                                 <div class="modal fade" id="ticketModal{{ $ticket->id }}" tabindex="-1" aria-labelledby="ticketModalLabel{{ $ticket->id }}" aria-hidden="true">
@@ -500,62 +530,60 @@
             ajustarTablas();
 
             // Inicializar los modales de Bootstrap
-            var myModal = new bootstrap.Modal(document.getElementById('historialModal'));
+            var historialModal = new bootstrap.Modal(document.getElementById('historialModal'));
 
-            // Manejador para los botones de historial
-            $(document).on('click', '[data-bs-target="#historialModal"]', function(e) {
-                e.preventDefault();
-                myModal.show();
-            });
-        });
+            // Función para cargar el historial
+            function cargarHistorial(ticketId) {
+                console.log('=== DEBUG HISTORIAL ===');
+                console.log('Ticket ID recibido:', ticketId);
 
-        function cargarHistorial(ticketId) {
-            console.log('=== DEBUG HISTORIAL ===');
-            console.log('Ticket ID recibido:', ticketId);
+                const baseUrl = "{{ url('/') }}";
+                const url = `${baseUrl}/tickets/${ticketId}/historial`;
 
-            const baseUrl = "{{ url('/') }}";
-            const url = `${baseUrl}/tickets/${ticketId}/historial`;
+                console.log('URL base:', baseUrl);
+                console.log('URL completa:', url);
 
-            console.log('URL base:', baseUrl);
-            console.log('URL completa:', url);
-
-            // Mostrar spinner
-            document.getElementById('historialModalBody').innerHTML = `
-                <div class="text-center">
-                    <div class="spinner-border" role="status">
-                        <span class="visually-hidden">Cargando...</span>
-                    </div>
-                </div>
-            `;
-
-            fetch(url, {
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': CSRF_TOKEN
-                }
-            })
-            .then(response => {
-                console.log('Response status:', response.status);
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                return response.json();
-            })
-            .then(data => {
-                document.getElementById('historialModalBody').innerHTML = data.html;
-                document.getElementById('historialModalLabel').textContent = `Historial del Ticket #${data.ticket.id}`;
-            })
-            .catch(error => {
-                console.error('Error:', error);
+                // Mostrar spinner
                 document.getElementById('historialModalBody').innerHTML = `
-                    <div class="alert alert-danger">
-                        Error al cargar el historial: ${error.message}
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
                     </div>
                 `;
-            });
-        }
+
+                fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Datos recibidos:', data);
+                    document.getElementById('historialModalBody').innerHTML = data.html;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('historialModalBody').innerHTML = `
+                        <div class="alert alert-danger">
+                            Error al cargar el historial: ${error.message}
+                        </div>
+                    `;
+                });
+            }
+
+            // Exponer la función globalmente
+            window.cargarHistorial = cargarHistorial;
+        });
 
         $(document).ready(function () {
             $(document).on('click', '.cambiar-estado-dropdown .dropdown-item', function (e) {
@@ -591,6 +619,58 @@
                 });
             });
         });
+
+        // Función para cargar comentarios
+        function cargarComentarios(ticketId) {
+            console.log('=== DEBUG COMENTARIOS ===');
+            console.log('Ticket ID recibido:', ticketId);
+
+            const baseUrl = "{{ url('/') }}";
+            const url = `${baseUrl}/tickets/${ticketId}/comentarios`;
+
+            console.log('URL base:', baseUrl);
+            console.log('URL completa:', url);
+
+            // Mostrar spinner
+            document.getElementById('comentariosModalBody').innerHTML = `
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            `;
+
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                }
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Datos recibidos:', data);
+                document.getElementById('comentariosModalBody').innerHTML = data.html;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('comentariosModalBody').innerHTML = `
+                    <div class="alert alert-danger">
+                        Error al cargar los comentarios: ${error.message}
+                    </div>
+                `;
+            });
+        }
+
+        // Exponer la función globalmente
+        window.cargarComentarios = cargarComentarios;
     </script>
 
 @endsection

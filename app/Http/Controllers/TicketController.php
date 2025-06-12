@@ -183,36 +183,36 @@ class TicketController extends Controller
 
 
     public function showHistorial(string $id)
-{
-    $ticket = Ticket::findOrFail($id);
-    $actividades = Activity::where('subject_id', $id)->where('subject_type', Ticket::class)->get();
-    $colecciones = collect();
-    $solicitante = $ticket->nombre . ' ' . $ticket->apellido;
+    {
+        $ticket = Ticket::with('comentarios.usuario')->findOrFail($id);
+        $actividades = Activity::where('subject_id', $id)
+            ->where('subject_type', Ticket::class)
+            ->get();
 
-    foreach ($actividades as $actividad) {
-     //   dump($actividad);
-        $colecciones->push([
-            'usuario' => $actividad->causer->name ?? $solicitante,
-            'valor_actual_estado_id' => $actividad->properties['attributes']['estado'] ?? null,
-            'valor_anterior_estado_id' => $actividad->properties['old']['estado'] ?? null,
-            'accion' => $this->personalizarValor($actividad->properties['old']['estado'] ?? null, $actividad->properties['attributes']['estado'] ?? null),
-            'fecha_creacion' => $actividad->created_at,
-        ]);
-    }
-    // IMPORTANTE: Verificar si es petición AJAX
-    if (request()->ajax()) {
-        return response()->json([
-            'ticket' => $ticket,
-            'historial' => $colecciones,
-            'html' => view('tickets.historial-modal-content', compact('ticket', 'colecciones'))->render()
-        ]);
-    }
+        $colecciones = collect();
 
-    // Vista normal
-    $titulo = 'Historial del Ticket';
-    $vista = "tickets.showHistorial";
-    return view('tickets.showHistorial', compact('ticket', 'titulo', 'vista', 'id', 'colecciones'));
-}
+        foreach ($actividades as $actividad) {
+            $colecciones->push([
+                'usuario' => $actividad->causer->name ?? 'Sistema',
+                'valor_actual_estado_id' => $actividad->properties['attributes']['estado'] ?? null,
+                'valor_anterior_estado_id' => $actividad->properties['old']['estado'] ?? null,
+                'accion' => $this->personalizarValor(
+                    $actividad->properties['old']['estado'] ?? null,
+                    $actividad->properties['attributes']['estado'] ?? null
+                ),
+                'fecha_creacion' => $actividad->created_at,
+            ]);
+        }
+
+        if (request()->ajax()) {
+            return response()->json([
+                'ticket' => $ticket,
+                'html' => view('tickets.historial-modal-content', compact('ticket', 'colecciones'))->render()
+            ]);
+        }
+
+        return view('tickets.historial-modal-content', compact('ticket', 'colecciones'));
+    }
 
     private function personalizarValor($estadoAnterior, $estadoNuevo) {
         if ($estadoNuevo == 1) {
@@ -257,5 +257,19 @@ class TicketController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function showComentarios(string $id)
+    {
+        $ticket = Ticket::with('comentarios.usuario')->findOrFail($id);
+
+        if (request()->ajax()) {
+            return response()->json([
+                'ticket' => $ticket,
+                'html' => view('tickets.comentarios-modal', compact('ticket'))->render()
+            ]);
+        }
+
+        return view('tickets.comentarios-modal', compact('ticket'));
     }
 }

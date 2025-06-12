@@ -15,6 +15,7 @@ use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Role;
+use App\Http\Controllers\TicketComentarioController;
 
 /*
 |--------------------------------------------------------------------------
@@ -154,3 +155,4 @@ Route::group(['prefix' => 'salida-guarnicion', 'middleware' => ['auth']], functi
     Route::post('/{salidaGuarnicion}/aprobar', [SalidaGuarnicionController::class, 'aprobar'])->name('salida-guarnicion.aprobar');
     Route::post('/{salidaGuarnicion}/rechazar', [SalidaGuarnicionController::class, 'rechazar'])->name('salida-guarnicion.rechazar');
 });
+

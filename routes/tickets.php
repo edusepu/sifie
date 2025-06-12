@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\TarjetasEstadoController;
 use App\Http\Controllers\Admin\TipoPersonaController;
 use App\Http\Controllers\SolicitudTarjetaController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\TicketComentarioController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\WebcamController;
 use App\Models\Ticket;
@@ -37,20 +38,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     //Route::get('descargar-foto/{dni}',[SolicitudTarjetaController::class, 'descargarFoto'])->name('descargar.foto');
     //Route::get('descargar-recibo/{dni}',[SolicitudTarjetaController::class, 'descargarRecibo'])->name('descargar.recibo');
    // Route::prefix('tickets')->middleware(['auth'])->group(function () {
-        Route::get('/tickets/{id}/historial', [TicketController::class, 'showHistorial'])->name('tickets.showHistorial');
+        Route::prefix('tickets')->group(function () {
+            Route::get('/', [TicketController::class, 'index'])->name('tickets.index');
+            Route::get('/create', [TicketController::class, 'create'])->name('tickets.create');
+            Route::post('/store', [TicketController::class, 'store'])->name('tickets.store');
+            Route::get('/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
+            Route::post('/{id}/estado', [TicketController::class, 'cambiarEstado'])->name('tickets.cambiarEstado');
+            Route::post('/{id}/cambiar-estado', [TicketController::class, 'cambiarEstadoAjax'])->name('tickets.cambiarEstadoAjax');
+            Route::get('/{id}/historial', [TicketController::class, 'showHistorial'])->name('tickets.showHistorial');
+            Route::get('/{id}/comentarios', [TicketController::class, 'showComentarios'])->name('tickets.showComentarios');
 
-        Route::get('tickets/', [TicketController::class, 'index'])->name('tickets.index');
-        Route::get('tickets/create', [TicketController::class, 'create'])->name('tickets.create');
-        Route::post('tickets/store', [TicketController::class, 'store'])->name('tickets.store');
-        Route::get('tickets/{ticket}', [TicketController::class, 'show'])->name('tickets.show');
-        Route::post('tickets/{ticket}/comentario', [TicketController::class, 'agregarComentario'])->name('tickets.comentario');
-        Route::post('tickets/{ticket}/cerrar', [TicketController::class, 'cerrar'])->name('tickets.cerrar');
-        Route::post('/tickets/{id}/estado', [TicketController::class, 'cambiarEstado'])->name('tickets.cambiarEstado');
-        Route::post('/tickets/{id}/cambiar-estado', [TicketController::class, 'cambiarEstadoAjax'])->name('tickets.cambiarEstadoAjax');
-       // Route::get('/tickets/showHistorial/{id}', [TicketController::class, 'showHistorial'])->name('tickets.showHistorial');
-        //  Route::post('/tickets/{ticket}/cambiar-estado', [TicketController::class, 'cambiarEstado'])->name('tickets.cambiar-estado');
-
-
+            // Rutas de comentarios
+            Route::post('/{ticket}/comentarios', [TicketComentarioController::class, 'store'])->name('tickets.comentarios.store');
+            Route::delete('/comentarios/{comentario}', [TicketComentarioController::class, 'destroy'])->name('tickets.comentarios.destroy');
+        });
    // });
 });
 
