@@ -133,29 +133,29 @@ class SalidaGuarnicionController extends Controller
             DB::commit();
             $usuariosOperadores = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
             ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
-            ->where('roles.id', 23)
-            ->orWhere('roles.id', 24)
+            ->where('roles.name', 'Aprobador Salida de Guarnicion')
+            ->orWhere('roles.name', 'Administrador Salida de Guarnicion')
             ->select('users.*')
             ->get();
 
             $usuariosOperadoresCursantes = User::join('model_has_roles', 'users.id', '=', 'model_has_roles.model_id')
             ->join('roles', 'model_has_roles.role_id', '=', 'roles.id')
-            ->where('roles.id', 25)
+            ->where('roles.name', 'Aprobador Salida de Guarnicion Cursantes')
             ->select('users.*')
             ->get();
 
             foreach ($usuariosOperadores as $usuario) {
                 if($usuario->mail!=null){
-                    $mensaje = "Se ha creado una nueva solicitud de salida de guarnición";
-                    Mail::to($usuario->mail)->send(new NotificacionSalidaGuarnicion($mensaje));
+                    $mensaje = "Se ha creado una nueva solicitud de salida de guarnición1";
+                    Mail::to($usuario->mail)->queue(new NotificacionSalidaGuarnicion($mensaje));
                 }
             }
 
             foreach ($usuariosOperadoresCursantes as $usuario) {
                 if($usuario->mail!=null){
                     if($salidaGuarnicion->curso>0){
-                        $mensaje = "Se ha creado una nueva solicitud de salida de guarnición";
-                        Mail::to($usuario->mail)->send(new NotificacionSalidaGuarnicion($mensaje));
+                        $mensaje = "Se ha creado una nueva solicitud de salida de guarnición2";
+                        Mail::to($usuario->mail)->queue(new NotificacionSalidaGuarnicion($mensaje));
                     }
                 }
             }

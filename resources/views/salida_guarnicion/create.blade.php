@@ -61,7 +61,6 @@
     .form-control, .form-select {
         border: 1px solid #A59F97;
         border-radius: 8px;
-        /* padding: 0.75rem; */
     }
 
     .form-control:focus, .form-select:focus {
@@ -148,10 +147,115 @@
         transform: translateY(-1px);
         transition: all 0.3s ease;
     }
+
+    /* ===== SPINNER STYLES ===== */
+    /* Loading Overlay - FIXED VERSION */
+    .loading-overlay {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        background: rgba(8, 30, 75, 0.85) !important;
+        backdrop-filter: blur(8px) !important;
+        display: none !important;
+        align-items: center !important;
+        justify-content: center !important;
+        z-index: 99999 !important;
+        transition: opacity 0.3s ease !important;
+    }
+
+    .loading-overlay.show {
+        display: flex !important;
+        opacity: 1 !important;
+    }
+
+    .spinner-container {
+        background: white !important;
+        padding: 3rem 2.5rem !important;
+        border-radius: 20px !important;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4) !important;
+        text-align: center !important;
+        min-width: 320px !important;
+        max-width: 400px !important;
+        animation: fadeInScale 0.4s ease-out !important;
+        border: 3px solid var(--color-primary) !important;
+    }
+
+    @keyframes fadeInScale {
+        0% {
+            opacity: 0;
+            transform: scale(0.7) translateY(20px);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    .custom-spinner {
+        width: 70px !important;
+        height: 70px !important;
+        border: 5px solid #e3f2fd !important;
+        border-top: 5px solid var(--color-primary) !important;
+        border-radius: 50% !important;
+        animation: spin 1.2s linear infinite !important;
+        margin: 0 auto 1.5rem !important;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+        color: var(--color-primary) !important;
+        font-weight: 700 !important;
+        font-size: 1.3rem !important;
+        margin-bottom: 0.5rem !important;
+    }
+
+    .loading-subtitle {
+        color: #666 !important;
+        font-size: 1rem !important;
+        margin-bottom: 0 !important;
+    }
+
+    .loading-dots::after {
+        content: '';
+        animation: dots 1.8s infinite;
+    }
+
+    @keyframes dots {
+        0%, 20% { content: ''; }
+        25%, 45% { content: '.'; }
+        50%, 70% { content: '..'; }
+        75%, 100% { content: '...'; }
+    }
+
+    /* Button loading state */
+    .btn-submit-loading {
+        pointer-events: none !important;
+        opacity: 0.8 !important;
+        position: relative !important;
+    }
+
+    .btn-loading-spinner {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border: 2px solid transparent;
+        border-top: 2px solid currentColor;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
 </style>
 @endpush
+
 @section('content_header')
-   {{--  <h1>Nuevo Ticket</h1> --}}
 @stop
 
 @section('content')
@@ -160,26 +264,14 @@
         <div class="col-lg-8 col-md-10">
             <div class="card shadow-lg border-0" style="border-radius: 15px;">
                 <!-- Header -->
-                <div class="card-header text-center{{--  py-4 --}}" style="background: white; border-radius: 15px 15px 0 0; border-bottom: none;">
-                   {{--  <div class="d-flex align-items-center justify-content-center mb-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
-                             style="width: 80px; height: 80px; background: #4f46e5; color: white; border: 3px solid #e0e7ff;">
-                            <span style="font-size: 24px; font-weight: bold;">FIE</span>
-                        </div>
-                        <div class="text-start">
-                            <h5 class="mb-0" style="color: #1f2937; font-weight: 600;">FACULTAD DE INGENIERIA DEL EJERCITO</h5>
-                            <p class="mb-0 text-muted">Universidad de la Defensa Nacional</p>
-                        </div>
-                    </div> --}}
+                <div class="card-header text-center" style="background: white; border-radius: 15px 15px 0 0; border-bottom: none;">
                     <h3 class="mb-2" style="color: #1f2937; font-weight: 700;">Registro de Salida de Guarnición</h3>
                     <p class="text-muted mb-0">Complete todos los campos para enviar su solicitud.</p>
                 </div>
+
                 {{-- Datos del Usuario --}}
                 <div class="card m-4 shadow bg-white rounde">
-                    <div class="card-header text-center" style="background: #c5b5f3; ">
-                        {{-- <div class="row mb-1">
-                        <h5 class="card-title mb-2">👤 Datos del Usuario</h5>
-                        </div> --}}
+                    <div class="card-header text-center" style="background: #c5b5f3;">
                         <div class="row mb-1">
                             <div class="col-md-6">
                                 <p><strong>Nombre:</strong> {{ Auth::user()->name }}</p>
@@ -191,24 +283,12 @@
                                     $anio = Auth::user()->persona->cursante->anio;
                                 @endphp
                                 @switch($anio)
-                                    @case(1)
-                                        Primer Año
-                                        @break
-                                    @case(2)
-                                        Segundo Año
-                                        @break
-                                    @case(3)
-                                        Tercer Año
-                                        @break
-                                    @case(4)
-                                        Cuarto Año
-                                        @break
-                                    @case(5)
-                                        Quinto Año
-                                        @break
-
+                                    @case(1) Primer Año @break
+                                    @case(2) Segundo Año @break
+                                    @case(3) Tercer Año @break
+                                    @case(4) Cuarto Año @break
+                                    @case(5) Quinto Año @break
                                     @default
-
                                 @endswitch
                                 </p>
                                 @else
@@ -220,16 +300,9 @@
                             <div class="col-md-8">
                                 <p><strong>Correo Electrónico:</strong> {{ Auth::user()->mail }}</p>
                             </div>
-
-                            {{-- <div class="col-md-12">
-                                <p><strong>Departamento:</strong> {{ Auth::user()->persona->departamento->descripcion }}</p>
-
-                            </div> --}}
                         </div>
-
-                {{--             <p class="mb-3 p3"><strong>   </strong> {{ Auth::user()->name }}</p>
-                        <p class="mb-3"><strong>Departamento:</strong> Sistemas</p> --}}
                     </div>
+                </div>
 
                 <!-- Body -->
                 <div class="card-body px-5">
@@ -241,69 +314,19 @@
                                     <li>{{ $error }}</li>
                                 @endforeach
                             </ul>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
                         </div>
                     @endif
 
                     @if (session('error'))
                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
                             {{ session('error') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
                         </div>
                     @endif
 
-                    <form action="{{ route('salida-guarnicion.store') }}" method="POST">
+                    <form action="{{ route('salida-guarnicion.store') }}" method="POST" id="salidaForm">
                         @csrf
-
-                       {{--  <div class="row">
-                            <!-- Grado y Apellido -->
-                            <div class="col-md-6 mb-4">
-                                <label for="persona_id" class="form-label fw-bold">
-                                    Grado <span class="text-danger">*</span>
-                                </label>
-                                <select name="persona_id" id="persona_id" class="form-select form-select-lg" required>
-                                    <option value="">Seleccione</option>
-                                    @foreach($personas as $persona)
-                                        <option value="{{ $persona->id }}" {{ old('persona_id') == $persona->id ? 'selected' : '' }}>
-                                            {{ $persona->grado }} {{ $persona->apellido }}, {{ $persona->nombre }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="col-md-6 mb-4">
-                                <label for="apellido_display" class="form-label fw-bold">
-                                    Apellido (Todo en Mayúscula) <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" class="form-control form-control-lg" id="apellido_display"
-                                       placeholder="Ej: PÉREZ" readonly style="background-color: #f8f9fa;">
-                            </div>
-                        </div> --}}
-
-                        {{-- <div class="row">
-                            <!-- Nombre y Curso -->
-                            <div class="col-md-6 mb-4">
-                                <label for="nombre_display" class="form-label fw-bold">
-                                    Nombre <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" class="form-control form-control-lg" id="nombre_display"
-                                       placeholder="Ej: Juan" readonly style="background-color: #f8f9fa;">
-                            </div>
-
-                            <div class="col-md-6 mb-4">
-                                <label for="curso_id" class="form-label fw-bold">
-                                    Curso <span class="text-danger">*</span>
-                                </label>
-                                <select name="curso_id" id="curso_id" class="form-select form-select-lg" required>
-                                    <option value="">Seleccione</option>
-                                    <option value="1" {{ old('curso_id') == '1' ? 'selected' : '' }}>Primer Año</option>
-                                    <option value="2" {{ old('curso_id') == '2' ? 'selected' : '' }}>Segundo Año</option>
-                                    <option value="3" {{ old('curso_id') == '3' ? 'selected' : '' }}>Tercer Año</option>
-                                    <option value="4" {{ old('curso_id') == '4' ? 'selected' : '' }}>Cuarto Año</option>
-                                    <option value="5" {{ old('curso_id') == '5' ? 'selected' : '' }}>Quinto Año</option>
-                                </select>
-                            </div>
-                        </div> --}}
 
                         <!-- Lugar donde viaja -->
                         <div class="mb-4">
@@ -329,7 +352,7 @@
                                 <label for="motivo_id" class="form-label fw-bold">
                                     Motivo <span class="text-danger">*</span>
                                 </label>
-                                <select name="motivo" id="motivo" class="form-control"required>
+                                <select name="motivo" id="motivo" class="form-control" required>
                                     <option value="">Seleccione</option>
                                     @php
                                     $motivos = [
@@ -344,11 +367,6 @@
                                             {{ $nombre }}
                                         </option>
                                     @endforeach
-                                   {{--  @foreach($motivos as $motivo)
-                                        <option value="{{ $motivo->id }}" {{ old('motivo_id') == $motivo->id ? 'selected' : '' }}>
-                                            {{ $motivo->nombre }}
-                                        </option>
-                                    @endforeach --}}
                                 </select>
                             </div>
                         </div>
@@ -390,20 +408,11 @@
                             <div class="form-text">Máximo 1000 caracteres</div>
                         </div>
 
-                        <!-- Email Solicitante -->
-                        {{-- <div class="mb-5">
-                            <label for="email_solicitante" class="form-label fw-bold">
-                                Email Solicitante <span class="text-danger">*</span>
-                            </label>
-                            <input type="email" name="email_solicitante" id="email_solicitante" class="form-control form-control-lg"
-                                   placeholder="Ej: usuario@example.com" value="{{ old('email_solicitante') }}" required>
-                        </div> --}}
-
                         <!-- Botones -->
                         <div class="row">
                             <div class="col-12">
                                 <div class="d-grid gap-2 d-md-flex justify-content-md-center">
-                                    <button type="submit" class="btn btn-md"
+                                    <button type="submit" class="btn btn-md" id="submitBtn"
                                             style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%); border: none; color: white; border-radius: 10px; font-weight: 600; padding: 0.75rem 2rem; box-shadow: 0 4px 15px rgba(8, 30, 75, 0.4);">
                                         <i class="fas fa-paper-plane me-2"></i>Enviar Solicitud
                                     </button>
@@ -417,148 +426,168 @@
                     </form>
                 </div>
             </div>
-
-            </div>
         </div>
     </div>
 </div>
+
+<!-- SPINNER OVERLAY - FIXED VERSION -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner-container">
+        <div class="custom-spinner"></div>
+        <h5 class="loading-text">Enviando solicitud</h5>
+        <p class="loading-subtitle loading-dots">Por favor espere</p>
+    </div>
+</div>
+
 @stop
+
 @section('js')
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Configuración base de Flatpickr
-        flatpickr.localize(flatpickr.l10ns.es);
+$(document).ready(function() {
+    console.log('Document ready - iniciando spinner setup');
 
-        // Inicializar Flatpickr para fecha desde
-        const fpDesde = flatpickr("#fecha_desde", {
-            enableTime: true,
-            dateFormat: "Y-m-d H:i",
-            minDate: "today",
-            time_24hr: true,
-            minuteIncrement: 1,
-            defaultHour: 0,
-            defaultMinute: 0,
-            onChange: function(selectedDates, dateStr) {
-                if(fpHasta) {
-                    fpHasta.set('minDate', dateStr);
-                    if (fpHasta.selectedDates[0] && fpHasta.selectedDates[0] < selectedDates[0]) {
-                        fpHasta.setDate(dateStr);
-                    }
+    // Elementos del DOM
+    const form = document.getElementById('salidaForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+
+    // Verificar que los elementos existen
+    if (!form || !submitBtn || !loadingOverlay) {
+        console.error('Elementos no encontrados:', {
+            form: !!form,
+            submitBtn: !!submitBtn,
+            loadingOverlay: !!loadingOverlay
+        });
+        return;
+    }
+
+    console.log('Elementos encontrados correctamente');
+
+    // Función para mostrar el spinner
+    function showLoading() {
+        console.log('Mostrando spinner...');
+
+        // Cambiar el botón
+        submitBtn.disabled = true;
+        submitBtn.classList.add('btn-submit-loading');
+        submitBtn.innerHTML = '<span class="btn-loading-spinner"></span>Enviando...';
+
+        // Mostrar overlay
+        loadingOverlay.classList.add('show');
+        loadingOverlay.style.display = 'flex';
+
+        // Bloquear scroll
+        document.body.style.overflow = 'hidden';
+
+        console.log('Spinner mostrado');
+    }
+
+    // Función para ocultar el spinner (por si hay errores de validación)
+    function hideLoading() {
+        console.log('Ocultando spinner...');
+
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('btn-submit-loading');
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Enviar Solicitud';
+
+        loadingOverlay.classList.remove('show');
+        loadingOverlay.style.display = 'none';
+
+        document.body.style.overflow = '';
+    }
+
+    // Manejador del formulario
+    form.addEventListener('submit', function(e) {
+        console.log('Formulario enviado');
+
+        // Verificar validación HTML5
+        if (!form.checkValidity()) {
+            console.log('Formulario no válido');
+            e.preventDefault();
+            form.reportValidity();
+            return false;
+        }
+
+        // Prevenir envío múltiple
+        if (submitBtn.disabled) {
+            console.log('Envío ya en progreso');
+            e.preventDefault();
+            return false;
+        }
+
+        console.log('Validación pasada, mostrando spinner');
+
+        // Mostrar spinner inmediatamente
+        showLoading();
+
+        // Permitir que el formulario se envíe normalmente
+        // No hacer e.preventDefault() aquí
+        return true;
+    });
+
+    // Test del spinner (eliminar en producción)
+    window.testSpinner = function() {
+        console.log('Testing spinner...');
+        showLoading();
+        setTimeout(hideLoading, 3000);
+    };
+
+    // Configuración de Flatpickr
+    flatpickr.localize(flatpickr.l10ns.es);
+
+    const fpDesde = flatpickr("#fecha_desde", {
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        minDate: "today",
+        time_24hr: true,
+        minuteIncrement: 1,
+        defaultHour: 0,
+        defaultMinute: 0,
+        onChange: function(selectedDates, dateStr) {
+            if(window.fpHasta) {
+                window.fpHasta.set('minDate', dateStr);
+                if (window.fpHasta.selectedDates[0] && window.fpHasta.selectedDates[0] < selectedDates[0]) {
+                    window.fpHasta.setDate(dateStr);
                 }
             }
-        });
+        }
+    });
 
-        // Inicializar Flatpickr para fecha hasta
-        const fpHasta = flatpickr("#fecha_hasta", {
-            enableTime: true,
-            dateFormat: "Y-m-d H:i",
-            time_24hr: true,
-            minuteIncrement: 1,
-            defaultHour: 0,
-            defaultMinute: 0,
-            onChange: function(selectedDates, dateStr) {
-                if (fpDesde && fpDesde.selectedDates[0] && selectedDates[0] < fpDesde.selectedDates[0]) {
-                    alert('La fecha hasta debe ser igual o posterior a la fecha desde');
-                    this.clear();
-                }
+    const fpHasta = flatpickr("#fecha_hasta", {
+        enableTime: true,
+        dateFormat: "Y-m-d H:i",
+        time_24hr: true,
+        minuteIncrement: 1,
+        defaultHour: 0,
+        defaultMinute: 0,
+        onChange: function(selectedDates, dateStr) {
+            if (fpDesde && fpDesde.selectedDates[0] && selectedDates[0] < fpDesde.selectedDates[0]) {
+                alert('La fecha hasta debe ser igual o posterior a la fecha desde');
+                this.clear();
             }
-        });
+        }
+    });
 
-        // Resto del código JavaScript existente
-        const personaSelect = document.getElementById('persona_id');
-        const apellidoInput = document.getElementById('apellido_display');
-        const nombreInput = document.getElementById('nombre_display');
+    // Guardar referencias globales
+    window.fpHasta = fpHasta;
 
-        // Actualizar campos cuando se selecciona una persona
-        personaSelect.addEventListener('change', function() {
-            const selectedOption = this.options[this.selectedIndex];
-            if (selectedOption.value) {
-                const fullText = selectedOption.text;
-                // Extraer apellido y nombre del texto seleccionado
-                const parts = fullText.split(' ');
-                if (parts.length >= 3) {
-                    // Formato: "Grado APELLIDO, Nombre"
-                    const apellidoParts = [];
-                    const nombreParts = [];
-                    let foundComma = false;
-
-                    for (let i = 1; i < parts.length; i++) {
-                        if (parts[i].includes(',')) {
-                            apellidoParts.push(parts[i].replace(',', ''));
-                            foundComma = true;
-                        } else if (!foundComma) {
-                            apellidoParts.push(parts[i]);
-                        } else {
-                            nombreParts.push(parts[i]);
-                        }
-                    }
-
-                    apellidoInput.value = apellidoParts.join(' ').toUpperCase();
-                    nombreInput.value = nombreParts.join(' ');
-                }
-            } else {
-                apellidoInput.value = '';
-                nombreInput.value = '';
-            }
-        });
-
-        // Contador de caracteres para observaciones
-        const observaciones = document.getElementById('observaciones');
+    // Contador de caracteres
+    const observaciones = document.getElementById('observaciones');
+    if (observaciones) {
         const maxLength = 1000;
-
         observaciones.addEventListener('input', function() {
             const remaining = maxLength - this.value.length;
             const helpText = this.nextElementSibling;
-            helpText.textContent = `${remaining} caracteres restantes`;
-
-            if (remaining < 50) {
-                helpText.style.color = '#dc3545';
-            } else {
-                helpText.style.color = '#6c757d';
+            if (helpText) {
+                helpText.textContent = `${remaining} caracteres restantes`;
+                helpText.style.color = remaining < 50 ? '#dc3545' : '#6c757d';
             }
         });
-    });
+    }
+
+    console.log('Setup completo');
+});
 </script>
 @endsection
-
-@push('scripts')
-<script>
-    // Cualquier script adicional que necesites
-</script>
-@endpush
-
-@push('styles')
-<style>
-    .form-control:focus,
-    .form-select:focus {
-        border-color: #4f46e5;
-        box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.25);
-    }
-
-    .btn:hover {
-        transform: translateY(-2px);
-        transition: all 0.3s ease;
-    }
-
-    .card {
-        backdrop-filter: blur(10px);
-        background: rgba(255, 255, 255, 0.95);
-    }
-
-    .form-label {
-        color: #374151;
-    }
-
-    .text-danger {
-        color: #dc2626 !important;
-    }
-
-    .alert {
-        border-radius: 10px;
-        border: none;
-    }
-</style>
-@endpush
-
