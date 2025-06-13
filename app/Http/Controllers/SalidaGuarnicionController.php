@@ -50,7 +50,7 @@ class SalidaGuarnicionController extends Controller
         if($persona->grado){
             return view('salida_guarnicion.create');
         }
-
+        return redirect()->route('dashboard');
 
     }
 
