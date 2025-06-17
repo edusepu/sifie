@@ -9,9 +9,9 @@
 <body>
     <p>Hola, </p>
     <p>{{ $mensaje }} </p>
-    <a href="{{ url('/salida-guarnicion') }}">Ver Solicitud de Salida de Guarnicion</a>
+    <a href="{{ url('/salida-guarnicion/'.$salidaGuarnicionId) }}">Ver Solicitud de Salida de Guarnicion</a>
 
-   
+
 
 
 

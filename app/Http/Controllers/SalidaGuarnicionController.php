@@ -146,19 +146,24 @@ class SalidaGuarnicionController extends Controller
 
             foreach ($usuariosOperadores as $usuario) {
                 if($usuario->mail!=null){
-                    $mensaje = "Se ha creado una nueva solicitud de salida de guarnición1";
-                    Mail::to($usuario->mail)->queue(new NotificacionSalidaGuarnicion($mensaje));
+                    $mensaje = "Se ha creado una nueva solicitud de salida de guarnición";
+                    Mail::to($usuario->mail)->queue(new NotificacionSalidaGuarnicion($mensaje, $salidaGuarnicion->id));
                 }
             }
 
             foreach ($usuariosOperadoresCursantes as $usuario) {
                 if($usuario->mail!=null){
                     if($salidaGuarnicion->curso>0){
-                        $mensaje = "Se ha creado una nueva solicitud de salida de guarnición2";
-                        Mail::to($usuario->mail)->queue(new NotificacionSalidaGuarnicion($mensaje));
+                        $mensaje = "Se ha creado una nueva solicitud de salida de guarnición";
+                        Mail::to($usuario->mail)->queue(new NotificacionSalidaGuarnicion($mensaje, $salidaGuarnicion->id));
                     }
                 }
             }
+            $mensaje = "Su solicitud de salida de guarnición ha sido creada exitosamente.\n\n";
+            $mensaje.="Puede consultar el estado de su solicitud en el siguiente link: ";
+            $salidaGuarnicionId = $salidaGuarnicion->id;
+
+            Mail::to($persona->email)->queue(new NotificacionSalidaGuarnicion($mensaje, $salidaGuarnicionId));
 
             return redirect()->route('salida-guarnicion.show', $salidaGuarnicion)
                 ->with('success', 'Solicitud de salida de guarnición creada exitosamente.');
@@ -228,7 +233,7 @@ class SalidaGuarnicionController extends Controller
             $mensaje.="Observación: ".$request->observaciones;
             $mensaje.="\n\n";
            // dd($mensaje);
-            Mail::to($salida->persona->email)->queue(new NotificacionSalidaGuarnicion($mensaje));
+            Mail::to($salida->persona->email)->queue(new NotificacionSalidaGuarnicion($mensaje, $salida->id));
 
             DB::commit();
 
@@ -258,7 +263,7 @@ class SalidaGuarnicionController extends Controller
             $mensaje.=". \n\n";
             $mensaje.="Observación: ".$request->observaciones;
             $mensaje.="\n\n";
-            Mail::to($salida->persona->email)->queue(new NotificacionSalidaGuarnicion($mensaje));
+            Mail::to($salida->persona->email)->queue(new NotificacionSalidaGuarnicion($mensaje, $salida->id));
 
             return redirect()->route('salida-guarnicion.index')
                 ->with('success', 'Solicitud de salida de guarnición rechazada exitosamente.');

@@ -17,7 +17,7 @@ class NotificacionSalidaGuarnicion extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(protected $mensaje)
+    public function __construct(protected $mensaje, protected $salidaGuarnicionId)
     {
         //
     }
@@ -41,7 +41,9 @@ class NotificacionSalidaGuarnicion extends Mailable
         return new Content(
             view: 'mail.notificacionSalidaGuarnicion',
             with: [
-                'mensaje' => $this->mensaje],
+                'mensaje' => $this->mensaje,
+                'salidaGuarnicionId' => $this->salidaGuarnicionId,
+            ],
         );
     }
 

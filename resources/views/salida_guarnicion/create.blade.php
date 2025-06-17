@@ -446,7 +446,7 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
 <script>
 $(document).ready(function() {
-    console.log('Document ready - iniciando spinner setup');
+    //console.log('Document ready - iniciando spinner setup');
 
     // Elementos del DOM
     const form = document.getElementById('salidaForm');
@@ -463,11 +463,11 @@ $(document).ready(function() {
         return;
     }
 
-    console.log('Elementos encontrados correctamente');
+    //console.log('Elementos encontrados correctamente');
 
     // Función para mostrar el spinner
     function showLoading() {
-        console.log('Mostrando spinner...');
+        //console.log('Mostrando spinner...');
 
         // Cambiar el botón
         submitBtn.disabled = true;
@@ -481,12 +481,12 @@ $(document).ready(function() {
         // Bloquear scroll
         document.body.style.overflow = 'hidden';
 
-        console.log('Spinner mostrado');
+        //console.log('Spinner mostrado');
     }
 
     // Función para ocultar el spinner (por si hay errores de validación)
     function hideLoading() {
-        console.log('Ocultando spinner...');
+        //console.log('Ocultando spinner...');
 
         submitBtn.disabled = false;
         submitBtn.classList.remove('btn-submit-loading');
@@ -500,11 +500,11 @@ $(document).ready(function() {
 
     // Manejador del formulario
     form.addEventListener('submit', function(e) {
-        console.log('Formulario enviado');
+        //console.log('Formulario enviado');
 
         // Verificar validación HTML5
         if (!form.checkValidity()) {
-            console.log('Formulario no válido');
+            //console.log('Formulario no válido');
             e.preventDefault();
             form.reportValidity();
             return false;
@@ -512,12 +512,12 @@ $(document).ready(function() {
 
         // Prevenir envío múltiple
         if (submitBtn.disabled) {
-            console.log('Envío ya en progreso');
+            //console.log('Envío ya en progreso');
             e.preventDefault();
             return false;
         }
 
-        console.log('Validación pasada, mostrando spinner');
+        //console.log('Validación pasada, mostrando spinner');
 
         // Mostrar spinner inmediatamente
         showLoading();
@@ -529,7 +529,7 @@ $(document).ready(function() {
 
     // Test del spinner (eliminar en producción)
     window.testSpinner = function() {
-        console.log('Testing spinner...');
+        //console.log('Testing spinner...');
         showLoading();
         setTimeout(hideLoading, 3000);
     };
@@ -587,7 +587,7 @@ $(document).ready(function() {
         });
     }
 
-    console.log('Setup completo');
+    //console.log('Setup completo');
 });
 </script>
 @endsection
