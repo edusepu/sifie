@@ -334,29 +334,33 @@
                         <!-- Filtros -->
                         <div class="row mb-4">
                             <div class="col-md-3">
-                                <select class="form-control" id="filtroEstado">
+                                <select class="form-control" id="filtroEstado" onchange="aplicarFiltros()">
                                     <option value="">Todos los estados</option>
-                                    <option value="1">Pendiente</option>
-                                    <option value="2">Aprobado</option>
-                                    <option value="3">Rechazado</option>
-                                 {{--    <option value="4">Finalizado</option> --}}
+                                    <option value="1" {{ request('estado') == '1' ? 'selected' : '' }}>Pendiente</option>
+                                    <option value="2" {{ request('estado') == '2' ? 'selected' : '' }}>Aprobado</option>
+                                    <option value="3" {{ request('estado') == '3' ? 'selected' : '' }}>Rechazado</option>
+                                 {{--    <option value="4" {{ request('estado') == '4' ? 'selected' : '' }}>Finalizado</option> --}}
                                 </select>
                             </div>
                             <div class="col-md-3">
-                                <select class="form-control" id="filtroCurso">
+                                <select class="form-control" id="filtroCurso" onchange="aplicarFiltros()">
                                     <option value="">Todos los cursos</option>
-                                    <option value="1">Primer Año</option>
-                                    <option value="2">Segundo Año</option>
-                                    <option value="3">Tercer Año</option>
-                                    <option value="4">Cuarto Año</option>
-                                    <option value="5">Quinto Año</option>
+                                    <option value="1" {{ request('curso') == '1' ? 'selected' : '' }}>Primer Año</option>
+                                    <option value="2" {{ request('curso') == '2' ? 'selected' : '' }}>Segundo Año</option>
+                                    <option value="3" {{ request('curso') == '3' ? 'selected' : '' }}>Tercer Año</option>
+                                    <option value="4" {{ request('curso') == '4' ? 'selected' : '' }}>Cuarto Año</option>
+                                    <option value="5" {{ request('curso') == '5' ? 'selected' : '' }}>Quinto Año</option>
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <input type="text" class="form-control" id="filtroPersona" placeholder="Buscar por apellido o nombre...">
+                                <input type="text" class="form-control" id="filtroPersona" placeholder="Buscar por apellido o nombre..." value="{{ request('persona') }}">
+
                             </div>
                             <div class="col-md-2">
-                                <button type="button" class="btn btn-outline-secondary w-100" onclick="limpiarFiltros()">
+                                <button type="button" class="btn btn-outline-primary ms-2" onclick="aplicarFiltros()">
+                                    <i class="fas fa-search me-1"></i>Buscar
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="limpiarFiltros()">
                                     <i class="fas fa-times me-1"></i>Limpiar
                                 </button>
                             </div>
@@ -853,6 +857,16 @@ function eliminarSolicitud(id) {
         document.body.appendChild(form);
         form.submit();
     }
+}
+function aplicarFiltros() {
+    const estado = document.getElementById('filtroEstado').value;
+    const curso = document.getElementById('filtroCurso').value;
+    const persona = document.getElementById('filtroPersona').value;
+    const params = new URLSearchParams();
+    if (estado) params.append('estado', estado);
+    if (curso) params.append('curso', curso);
+    if (persona) params.append('persona', persona);
+    window.location.href = `${baseUrl}/salida-guarnicion${params.toString() ? '?' + params.toString() : ''}`;
 }
 </script>
 @endpush
