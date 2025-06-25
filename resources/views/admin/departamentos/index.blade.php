@@ -35,6 +35,7 @@
                     <tr>
                         <th class="p-3">{{ __('Id') }}</th>
                         <th class="p-3">{{ __('Nombre') }}</th>
+                        <th class="p-3">{{ __('Abreviatura') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
                         <th></th>
                     </tr>
@@ -45,13 +46,14 @@
                             <td class="px-3">{{ $data->id }}</td>
                             <td before={{ __('Nombre') . ':' }}>
                                 {{ $data->descripcion }}</td>
-                                <td>
-                                @if($data->activo==0)
-                                    <span class="badge badge-danger">Eliminado</span>
-                                @else
-                                    <span class="badge badge-success">Activo</span>
-                                @endif
-                                </td>
+                            <td>{{ $data->abreviatura }}</td>
+                            <td>
+                            @if($data->activo==0)
+                                <span class="badge badge-danger">Eliminado</span>
+                            @else
+                                <span class="badge badge-success">Activo</span>
+                            @endif
+                            </td>
                             <td class="text-right">
                                 <a class="btn btn-info btn-sm showModalNew" data-bs-toggle="modal" data-bs-target="#showModalNew" data-attr="{{ route('departamentos.edit',$data->id) }}">Editar</a>
                                 <form method="POST" action="{{ route('departamentos.destroy', $data->id) }}" style="display:inline">

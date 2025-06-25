@@ -5,6 +5,10 @@
             {!! Form::text('descripcion', null, ['class' => 'form-control', 'required']) !!}
         </div>
         <div class="form-group">
+            {!! Form::label('abreviatura', 'Abreviatura:') !!}
+            {!! Form::text('abreviatura', null, ['class' => 'form-control', 'maxlength' => 20]) !!}
+        </div>
+        <div class="form-group">
             <div class="form-check">
                 {!! Form::checkbox('activo', 1, null, ['id' => 'activo', 'class' => 'form-check-input']) !!}
                 {!! Form::label('activo', 'Activo', ['class' => 'form-check-label']) !!}

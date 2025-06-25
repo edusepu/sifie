@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Departamento extends Model
 {
     use HasFactory;
-    protected $fillable = ['descripcion', 'activo', 'novedades', 'guia'];
+    protected $fillable = ['descripcion', 'activo', 'novedades', 'guia', 'abreviatura'];
 
     public function personas()
     {

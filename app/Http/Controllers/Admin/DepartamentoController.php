@@ -11,7 +11,7 @@ class DepartamentoController extends Controller
 {
     public function __construct() {
         $this->middleware('can:admin.home');
-    }   
+    }
     /**
      * Display a listing of the resource.
      */
@@ -24,12 +24,16 @@ class DepartamentoController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-  
+
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'descripcion' => 'required|string|max:255',
+            'abreviatura' => 'nullable|string|max:20',
+        ]);
         try {
            DB::beginTransaction();
            $dpto = Departamento::create($request->input());
@@ -67,26 +71,30 @@ class DepartamentoController extends Controller
 
      public function update(Request $request, $id)
      {
+         $request->validate([
+            'descripcion' => 'required|string|max:255',
+            'abreviatura' => 'nullable|string|max:20',
+         ]);
          try {
              DB::beginTransaction();
              $dpto = Departamento::find($id);
-     
+
              // Asegúrate de que los valores de los checkboxes se manejen correctamente
              $data = $request->all();
              $data['activo'] = $request->has('activo') ? 1 : 0;
              $data['guia'] = $request->has('guia') ? 1 : 0;
              $data['novedades'] = $request->has('novedades') ? 1 : 0;
              $dpto->update($data);
- 
+
              DB::commit();
              return redirect()->route('departamentos.index')->with('success', 'El departamento se ha MODIFICADO con éxito.');
-     
+
          } catch (\Exception $e) {
              DB::rollback();
              return back()->withErrors($e->getMessage());
          }
      }
-     
+
 
     /**
      * Remove the specified resource from storage.

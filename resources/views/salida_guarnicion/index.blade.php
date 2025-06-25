@@ -373,7 +373,7 @@
                                     <tr>
                                         <th>ID</th>
                                         <th>Solicitante</th>
-                                        <th>Curso</th>
+                                        <th>Curso / Departamento</th>
                                         <th>Lugar</th>
                                         <th>Período</th>
                                         <th>Estado</th>
@@ -395,7 +395,7 @@
                                                 </div>
                                             </td>
                                             <td>
-                                                <span class="badge bg-info">{{ $salida->curso_texto  }}</span>
+                                                <span class="badge bg-info">{{ $salida->curso_texto!="Desconocido" ? $salida->curso_texto : $salida->persona->departamento->abreviatura }}</span>
                                             </td>
                                             <td>
                                                 <span class="text-truncate d-inline-block" style="max-width: 150px;" title="{{ $salida->lugar }}">
