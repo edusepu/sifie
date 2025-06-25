@@ -16,11 +16,24 @@ class SalidaGuarnicionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $salidas = SalidaGuarnicion::with(['persona', 'personaAutoriza'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
+        $query = SalidaGuarnicion::with(['persona', 'personaAutoriza']);
+
+        if ($request->filled('estado')) {
+            $query->where('estado', $request->estado);
+        }
+        if ($request->filled('curso')) {
+            $query->where('curso', $request->curso);
+        }
+        if ($request->filled('persona')) {
+            $query->whereHas('persona', function($q) use ($request) {
+                $q->where('apellido', 'like', '%' . $request->persona . '%')
+                  ->orWhere('nombre', 'like', '%' . $request->persona . '%');
+            });
+        }
+
+        $salidas = $query->orderBy('created_at', 'desc')->paginate(10)->appends($request->except('page'));
         $persona = Auth::user()->persona;
         $roles = Auth::user()->roles;
         $esAprobador = $roles->contains('name', 'Aprobador Salida de Guarnicion');
@@ -29,19 +42,9 @@ class SalidaGuarnicionController extends Controller
         $esBedel = $roles->contains('name', 'Bedel');
 
         if($esAprobador||$esAdministrador){
-            $salidas = SalidaGuarnicion::with(['persona', 'personaAutoriza'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
             return view('salida_guarnicion.index', compact('salidas', 'persona', 'esAprobador', 'esAdministrador', 'esBedel'));
-
         }
-
-        //solo las salidas con curso mayor a 0
         if($esAprobadorCursantes){
-            $salidas = SalidaGuarnicion::with(['persona', 'personaAutoriza'])
-            ->where('curso', '>', 0)
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
             return view('salida_guarnicion.index', compact('salidas', 'persona', 'esAprobadorCursantes', 'esBedel'));
         }
         if($esBedel){
@@ -51,7 +54,6 @@ class SalidaGuarnicionController extends Controller
             return view('salida_guarnicion.create');
         }
         return redirect()->route('dashboard');
-
     }
 
     /**
