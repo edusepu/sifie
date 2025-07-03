@@ -85,9 +85,9 @@ class RoleSeeder extends Seeder
         Permission::firstOrCreate(['name' => 'tickets.abm'])->syncRoles([$role19]);
         Permission::firstOrCreate(['name' => 'tickets.ver'])->syncRoles([$role19,$role20,$role21,$role22,$role26,$role27]);
         Permission::firstOrCreate(['name' => 'tickets.cargar'])->syncRoles([$role19,$role20,$role21,$role22,$role26,$role27]);
-        Permission::firstOrCreate(['name' => 'tickets.resolver'])->syncRoles([$role19,$role20,$role22,$role26]);
+        Permission::firstOrCreate(['name' => 'tickets.resolver'])->syncRoles([$role19,$role20,$role22,$role26,$role27]);
         Permission::firstOrCreate(['name' => 'tickets.comentar'])->syncRoles([$role19,$role20,$role21,$role22,$role26,$role27]);
-        Permission::firstOrCreate(['name' => 'tickets.cambiarEstado'])->syncRoles([$role19,$role20,$role22,$role26]);
+        Permission::firstOrCreate(['name' => 'tickets.cambiarEstado'])->syncRoles([$role19,$role20,$role22,$role26,$role27]);
         Permission::firstOrCreate(['name' => 'tickets.cerrar'])->syncRoles([$role19,$role20, $role22,$role26,$role27]);
         Permission::firstOrCreate(['name' => 'tickets.reabrir'])->syncRoles([$role19,$role20, $role22,$role26,$role27]);
         Permission::firstOrCreate(['name' => 'tickets.asignar'])->syncRoles([$role19,$role20, $role22,$role26,$role27]);
