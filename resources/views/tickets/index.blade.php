@@ -389,7 +389,12 @@
                             </div>
                             <!-- /.card -->
                           </div>
-
+                          <div id="spinner-comentario" style="display:none; text-align:center; margin-top: 10px;">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Enviando...</span>
+                            </div>
+                            <p>Enviando comentario...</p>
+                        </div>
                 </div>
             </div>
 
@@ -453,6 +458,13 @@
         // Mostrar/Ocultar con animación
         const CSRF_TOKEN = '{{ csrf_token() }}';
 
+        function enviar() {
+            const btnEnviar = $('#btn-enviar-comentario');
+            btnEnviar.prop('disabled', false    )
+                             .html('<i class="fas fa-spinner fa-spin"></i> Enviando comentario...');
+
+                             return true;
+            }
         $(document).ready(function() {
             // Variables para almacenar las instancias de las tablas
             let tablaActivos;

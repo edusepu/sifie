@@ -29,7 +29,7 @@ class NotificacionTicket extends Mailable
     {
         return new Envelope(
             from: new Address('soporte@fie.undef.edu.ar', 'Soporte FIE'),
-            subject: 'Nuevo Ticket',
+            subject: 'Novedades en Ticket',
         );
     }
 

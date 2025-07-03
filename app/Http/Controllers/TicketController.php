@@ -44,6 +44,9 @@ class TicketController extends Controller
             if ($roles->contains('SIU Tickets')) {
                 $tiposPermitidos[] = 3;
             }
+            if ($roles->contains('Planes y Programas Tickets')) {
+                $tiposPermitidos[] = 4;
+            }
 
             // Si tiene roles de soporte, muestra los tickets de esos tipos
             if (!empty($tiposPermitidos)) {
@@ -67,7 +70,7 @@ class TicketController extends Controller
     {
         $grados = Grado::where('activo', 1)->get()->pluck("descripcion", "id");
         $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
-        $tipo = array(1=>'Informática', 2=>'Mantenimiento', 3=>'SIU');
+        $tipo = array(1=>'Informática', 2=>'Mantenimiento', 3=>'SIU', 4=>'Planes y Programas');
         return view('tickets.create', compact('grados', 'tipoPersonas', 'tipo'));
     }
 
@@ -79,7 +82,7 @@ class TicketController extends Controller
         $request->validate([
             'titulo' => 'required|string|max:255',
             'descripcion' => 'required|string',
-            'tipo' => 'required|in:1,2,3', // 1 = Informática, 2 = Mantenimiento, 3 = SIU
+            'tipo' => 'required|in:1,2,3,4', // 1 = Informática, 2 = Mantenimiento, 3 = SIU, 4 = Planes y Programas
             'prioridad' => 'required|integer|min:1|max:3',
             'imagenes.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
         ]);
@@ -130,6 +133,7 @@ class TicketController extends Controller
                 "1" => 'Soporte Tickets',
                 "2" => 'Mantenimiento Tickets',
                 "3" => 'SIU Tickets',
+                "4" => 'Planes y Programas Tickets',
                 default => 'Soporte Tickets'
             };
 

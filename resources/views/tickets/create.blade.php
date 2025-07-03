@@ -309,6 +309,7 @@
                             <option value="1">Informática</option>
                             <option value="2">Mantenimiento</option>
                             <option value="3">SIU</option>
+                            <option value="4">Planes y Programas</option>
                         </select>
                     </div>
                 </div>

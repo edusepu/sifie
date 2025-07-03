@@ -154,5 +154,7 @@ Route::group(['prefix' => 'salida-guarnicion', 'middleware' => ['auth']], functi
     // Rutas adicionales para aprobar/rechazar
     Route::post('/{salidaGuarnicion}/aprobar', [SalidaGuarnicionController::class, 'aprobar'])->name('salida-guarnicion.aprobar');
     Route::post('/{salidaGuarnicion}/rechazar', [SalidaGuarnicionController::class, 'rechazar'])->name('salida-guarnicion.rechazar');
+
+    Route::get('/tabla-ajax', [SalidaGuarnicionController::class, 'tablaAjax'])->name('salida-guarnicion.tablaAjax');
 });
 

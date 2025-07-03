@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\TicketComentario as TicketComentarioMailable;
 use App\Models\Ticket;
 use App\Models\TicketComentario;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 
 class TicketComentarioController extends Controller
 {
@@ -22,6 +25,31 @@ class TicketComentarioController extends Controller
         ]);
 
         $comentario->save();
+        $rol = match($ticket->tipo) {
+            1, "1" => 'Soporte Tickets',
+            2, "2" => 'Mantenimiento Tickets',
+            3, "3" => 'SIU Tickets',
+            4, "4" => 'Planes y Programas Tickets',
+            default => 'Soporte Tickets'
+        };
+        $usuariosSoporte = User::role($rol)->get();
+        $usuarioActual = Auth::user();
+        $mensaje = "Nuevo comentario en el ticket Nro: " . $ticket->id . " - " . $ticket->titulo;
+
+        if ($usuarioActual->id === $ticket->usuario_id) {
+            // El que comenta es el dueño: notificar a los usuarios de soporte
+            foreach ($usuariosSoporte as $usuario) {
+                if ($usuario->mail != null) {
+                    Mail::to($usuario->mail)->queue(new TicketComentarioMailable($ticket, $mensaje));
+                }
+            }
+        } else {
+            // El que comenta NO es el dueño: notificar solo al dueño del ticket
+            $duenio = User::find($ticket->usuario_id);
+            if ($duenio && $duenio->mail != null) {
+                Mail::to($duenio->mail)->queue(new TicketComentarioMailable($ticket, $mensaje));
+            }
+        }
 
         return redirect()->back()->with('success', 'Comentario agregado correctamente');
     }

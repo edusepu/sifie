@@ -26,9 +26,9 @@
         @endforeach
 
         <!-- Formulario para nuevo comentario -->
-        <form action="{{ route('tickets.comentarios.store', $ticket) }}" method="POST">
+        <form action="{{ route('tickets.comentarios.store', $ticket) }}" method="POST" id="form-comentario">
             @csrf
-            <div class="form-group">
+            <div class="form-group mb-3">
                 <label for="comentario">Nuevo comentario</label>
                 <textarea class="form-control @error('comentario') is-invalid @enderror"
                           id="comentario"
@@ -39,7 +39,16 @@
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
-            <button type="submit" class="btn btn-primary mt-2">Enviar comentario</button>
+            <button onclick="enviar()" class="btn btn-primary mt-2" id="btn-enviar-comentario">
+                Enviar comentario
+            </button>
         </form>
+        <!-- Spinner para envío de comentario -->
+        <div id="spinner-comentario" style="display:none; text-align:center; margin-top: 10px;">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Enviando...</span>
+            </div>
+            <p>Enviando comentario...</p>
+        </div>
     </div>
 </div>

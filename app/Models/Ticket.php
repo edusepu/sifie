@@ -47,6 +47,8 @@ class Ticket extends Model
                 return 'Mantenimiento';
             case 3:
                 return 'SIU';
+            case 4:
+                return 'Planes y Programas';
             default:
                 return 'Desconocido';
         }
