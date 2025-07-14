@@ -36,6 +36,7 @@
                         <th class="p-3">{{ __('Id') }}</th>
                         <th class="p-3">{{ __('Nombre') }}</th>
                         <th class="p-3">{{ __('Abreviatura') }}</th>
+                        <th class="p-3">{{ __('Depende de') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
                         <th></th>
                     </tr>
@@ -47,6 +48,7 @@
                             <td before={{ __('Nombre') . ':' }}>
                                 {{ $data->descripcion }}</td>
                             <td>{{ $data->abreviatura }}</td>
+                            <td>{{ $data->parent ? $data->parent->descripcion : '-' }}</td>
                             <td>
                             @if($data->activo==0)
                                 <span class="badge badge-danger">Eliminado</span>

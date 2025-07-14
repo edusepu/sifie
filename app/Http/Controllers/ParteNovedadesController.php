@@ -31,9 +31,6 @@ class ParteNovedadesController extends Controller
         $permissions = $user->getAllPermissions(); // Obtener todos los permisos
         // Obtener la fecha de hoy
         $today = Carbon::today();
-     //   dump($permissions);
-       // dump($roles);
-       // dump($request->input());
         if($request->input('fecha')){
             $today = $request->input('fecha');
         }
@@ -41,27 +38,33 @@ class ParteNovedadesController extends Controller
         $parteNovedad = ParteNovedad::whereDate('fecha', $today)->first();
         $departamentos = Departamento::where('novedades', 1)
             ->where('activo', 1)->get(); //trae solo los departamentos que tienen el campo novedades en 1
-        // Si no existe, crear un nuevo registro
+                // Si no existe, crear un nuevo registro
         if (!$parteNovedad) {
             foreach ($departamentos as $departamento) {
+                // Obtener IDs del departamento principal y sus subdepartamentos
+                $departamentosIds = [$departamento->id];
+
+                // Agregar IDs solo de subdepartamentos que NO tienen novedades=1
+                $subdepartamentos = $departamento->allChildren()->get();
+                foreach ($subdepartamentos as $subdepartamento) {
+                    if ($subdepartamento->novedades != 1) {
+                        $departamentosIds[] = $subdepartamento->id;
+                    }
+                }
+
                 $cantidadOf = Persona::whereHas('grado', function ($query) {
                     $query->where('escalafon', 1);
-                })->where('departamento_id', $departamento->id)->where('activo', 1)->count();
+                })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->count();
 
                 $cantidadSubof = Persona::whereHas('grado', function ($query) {
                     $query->where('escalafon', 2);
-                })->where('departamento_id', $departamento->id)->where('activo', 1)->count();
+                })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->count();
 
                 $cantidadSV = Persona::whereHas('grado', function ($query) {
                     $query->where('escalafon', 3);
-                })->where('departamento_id', $departamento->id)->where('activo', 1)->count();
+                })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->count();
 
-                $cantidadCiviles = Persona::where('departamento_id', $departamento->id)
-                    ->where('activo', 1)
-                    ->whereDoesntHave('grado')
-                    ->count();
-//dump($cantidadCiviles);
-                    $cantidadCiviles = Persona::where('departamento_id', $departamento->id)
+                $cantidadCiviles = Persona::whereIn('departamento_id', $departamentosIds)
                     ->where('activo', 1)
                     ->where(function($query) {
                         $query->whereDoesntHave('grado')
@@ -70,7 +73,6 @@ class ParteNovedadesController extends Controller
                             });
                     })
                     ->count();
-//dd($cantidadCiviles);
                 $parteNovedad = new ParteNovedad();
                 $parteNovedad->fecha = $today;
                 // Establecer valores específicos para cada departamento
@@ -83,12 +85,10 @@ class ParteNovedadesController extends Controller
                 $parteNovedad->save();
 
             }
-          //  $parteNovedad = ParteNovedad::whereDate('fecha', $today)->first();
 
              // parte novedades tarde
              $parteNovedadTarde = new ParteNovedadesTarde();
              $parteNovedadTarde->fecha = $today;
-            // $parteNovedadTarde->parte_id = $parteNovedad->id;
              $parteNovedadTarde->save();
         }
 
@@ -100,10 +100,6 @@ class ParteNovedadesController extends Controller
                 $parteCursantes = new ParteNovedadesCursantes();
                 $parteCursantes->fecha = $today;
                 $parteCursantes->anio = $i;
-                //$parteNovedad->cursante_id = $persona->id;
-               // $parteNovedad->escalafon = 1;
-              //  $parteNovedad->novedad = "";
-             //   $parteNovedad->create_by = auth()->user()->id;
                 $parteCursantes->save();
             }
         }
@@ -131,10 +127,8 @@ class ParteNovedadesController extends Controller
             return $this->confeccionarParte($request);
         }elseif($user->hasAnyRole(['Bedel'])) {
             $usuario = User::where('id', $user->id)->first();
-           // dd($usuario->persona->cursante->anio);
             $anio = $usuario->persona->cursante->anio;
             $parteId = ParteNovedadesCursantes::whereDate('fecha', $today)->where('anio', $anio)->value('id');
-         // dd($parteId);
             $request = Request::create('/dummy-route', 'POST', [
                 'id' => $parteId,
                 'fecha' => Carbon::today()->toDateString(),
@@ -145,24 +139,13 @@ class ParteNovedadesController extends Controller
             return $this->confeccionarParteCursante($request);
         }elseif($user->hasAnyRole(['Jefe de Cursantes'])) {
             $usuario = User::where('id', $user->id)->first();
-           // dd($usuario->persona->cursante->anio);
-           // $anio = $usuario->persona->cursante->anio;
-           // $parteId = ParteNovedadesCursantes::whereDate('fecha', $today)->where('anio', $anio)->value('id');
-         // dd($parteId);
-          /*  $request = Request::create('/dummy-route', 'POST', [
-                'id' => $parteId,
-                'fecha' => Carbon::today()->toDateString(),
-                'anio' => $anio,
-            ]);*/
+
             $listo = ParteNovedadesCursantes::whereDate('fecha', $today)->where('estado', 1)->count();
 
             $datos = ParteNovedadesCursantes::whereDate('fecha', $today)->get();
             // Llamar a la función confeccionarParte con el objeto Request creado
             return view('parteNovedades.indexCursantes', compact('datos', 'listo'));
-
-          //  return $this->confeccionarParteCursante($request);
         }
-
     }
     public function indexCursante()
     {
@@ -304,22 +287,32 @@ class ParteNovedadesController extends Controller
         }
         $parteNovedad = ParteNovedadDetalle::where('departamento_id',$dpto)->whereDate('fecha', $fecha)->first();
 
-        $oficiales = Persona::whereHas('grado', function ($query) {
+                // Obtener IDs del departamento principal y sus subdepartamentos
+        $departamento = Departamento::find($dpto);
+        $departamentosIds = [$dpto];
+
+        // Agregar IDs solo de subdepartamentos que NO tienen novedades=1
+        if ($departamento) {
+            $subdepartamentos = $departamento->allChildren()->get();
+            foreach ($subdepartamentos as $subdepartamento) {
+                if ($subdepartamento->novedades != 1) {
+                    $departamentosIds[] = $subdepartamento->id;
+                }
+            }
+        }
+
+                $oficiales = Persona::whereHas('grado', function ($query) {
             $query->where('escalafon', 1);
-        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->orderbyDesc('antiguedad')->get();
+        })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->orderbyDesc('grado_id')->orderBy('antiguedad', 'asc')->get();
         $suboficiales = Persona::whereHas('grado', function ($query) {
             $query->where('escalafon', 2);
-        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->orderbyDesc('antiguedad')->get();
+        })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->orderbyDesc('grado_id')->orderBy('antiguedad', 'asc')->get();
         $soldados = Persona::whereHas('grado', function ($query) {
             $query->where('escalafon', 3);
-        })->where('departamento_id', $dpto)->where('activo', 1)->orderbyDesc('grado_id')->orderby('antiguedad', 'asc')->get();
+        })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->orderbyDesc('grado_id')->orderBy('antiguedad', 'asc')->get();
 
          // Obtener civiles con grado null (No incluye retirados)
-       /* $civiles = Persona::where('departamento_id', $dpto)
-            ->where('activo', 1)
-            ->whereDoesntHave('grado')
-            ->get();*/
-            $civiles = Persona::where('departamento_id', $dpto)
+            $civiles = Persona::whereIn('departamento_id', $departamentosIds)
             ->where('activo', 1)
             ->where(function($query) {
                 $query->whereDoesntHave('grado')
@@ -330,10 +323,7 @@ class ParteNovedadesController extends Controller
             })
             ->get();
 
-        /*  dump($oficiales);
-        dump($suboficiales);
-        dump($soldados);
-        dump($civiles); */
+
         //dd(auth()->user());
         //dd($parteNovedad);
         //dd($parteNovedad->count()
@@ -343,7 +333,7 @@ class ParteNovedadesController extends Controller
                 $parteNovedad = new ParteNovedadDetalle();
                 $parteNovedad->fecha = $fecha;
                 $parteNovedad->parte_novedades_id = $parteId;
-                $parteNovedad->departamento_id = $dpto;
+                $parteNovedad->departamento_id = $persona->departamento_id; // Usar el departamento real de la persona
                 $parteNovedad->persona_id = $persona->id;
                 $parteNovedad->escalafon = 1;
                 $parteNovedad->novedad = "";
@@ -355,7 +345,7 @@ class ParteNovedadesController extends Controller
                 $parteNovedad = new ParteNovedadDetalle();
                 $parteNovedad->fecha = $fecha;
                 $parteNovedad->parte_novedades_id = $parteId;
-                $parteNovedad->departamento_id = $dpto;
+                $parteNovedad->departamento_id = $persona->departamento_id; // Usar el departamento real de la persona
                 $parteNovedad->persona_id = $persona->id;
                 $parteNovedad->escalafon = 2;
                 $parteNovedad->novedad = "";
@@ -366,7 +356,7 @@ class ParteNovedadesController extends Controller
                 $parteNovedad = new ParteNovedadDetalle();
                 $parteNovedad->fecha = $fecha;
                 $parteNovedad->parte_novedades_id = $parteId;
-                $parteNovedad->departamento_id = $dpto;
+                $parteNovedad->departamento_id = $persona->departamento_id; // Usar el departamento real de la persona
                 $parteNovedad->persona_id = $persona->id;
                 $parteNovedad->escalafon = 3;
                 $parteNovedad->novedad = "";
@@ -377,7 +367,7 @@ class ParteNovedadesController extends Controller
                 $parteNovedad = new ParteNovedadDetalle();
                 $parteNovedad->fecha = $fecha;
                 $parteNovedad->parte_novedades_id = $parteId;
-                $parteNovedad->departamento_id = $dpto;
+                $parteNovedad->departamento_id = $persona->departamento_id; // Usar el departamento real de la persona
                 $parteNovedad->persona_id = $persona->id;
                 $parteNovedad->escalafon = 0;
                 $parteNovedad->novedad = "";
@@ -385,11 +375,29 @@ class ParteNovedadesController extends Controller
                 $parteNovedad->save();
             }
         }
-        //   dd($parteNovedad);
-        $data = ParteNovedadDetalle::where('parte_novedades_id', $request->input('id'))->get();
-        $data = ParteNovedadDetalle::where('departamento_id', $dpto)->where('fecha', $request->input('fecha'))->get();
+                //   dd($parteNovedad);
+        $data = ParteNovedadDetalle::whereIn('departamento_id', $departamentosIds)
+            ->where('fecha', $request->input('fecha'))
+            ->with('persona.grado')
+            ->get()
+                        ->sortBy(function ($detalle) {
+                // Ordenamiento consistente: escalafón → grado → antigüedad
+                $escalafon = $detalle->escalafon;
+                $ordenEscalafon = match($escalafon) {
+                    1 => 1, // Oficiales
+                    2 => 2, // Suboficiales
+                    3 => 3, // Soldados/Voluntarios
+                    default => 4 // Civiles (escalafon 0 o null)
+                };
+
+                $gradoId = $detalle->persona->grado ? $detalle->persona->grado->id : 0;
+                $antiguedad = $detalle->persona->antiguedad ?: 0;
+
+                // Ordenamiento consistente para todos: escalafón asc, grado desc, antigüedad asc
+                return sprintf('%d_%04d_%04d', $ordenEscalafon, 9999-$gradoId, $antiguedad);
+            });
+
         $departamento = Departamento::where('id', $dpto)->first();
-        //dd($data);
         return view('parteNovedades.confeccionarParte', compact('parte','oficiales','suboficiales','soldados' ,'civiles','data','departamento','parteId', 'soloFecha', 'fecha_seleccionada'));
 
 

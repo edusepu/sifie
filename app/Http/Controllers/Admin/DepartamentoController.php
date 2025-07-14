@@ -17,8 +17,10 @@ class DepartamentoController extends Controller
      */
     public function index()
     {
-        $departamentos = Departamento::all();
-        return view('admin.departamentos.index', compact('departamentos'));
+        $departamentos = Departamento::with('parent')->get();
+        $departamentosFormatted = Departamento::getHierarchicalForSelect();
+
+        return view('admin.departamentos.index', compact('departamentos', 'departamentosFormatted'));
     }
 
     /**
@@ -33,10 +35,24 @@ class DepartamentoController extends Controller
         $request->validate([
             'descripcion' => 'required|string|max:255',
             'abreviatura' => 'nullable|string|max:20',
+            'parent_id' => 'nullable|exists:departamentos,id',
         ]);
         try {
            DB::beginTransaction();
-           $dpto = Departamento::create($request->input());
+            // Preparar los datos
+            $data = $request->input();
+
+            // Manejar checkboxes (si no están marcados, no vienen en el request)
+            $data['activo'] = $request->has('activo') ? 1 : 0;
+            $data['guia'] = $request->has('guia') ? 1 : 0;
+            $data['novedades'] = $request->has('novedades') ? 1 : 0;
+
+            // Validar que no se haga padre de sí mismo
+            if ($request->parent_id && $request->parent_id == $request->id) {
+                return back()->withErrors(['parent_id' => 'Un departamento no puede ser padre de sí mismo']);
+            }
+
+            $dpto = Departamento::create($data);
            DB::commit();
            return redirect()->route('departamentos.index')->with('success', 'El departamento se ha creado con éxito.');
 
