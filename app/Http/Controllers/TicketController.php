@@ -84,7 +84,7 @@ class TicketController extends Controller
             'descripcion' => 'required|string',
             'tipo' => 'required|in:1,2,3,4', // 1 = Informática, 2 = Mantenimiento, 3 = SIU, 4 = Planes y Programas
             'prioridad' => 'required|integer|min:1|max:3',
-            'imagenes.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+            'imagenes.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ]);
 
         DB::beginTransaction();
@@ -105,23 +105,23 @@ class TicketController extends Controller
             // Guardar Adjuntos (si hay)
             if ($request->hasFile('imagenes')) {
                 $rutaCarpetaEnDiscoPublico = 'tickets/';
-                foreach ($request->file('imagenes') as $imagen) {
-                    $imageData = file_get_contents($imagen->getRealPath());
-                    $extension = $imagen->getClientOriginalExtension();
+                foreach ($request->file('imagenes') as $archivo) {
+                    $fileData = file_get_contents($archivo->getRealPath());
+                    $extension = $archivo->getClientOriginalExtension();
                     if (!$extension) {
                         // Intenta adivinar la extensión si getClientOriginalExtension() falla
-                        $extension = $imagen->guessExtension();
+                        $extension = $archivo->guessExtension();
                     }
                     if (!$extension) {
                         $extension = 'bin'; // Fallback a una extensión genérica
                     }
-                    $imageName = 'ticket_'. Str::uuid()->toString() . '.' . $extension;
-                    $rutaCompletaDeAlmacenamiento = $rutaCarpetaEnDiscoPublico . $imageName;
-                    Storage::disk('public')->put($rutaCompletaDeAlmacenamiento, $imageData);
-                   // $ruta = $imagen->store('tickets', 'public');
+                    $fileName = 'ticket_'. Str::uuid()->toString() . '.' . $extension;
+                    $rutaCompletaDeAlmacenamiento = $rutaCarpetaEnDiscoPublico . $fileName;
+                    Storage::disk('public')->put($rutaCompletaDeAlmacenamiento, $fileData);
+                   // $ruta = $archivo->store('tickets', 'public');
 
                     $ticket->adjuntos()->create([
-                        'archivo' => 'tickets/'.$imageName,
+                        'archivo' => 'tickets/'.$fileName,
                     ]);
                 }
             }
@@ -188,7 +188,7 @@ class TicketController extends Controller
 
     public function showHistorial(string $id)
     {
-        $ticket = Ticket::with('comentarios.usuario')->findOrFail($id);
+        $ticket = Ticket::with('comentarios.usuario', 'comentarios.adjuntos')->findOrFail($id);
         $actividades = Activity::where('subject_id', $id)
             ->where('subject_type', Ticket::class)
             ->get();
@@ -265,7 +265,7 @@ class TicketController extends Controller
 
     public function showComentarios(string $id)
     {
-        $ticket = Ticket::with('comentarios.usuario')->findOrFail($id);
+        $ticket = Ticket::with('comentarios.usuario', 'comentarios.adjuntos')->findOrFail($id);
 
         if (request()->ajax()) {
             return response()->json([

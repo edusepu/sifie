@@ -27,4 +27,9 @@ class TicketComentario extends Model
     {
         return $this->belongsTo(User::class, 'usuario_id');
     }
+
+    public function adjuntos()
+    {
+        return $this->hasMany(TicketComentarioAdjunto::class, 'ticket_comentario_id');
+    }
 }

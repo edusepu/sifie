@@ -213,6 +213,74 @@
             border-radius: 10px;
             margin-left: 8px;
         }
+
+        /* Lista de archivos seleccionados */
+        .selected-files-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            background: #f8f9fa;
+            font-size: 0.9rem;
+        }
+
+        .file-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .file-icon {
+            margin-right: 8px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: #495057;
+            word-break: break-all;
+        }
+
+        .file-size {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .remove-file-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+        }
+
+        .remove-file-btn:hover {
+            background: #c82333;
+        }
     </style>
 {{-- Bootstrap Icons --}}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
@@ -325,16 +393,23 @@
                 </div> --}}
                 <div class="demo-section">
                     <div class="mb-3">
-                        <label class="form-label">Adjuntar Imagen (5 MB Máximo)</label>
+                        <label class="form-label">Adjuntar Archivos (Imágenes o PDF - 5 MB Máximo)</label>
                         <div class="file-input-compact" id="fileInputCompact1">
-                            <input type="file" name="imagenes[]" multiple accept="image/*" id="imageFiles1">
+                            <input type="file" name="imagenes[]" multiple accept="image/*,.pdf" id="imageFiles1">
                             <label for="imageFiles1" class="file-input-label">
-                                <i class="bi bi-image"></i>
-                                <span class="file-input-text">Seleccionar imágenes...</span>
+                                <i class="bi bi-paperclip"></i>
+                                <span class="file-input-text">Seleccionar archivos...</span>
                                 <span class="file-count" id="fileCount1" style="display: none;">0</span>
                             </label>
                         </div>
                         <div class="preview-thumbnails" id="thumbnails1"></div>
+
+                        <!-- Lista de archivos seleccionados -->
+                        <div class="selected-files-list mt-2" id="selectedFilesList1" style="display: none;">
+                            <small class="text-muted">Archivos seleccionados:</small>
+                            <div class="list-group list-group-flush" id="fileList1"></div>
+                        </div>
+
                         <div class="compression-info" id="compressionInfo1" style="display: none;"></div>
                     </div>
                 </div>
@@ -413,27 +488,32 @@ class ImageCompressor {
         this.maxFileSize = options.maxFileSize || 5 * 1024 * 1024; // 5MB
     }
 
-    // Método principal para comprimir múltiples imágenes
+    // Método principal para procesar múltiples archivos
     async compressImages(files) {
-        const compressedFiles = [];
+        const processedFiles = [];
 
         for (const file of files) {
-            if (!this.isValidImage(file)) {
+            if (!this.isValidFile(file)) {
                 console.warn(`Archivo ${file.name} no es válido`);
                 continue;
             }
 
             try {
-                const compressedFile = await this.compressImage(file);
-                compressedFiles.push(compressedFile);
+                // Solo comprimir imágenes, los PDFs se mantienen como están
+                if (this.isImage(file)) {
+                    const compressedFile = await this.compressImage(file);
+                    processedFiles.push(compressedFile);
+                } else {
+                    // Es un PDF, agregarlo sin comprimir
+                    processedFiles.push(file);
+                }
             } catch (error) {
-                console.error(`Error comprimiendo ${file.name}:`, error);
-                // Opcional: usar archivo original si falla la compresión
-                compressedFiles.push(file);
+                console.error(`Error procesando ${file.name}:`, error);
+                processedFiles.push(file);
             }
         }
 
-        return compressedFiles;
+        return processedFiles;
     }
 
     // Comprimir una imagen individual
@@ -498,29 +578,30 @@ class ImageCompressor {
         return { width, height };
     }
 
-    // Validar si el archivo es una imagen válida
-    isValidImage(file) {
-        if (!file.type.startsWith('image/')) {
-            return false;
-        }
-
-        if (file.size > this.maxFileSize) {
-            return false;
-        }
-
-        return true;
+    // Validar si el archivo es válido (imagen o PDF)
+    isValidFile(file) {
+        const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+        return validTypes.includes(file.type) && file.size <= this.maxFileSize;
     }
 
-    // Obtener estadísticas de compresión
-    getCompressionStats(originalFiles, compressedFiles) {
+    isImage(file) {
+        return file.type.startsWith('image/');
+    }
+
+    isPdf(file) {
+        return file.type === 'application/pdf';
+    }
+
+    // Obtener estadísticas de procesamiento
+    getCompressionStats(originalFiles, processedFiles) {
         const originalSize = originalFiles.reduce((sum, file) => sum + file.size, 0);
-        const compressedSize = compressedFiles.reduce((sum, file) => sum + file.size, 0);
+        const processedSize = processedFiles.reduce((sum, file) => sum + file.size, 0);
 
         return {
             originalSize,
-            compressedSize,
-            savedBytes: originalSize - compressedSize,
-            compressionRatio: ((originalSize - compressedSize) / originalSize * 100).toFixed(1)
+            compressedSize: processedSize,
+            savedBytes: originalSize - processedSize,
+            compressionRatio: originalSize > 0 ? ((originalSize - processedSize) / originalSize * 100).toFixed(1) : 0
         };
     }
 }
@@ -543,13 +624,13 @@ async function compressImagesForUpload(fileInput, options = {}) {
             success: true,
             files: compressedFiles,
             stats: stats,
-            message: `${compressedFiles.length} imagen(es) comprimida(s). Reducción: ${stats.compressionRatio}%`
+            message: `${compressedFiles.length} archivo(s) procesado(s). Reducción: ${stats.compressionRatio}%`
         };
 
     } catch (error) {
         return {
             success: false,
-            message: 'Error al comprimir las imágenes: ' + error.message
+            message: 'Error al procesar los archivos: ' + error.message
         };
     }
 }
@@ -566,9 +647,9 @@ $(document).ready(function() {
 
         if (result.success) {
             // Mostrar mensaje de éxito
-            console.log(`Imágenes comprimidas: ${result.message}`);
+            console.log(`Archivos procesados: ${result.message}`);
 
-            // Opcional: Actualizar el input con archivos comprimidos
+            // Opcional: Actualizar el input con archivos procesados
             const dt = new DataTransfer();
             result.files.forEach(file => dt.items.add(file));
             this.files = dt.files;
@@ -587,14 +668,14 @@ $(document).ready(function() {
             // Mostrar loading
             showLoading(containerId, true);
 
-            // Comprimir imágenes
+            // Procesar archivos (comprimir imágenes, mantener PDFs)
             const compressor = new ImageCompressor();
-            const compressedFiles = await compressor.compressImages(files);
-            const stats = compressor.getCompressionStats(files, compressedFiles);
+            const processedFiles = await compressor.compressImages(files);
+            const stats = compressor.getCompressionStats(files, processedFiles);
 
-            // Actualizar el input con archivos comprimidos
+            // Actualizar el input con archivos procesados
             const dt = new DataTransfer();
-            compressedFiles.forEach(file => dt.items.add(file));
+            processedFiles.forEach(file => dt.items.add(file));
             input.files = dt.files;
 
             // Actualizar interfaz
@@ -620,6 +701,10 @@ $(document).ready(function() {
             const thumbnailsId = containerId.replace('fileInput', 'thumbnails').replace('Compact', '').replace('Minimal', '').replace('Button', '');
             createThumbnails(files, document.getElementById(thumbnailsId));
 
+            // Crear lista de archivos
+            const fileListId = containerId.replace('fileInput', 'selectedFilesList').replace('Compact', '').replace('Minimal', '').replace('Button', '');
+            createFileList(files, fileListId, input);
+
             // Mostrar info de compresión
             if (stats) {
                 const compressionInfoId = containerId.replace('fileInput', 'compressionInfo').replace('Compact', '').replace('Minimal', '').replace('Button', '');
@@ -635,11 +720,11 @@ $(document).ready(function() {
                 container.classList.add('has-files');
                 countElement.style.display = 'inline';
                 countElement.textContent = files.length;
-                textElement.textContent = `${files.length} imagen${files.length > 1 ? 'es' : ''} seleccionada${files.length > 1 ? 's' : ''}`;
+                textElement.textContent = `${files.length} archivo${files.length > 1 ? 's' : ''} seleccionado${files.length > 1 ? 's' : ''}`;
             } else {
                 container.classList.remove('has-files');
                 countElement.style.display = 'none';
-                textElement.textContent = 'Seleccionar imágenes...';
+                textElement.textContent = 'Seleccionar archivos...';
             }
         }
 
@@ -675,21 +760,34 @@ $(document).ready(function() {
             container.innerHTML = '';
 
             files.forEach((file, index) => {
+                const thumbnail = document.createElement('div');
+                thumbnail.className = 'preview-thumbnail';
+
                 if (file.type.startsWith('image/')) {
+                    // Mostrar preview de imagen
                     const reader = new FileReader();
                     reader.onload = function(e) {
-                        const thumbnail = document.createElement('div');
-                        thumbnail.className = 'preview-thumbnail';
                         thumbnail.innerHTML = `
                             <img src="${e.target.result}" alt="Preview">
                             <button type="button" class="remove-thumb" onclick="removeFile(${index}, '${container.id}')">
                                 <i class="bi bi-x"></i>
                             </button>
                         `;
-                        container.appendChild(thumbnail);
                     };
                     reader.readAsDataURL(file);
+                } else if (file.type === 'application/pdf') {
+                    // Mostrar icono de PDF
+                    thumbnail.innerHTML = `
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f8f9fa; color: #dc3545;">
+                            <i class="bi bi-file-earmark-pdf" style="font-size: 24px;"></i>
+                        </div>
+                        <button type="button" class="remove-thumb" onclick="removeFile(${index}, '${container.id}')">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    `;
                 }
+
+                container.appendChild(thumbnail);
             });
         }
 
@@ -728,9 +826,71 @@ $(document).ready(function() {
             return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
         }
 
+        function createFileList(files, containerId, inputElement) {
+            const container = document.getElementById(containerId);
+            const listContainer = document.getElementById(containerId.replace('selectedFilesList', 'fileList'));
+
+            if (!container || !listContainer) return;
+
+            if (files.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'block';
+            listContainer.innerHTML = '';
+
+            files.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+
+                const isPdf = file.type === 'application/pdf';
+                const icon = isPdf ? 'bi-file-earmark-pdf' : 'bi-image';
+                const iconColor = isPdf ? 'text-danger' : 'text-primary';
+
+                fileItem.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-icon">
+                            <i class="bi ${icon} ${iconColor}"></i>
+                        </div>
+                        <div class="file-details">
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-size">${formatFileSize(file.size)}</div>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-file-btn" onclick="removeFileFromList(${index}, '${inputElement.id}')">
+                        <i class="bi bi-x"></i>
+                    </button>
+                `;
+
+                listContainer.appendChild(fileItem);
+            });
+        }
+
+        function removeFileFromList(index, inputId) {
+            const input = document.getElementById(inputId);
+            const files = Array.from(input.files);
+
+            // Crear nuevo DataTransfer sin el archivo eliminado
+            const dt = new DataTransfer();
+            files.forEach((file, i) => {
+                if (i !== index) {
+                    dt.items.add(file);
+                }
+            });
+
+            // Actualizar el input
+            input.files = dt.files;
+
+            // Actualizar la visualización
+            const containerId = inputId.replace('imageFiles', 'fileInputCompact');
+            updateFileDisplay(input, containerId);
+        }
+
         function removeFile(index, containerId) {
-            console.log('Remover archivo:', index, 'del contenedor:', containerId);
-            // Implementar lógica de eliminación
+            // Función para remover archivos desde thumbnails
+            const inputId = containerId.replace('thumbnails', 'imageFiles');
+            removeFileFromList(index, inputId);
         }
 
 

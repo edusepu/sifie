@@ -190,16 +190,29 @@
                                                                         @endif
                                                                     </p>
 
-                                                                    {{-- Si querés, mostramos imágenes adjuntas (si hay) --}}
+                                                                    {{-- Archivos adjuntos (imágenes y PDFs) --}}
                                                                     @if ($ticket->adjuntos->count() > 0)
                                                                         <hr>
-                                                                        <h5>Imágenes Adjuntas</h5>
+                                                                        <h5>Archivos Adjuntos</h5>
                                                                         <div class="row">
                                                                             @foreach ($ticket->adjuntos as $adjunto)
+                                                                                @php
+                                                                                    $extension = pathinfo($adjunto->archivo, PATHINFO_EXTENSION);
+                                                                                    $isPdf = strtolower($extension) === 'pdf';
+                                                                                @endphp
                                                                                 <div class="col-md-4 mb-3">
-                                                                                    <a href="{{ asset('storage/' . $adjunto->archivo) }}" download>
-                                                                                        <img src="{{ asset('storage/' . $adjunto->archivo) }}" class="img-fluid rounded" style="cursor: pointer;" title="Haz clic para descargar">
-                                                                                    </a>
+                                                                                    @if($isPdf)
+                                                                                        <div class="text-center p-3 border rounded">
+                                                                                            <a href="{{ asset('storage/' . $adjunto->archivo) }}" target="_blank" class="text-decoration-none">
+                                                                                                <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 3rem;"></i>
+                                                                                                <p class="mt-2 mb-0">Ver PDF</p>
+                                                                                            </a>
+                                                                                        </div>
+                                                                                    @else
+                                                                                        <a href="{{ asset('storage/' . $adjunto->archivo) }}" download>
+                                                                                            <img src="{{ asset('storage/' . $adjunto->archivo) }}" class="img-fluid rounded" style="cursor: pointer;" title="Haz clic para descargar">
+                                                                                        </a>
+                                                                                    @endif
                                                                                 </div>
                                                                             @endforeach
                                                                         </div>
@@ -337,16 +350,29 @@
                                                                     @endif
                                                                 </p>
 
-                                                                {{-- Si querés, mostramos imágenes adjuntas (si hay) --}}
+                                                                {{-- Archivos adjuntos (imágenes y PDFs) --}}
                                                                 @if ($ticket->adjuntos->count() > 0)
                                                                     <hr>
-                                                                    <h5>Imágenes Adjuntas</h5>
+                                                                    <h5>Archivos Adjuntos</h5>
                                                                     <div class="row">
                                                                          @foreach ($ticket->adjuntos as $adjunto)
+                                                                            @php
+                                                                                $extension = pathinfo($adjunto->archivo, PATHINFO_EXTENSION);
+                                                                                $isPdf = strtolower($extension) === 'pdf';
+                                                                            @endphp
                                                                             <div class="col-md-4 mb-3">
-                                                                                <a href="{{ asset('storage/' . $adjunto->archivo) }}" download>
-                                                                                    <img src="{{ asset('storage/' . $adjunto->archivo) }}" class="img-fluid rounded" style="cursor: pointer;" title="Haz clic para descargar">
-                                                                                </a>
+                                                                                @if($isPdf)
+                                                                                    <div class="text-center p-3 border rounded">
+                                                                                        <a href="{{ asset('storage/' . $adjunto->archivo) }}" target="_blank" class="text-decoration-none">
+                                                                                            <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 3rem;"></i>
+                                                                                            <p class="mt-2 mb-0">Ver PDF</p>
+                                                                                        </a>
+                                                                                    </div>
+                                                                                @else
+                                                                                    <a href="{{ asset('storage/' . $adjunto->archivo) }}" download>
+                                                                                        <img src="{{ asset('storage/' . $adjunto->archivo) }}" class="img-fluid rounded" style="cursor: pointer;" title="Haz clic para descargar">
+                                                                                    </a>
+                                                                                @endif
                                                                             </div>
                                                                         @endforeach
                                                                     </div>
@@ -683,12 +709,532 @@
 
         // Exponer la función globalmente
         window.cargarComentarios = cargarComentarios;
+
+        // Event delegation para elementos dinámicos del modal de comentarios
+        $(document).on('change', '#imageFilesComentario', function() {
+            console.log('Archivos seleccionados en modal:', this.files.length);
+            if (typeof handleFileSelection === 'function') {
+                handleFileSelection(this, 'fileInputCompactComentario');
+            }
+        });
+
+        // ===== FUNCIONES PARA MODAL DE COMENTARIOS =====
+
+        // Clase para manejar compresión de archivos
+        class ImageCompressor {
+            constructor(options = {}) {
+                this.compressionQuality = options.quality || 0.8;
+                this.maxWidth = options.maxWidth || 1920;
+                this.maxHeight = options.maxHeight || 1080;
+                this.maxFileSize = options.maxFileSize || 5 * 1024 * 1024; // 5MB
+            }
+
+            async compressImages(files) {
+                const processedFiles = [];
+                for (const file of files) {
+                    if (!this.isValidFile(file)) {
+                        console.warn(`Archivo ${file.name} no es válido`);
+                        continue;
+                    }
+                    try {
+                        if (this.isImage(file)) {
+                            const compressedFile = await this.compressImage(file);
+                            processedFiles.push(compressedFile);
+                        } else {
+                            processedFiles.push(file);
+                        }
+                    } catch (error) {
+                        console.error(`Error procesando ${file.name}:`, error);
+                        processedFiles.push(file);
+                    }
+                }
+                return processedFiles;
+            }
+
+            compressImage(file) {
+                return new Promise((resolve, reject) => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const img = new Image();
+
+                    img.onload = () => {
+                        try {
+                            const { width, height } = this.calculateDimensions(img.width, img.height);
+                            canvas.width = width;
+                            canvas.height = height;
+                            ctx.drawImage(img, 0, 0, width, height);
+
+                            canvas.toBlob((blob) => {
+                                if (blob) {
+                                    const compressedFile = new File([blob], file.name, {
+                                        type: file.type,
+                                        lastModified: Date.now()
+                                    });
+                                    resolve(compressedFile);
+                                } else {
+                                    reject(new Error('Error en la compresión'));
+                                }
+                            }, file.type, this.compressionQuality);
+                        } catch (error) {
+                            reject(error);
+                        } finally {
+                            URL.revokeObjectURL(img.src);
+                        }
+                    };
+
+                    img.onerror = () => {
+                        URL.revokeObjectURL(img.src);
+                        reject(new Error('Error cargando imagen'));
+                    };
+
+                    img.src = URL.createObjectURL(file);
+                });
+            }
+
+            calculateDimensions(originalWidth, originalHeight) {
+                let width = originalWidth;
+                let height = originalHeight;
+
+                if (width > this.maxWidth || height > this.maxHeight) {
+                    const ratio = Math.min(this.maxWidth / width, this.maxHeight / height);
+                    width = Math.round(width * ratio);
+                    height = Math.round(height * ratio);
+                }
+
+                return { width, height };
+            }
+
+            isValidFile(file) {
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+                return validTypes.includes(file.type) && file.size <= this.maxFileSize;
+            }
+
+            isImage(file) {
+                return file.type.startsWith('image/');
+            }
+
+            isPdf(file) {
+                return file.type === 'application/pdf';
+            }
+
+            getCompressionStats(originalFiles, processedFiles) {
+                const originalSize = originalFiles.reduce((sum, file) => sum + file.size, 0);
+                const processedSize = processedFiles.reduce((sum, file) => sum + file.size, 0);
+
+                return {
+                    originalSize,
+                    compressedSize: processedSize,
+                    savedBytes: originalSize - processedSize,
+                    compressionRatio: originalSize > 0 ? ((originalSize - processedSize) / originalSize * 100).toFixed(1) : 0
+                };
+            }
+        }
+
+        // Funciones de manejo de archivos
+        async function handleFileSelection(input, containerId) {
+            const files = Array.from(input.files);
+            if (files.length === 0) return;
+
+            showLoading(containerId, true);
+
+            const compressor = new ImageCompressor();
+            const processedFiles = await compressor.compressImages(files);
+            const stats = compressor.getCompressionStats(files, processedFiles);
+
+            const dt = new DataTransfer();
+            processedFiles.forEach(file => dt.items.add(file));
+            input.files = dt.files;
+
+            updateFileDisplay(input, containerId, stats);
+            showLoading(containerId, false);
+        }
+
+        function updateFileDisplay(input, containerId, stats = null) {
+            const container = document.getElementById(containerId);
+            const files = Array.from(input.files);
+
+            console.log('updateFileDisplay llamada con:', containerId, 'archivos:', files.length);
+
+            updateCompactDisplay(container, files, stats);
+
+            const thumbnailsId = containerId.replace('fileInputCompact', 'thumbnails');
+            createThumbnails(files, document.getElementById(thumbnailsId));
+
+            const fileListId = containerId.replace('fileInputCompact', 'selectedFilesList');
+            console.log('Calculando fileListId:', fileListId);
+            createFileList(files, fileListId, input);
+
+            if (stats) {
+                const compressionInfoId = containerId.replace('fileInputCompact', 'compressionInfo');
+                showCompressionInfo(compressionInfoId, stats);
+            }
+        }
+
+        function updateCompactDisplay(container, files, stats) {
+            const countElement = container.querySelector('.file-count');
+            const textElement = container.querySelector('.file-input-text');
+
+            if (files.length > 0) {
+                container.classList.add('has-files');
+                countElement.style.display = 'inline';
+                countElement.textContent = files.length;
+                textElement.textContent = `${files.length} archivo${files.length > 1 ? 's' : ''} seleccionado${files.length > 1 ? 's' : ''}`;
+            } else {
+                container.classList.remove('has-files');
+                countElement.style.display = 'none';
+                textElement.textContent = 'Seleccionar archivos...';
+            }
+        }
+
+        function createThumbnails(files, container) {
+            if (!container) return;
+            container.innerHTML = '';
+
+            files.forEach((file, index) => {
+                const thumbnail = document.createElement('div');
+                thumbnail.className = 'preview-thumbnail';
+
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        thumbnail.innerHTML = `
+                            <img src="${e.target.result}" alt="Preview">
+                            <button type="button" class="remove-thumb" onclick="removeFileComentario(${index})">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        `;
+                    };
+                    reader.readAsDataURL(file);
+                } else if (file.type === 'application/pdf') {
+                    thumbnail.innerHTML = `
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f8f9fa; color: #dc3545;">
+                            <i class="bi bi-file-earmark-pdf" style="font-size: 24px;"></i>
+                        </div>
+                        <button type="button" class="remove-thumb" onclick="removeFileComentario(${index})">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    `;
+                }
+
+                container.appendChild(thumbnail);
+            });
+        }
+
+        function createFileList(files, containerId, inputElement) {
+            const container = document.getElementById(containerId);
+
+            let listContainerId;
+            if (containerId === 'selectedFilesListComentario') {
+                listContainerId = 'fileListComentario';
+            } else {
+                listContainerId = containerId.replace('selectedFilesList', 'fileList');
+            }
+
+            const listContainer = document.getElementById(listContainerId);
+
+            if (!container || !listContainer) {
+                console.log('Contenedores no encontrados:', containerId, listContainerId);
+                return;
+            }
+
+            if (files.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'block';
+            listContainer.innerHTML = '';
+
+            console.log('Creando lista con', files.length, 'archivos');
+
+            files.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+
+                const isPdf = file.type === 'application/pdf';
+                const icon = isPdf ? 'bi-file-earmark-pdf' : 'bi-image';
+                const iconColor = isPdf ? 'text-danger' : 'text-primary';
+
+                fileItem.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-icon">
+                            <i class="bi ${icon} ${iconColor}"></i>
+                        </div>
+                        <div class="file-details">
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-size">${formatFileSize(file.size)}</div>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-file-btn" onclick="removeFileFromList(${index}, '${inputElement.id}')">
+                        <i class="bi bi-x"></i>
+                    </button>
+                `;
+
+                listContainer.appendChild(fileItem);
+            });
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function removeFileFromList(index, inputId) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+
+            const files = Array.from(input.files);
+
+            const dt = new DataTransfer();
+            files.forEach((file, i) => {
+                if (i !== index) {
+                    dt.items.add(file);
+                }
+            });
+
+            input.files = dt.files;
+
+            const containerId = inputId.replace('imageFiles', 'fileInputCompact');
+            updateFileDisplay(input, containerId);
+        }
+
+        function removeFileComentario(index) {
+            removeFileFromList(index, 'imageFilesComentario');
+        }
+
+        function showCompressionInfo(infoId, stats) {
+            const infoElement = document.getElementById(infoId);
+            if (infoElement && stats.compressionRatio > 0) {
+                infoElement.style.display = 'block';
+                infoElement.innerHTML = `
+                    <i class="bi bi-check-circle me-1"></i>
+                    Compresión aplicada: ${stats.compressionRatio}% de reducción
+                `;
+            }
+        }
+
+        function showLoading(containerId, show) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const label = container.querySelector('.file-input-label');
+            if (!label) return;
+
+            if (show) {
+                const spinner = '<span class="loading-spinner"></span>';
+                if (label.innerHTML.indexOf('loading-spinner') === -1) {
+                    label.innerHTML = spinner + label.innerHTML;
+                }
+            } else {
+                const spinner = label.querySelector('.loading-spinner');
+                if (spinner) spinner.remove();
+            }
+        }
+
+        // Exponer funciones globalmente
+        window.handleFileSelection = handleFileSelection;
+        window.updateFileDisplay = updateFileDisplay;
+        window.createFileList = createFileList;
+        window.removeFileFromList = removeFileFromList;
+        window.removeFileComentario = removeFileComentario;
     </script>
 
 @endsection
 
 {{-- DataTables CSS --}}
 @section('css')
+    <style>
+        /* Estilos para modal de comentarios */
+        .preview-thumbnails {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preview-thumbnail {
+            position: relative;
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid #dee2e6;
+        }
+
+        .preview-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-thumbnail .remove-thumb {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #0d6efd;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .compression-info {
+            font-size: 0.8rem;
+            color: #28a745;
+            margin-top: 5px;
+        }
+
+        .file-input-compact {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-compact input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-compact .file-input-label {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            min-height: 38px;
+        }
+
+        .file-input-compact .file-input-label:hover {
+            background: #e9ecef;
+            border-color: #0d6efd;
+        }
+
+        .file-input-compact .file-input-label i {
+            margin-right: 8px;
+            color: #6c757d;
+        }
+
+        .file-input-compact .file-input-text {
+            flex: 1;
+            color: #6c757d;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-input-compact.has-files .file-input-text {
+            color: #198754;
+            font-weight: 500;
+        }
+
+        .file-input-compact .file-count {
+            background: #0d6efd;
+            color: white;
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        .selected-files-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            background: #f8f9fa;
+            font-size: 0.9rem;
+        }
+
+        .file-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .file-icon {
+            margin-right: 8px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: #495057;
+            word-break: break-all;
+        }
+
+        .file-size {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .remove-file-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+        }
+
+        .remove-file-btn:hover {
+            background: #c82333;
+        }
+    </style>
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
     <style>
