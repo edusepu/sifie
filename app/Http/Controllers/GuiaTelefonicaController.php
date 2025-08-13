@@ -3,95 +3,294 @@
 namespace App\Http\Controllers;
 
 use App\Models\Departamento;
+use App\Models\Persona;
+use App\Models\Oficina;
 use Illuminate\Http\Request;
-use App\Models\GuiaTelefonica;
-
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class GuiaTelefonicaController extends Controller
 {
-
-    public function index()
+    /**
+     * Display a listing of the resource.
+     */
+        public function index(Request $request)
     {
-       
-        $datos = GuiaTelefonica::all();
-        $departamentos = Departamento::where('activo', 1)->get()->pluck("descripcion", "id");
+        $search = $request->get('search');
+        $departamento_id = $request->get('departamento');
 
-        return view('guia_telefonica_views.welcome', compact('datos','departamentos'));
+        // Obtener personas con sus relaciones
+        $personas = Persona::with(['grado', 'departamento', 'tipoArma'])
+            ->leftJoin('grados', 'personas.grado_id', '=', 'grados.id')
+            ->select(
+                'personas.id',
+                'personas.nombre',
+                'personas.apellido',
+                'personas.email',
+                'personas.interno',
+                'personas.cargo',
+                'personas.departamento_id',
+                'personas.grado_id',
+                'personas.antiguedad',
+                'personas.activo',
+                'personas.guia_telefonica',
+                DB::raw("'persona' as tipo_entidad"),
+                DB::raw("CONCAT(personas.nombre, ' ', personas.apellido) as nombre_completo"),
+                DB::raw("COALESCE(grados.escalafon, 999) as escalafon"),
+                DB::raw("personas.updated_at as updated_at")
+            )
+            ->activas()
+            ->enGuiaTelefonica()
+            ->deDepartamentosEnGuia() // Solo departamentos que aparecen en la guía
+            ->search($search)
+            ->byDepartamento($departamento_id);
+
+        // Obtener oficinas
+        $oficinas = Oficina::with('departamento')
+            ->select(
+                'id',
+                'nombre',
+                DB::raw("NULL as apellido"),
+                'email',
+                'interno',
+                'descripcion_corta as cargo',
+                'departamento_id',
+                DB::raw("NULL as grado_id"),
+                DB::raw("NULL as antiguedad"),
+                'activo',
+                DB::raw("1 as guia_telefonica"),
+                DB::raw("'oficina' as tipo_entidad"),
+                'nombre as nombre_completo',
+                DB::raw("999 as escalafon"), // Para que aparezcan al final
+                'updated_at'
+            )
+            ->activas()
+            ->search($search)
+            ->byDepartamento($departamento_id);
+
+        // Combinar y ordenar
+        $resultados = $personas->union($oficinas)
+            ->orderBy('escalafon', 'asc')
+            ->orderByRaw('COALESCE(grado_id, 0) DESC')
+            ->orderByRaw('COALESCE(antiguedad, 999) ASC')
+            ->orderBy('nombre_completo', 'asc')
+            ->paginate(20);
+
+        // Obtener todos los departamentos para el filtro
+        $departamentos = Departamento::where('activo', 1)
+            ->where('guia', true) // Solo departamentos que aparecen en la guía
+            ->get();
+
+        return view('guia_telefonica.index', compact('resultados', 'departamentos', 'search', 'departamento_id'));
     }
 
+    /**
+     * Exportar guía telefónica a PDF
+     */
+        public function exportarPDF()
+    {
+        // Obtener solo departamentos padre principales (sin parent_id) que aparecen en la guía
+        $departamentosPrincipales = Departamento::where('activo', 1)
+            ->where('guia', true)
+            ->whereNull('parent_id') // Solo departamentos padre principales
+            ->with(['children' => function($query) {
+                $query->where('activo', 1)
+                    ->where('guia', true);
+            }])
+            ->orderBy('descripcion', 'asc')
+            ->get();
 
-public function update(Request $request, $id){
+        // Para cada departamento principal, consolidar todas las personas y oficinas
+        // El ordenamiento final respeta la jerarquía: escalafón → grado → antigüedad → nombre
+        foreach ($departamentosPrincipales as $departamentoPrincipal) {
+            // Obtener personas del departamento principal
+            $personasPrincipales = Persona::with(['grado', 'tipoArma'])
+                ->leftJoin('grados', 'personas.grado_id', '=', 'grados.id')
+                ->select('personas.*', 'grados.escalafon')
+                ->where('departamento_id', $departamentoPrincipal->id)
+                ->activas()
+                ->enGuiaTelefonica()
+                ->deDepartamentosEnGuia()
+                ->orderByRaw('COALESCE(grados.escalafon, 999) ASC')
+                ->orderByRaw('COALESCE(personas.grado_id, 0) DESC')
+                ->orderByRaw('COALESCE(personas.antiguedad, 999) ASC')
+                ->orderBy('personas.nombre', 'asc')
+                ->get();
 
-    try {
-        $request->validate([
-            'numero' => 'required |min:4',
-            'grado_cat' => 'required|min:4',
-            'apellido_nombre' => 'required|min:50',
-            'cargo_puesto' => 'required|min:50',
-            'id_departamento' => 'required|min: 4',
-        ]);
+            // Obtener oficinas del departamento principal
+            $oficinasPrincipales = Oficina::where('departamento_id', $departamentoPrincipal->id)
+                ->activas()
+                ->orderBy('orden', 'asc')
+                ->orderBy('nombre', 'asc')
+                ->get();
 
-        DB::beginTransaction();
+            // Obtener personas de todos los subdepartamentos
+            $personasSubdepartamentos = collect();
+            $oficinasSubdepartamentos = collect();
 
-        $dato = GuiaTelefonica::find($id);
-        $dato->update($request->input());
+            foreach ($departamentoPrincipal->children as $subdepartamento) {
+                $personasSub = Persona::with(['grado', 'tipoArma'])
+                    ->leftJoin('grados', 'personas.grado_id', '=', 'grados.id')
+                    ->select('personas.*', 'grados.escalafon')
+                    ->where('departamento_id', $subdepartamento->id)
+                    ->activas()
+                    ->enGuiaTelefonica()
+                    ->deDepartamentosEnGuia()
+                    ->orderByRaw('COALESCE(grados.escalafon, 999) ASC')
+                    ->orderByRaw('COALESCE(personas.grado_id, 0) DESC')
+                    ->orderByRaw('COALESCE(personas.antiguedad, 999) ASC')
+                    ->orderBy('personas.nombre', 'asc')
+                    ->get();
 
-        $dato->save();
-        DB::commit();
-        return redirect()->route('guiatelefonica.index');
+                $oficinasSub = Oficina::where('departamento_id', $subdepartamento->id)
+                    ->activas()
+                    ->orderBy('orden', 'asc')
+                    ->orderBy('nombre', 'asc')
+                    ->get();
 
+                $personasSubdepartamentos = $personasSubdepartamentos->merge($personasSub);
+                $oficinasSubdepartamentos = $oficinasSubdepartamentos->merge($oficinasSub);
+            }
+
+            // Combinar y ordenar todas las personas y oficinas del departamento principal
+            // Ordenamiento: escalafón (asc) → grado_id (desc) → antigüedad (asc) → nombre (asc)
+            // Las personas sin grado van al final (escalafón = 999)
+            $departamentoPrincipal->todasPersonas = $personasPrincipales->merge($personasSubdepartamentos)
+                ->sortBy(function($persona) {
+                    // Primero por escalafón (ascendente) - usar el campo directo de la consulta
+                    $escalafon = $persona->escalafon ?? 999;
+
+                    // Luego por grado_id (descendente - mayor grado primero)
+                    $gradoId = $persona->grado_id ?? 0;
+
+                    // Luego por antigüedad (ascendente - menor antigüedad primero)
+                    $antiguedad = $persona->antiguedad ?? 999;
+
+                    // Finalmente por nombre (ascendente)
+                    $nombre = strtolower($persona->nombre ?? '');
+
+                    return [$escalafon, -$gradoId, $antiguedad, $nombre];
+                });
+
+            $departamentoPrincipal->todasOficinas = $oficinasPrincipales->merge($oficinasSubdepartamentos)
+                ->sortBy(function($oficina) {
+                    // Primero por orden (ascendente)
+                    $orden = $oficina->orden ?? 999;
+
+                    // Luego por nombre (ascendente)
+                    $nombre = strtolower($oficina->nombre ?? '');
+
+                    return [$orden, $nombre];
+                });
+        }
+
+                // Generar PDF
+        $pdf = PDF::loadView('guia_telefonica.pdf', compact('departamentosPrincipales'));
+
+        // Configurar el PDF
+        $pdf->setPaper('A4', 'portrait');
+
+        // Descargar el PDF
+        return $pdf->download('guia_telefonica_' . date('Y-m-d') . '.pdf');
     }
-     catch (\Exception $e) {
-         DB::rollback();
-         dd($e->getMessage());
-         return back()->withErrors($e->getMessage());
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Persona $persona)
+    {
+        $persona->load(['grado', 'departamento', 'tipoArma']);
+        return view('guia_telefonica.show', compact('persona'));
+    }
+
+          // API para búsqueda rápida (opcional)
+     public function busquedaRapida(Request $request)
+     {
+         $search = $request->get('q');
+
+         // Obtener personas
+         $personas = Persona::with(['grado', 'departamento'])
+             ->activas()
+             ->enGuiaTelefonica()
+             ->search($search)
+             ->limit(5)
+             ->get()
+             ->map(function ($persona) {
+                 return [
+                     'id' => $persona->id,
+                     'nombre' => $persona->nombre_con_grado,
+                     'cargo' => $persona->cargo,
+                     'departamento' => $persona->departamento->nombre ?? '',
+                     'interno' => $persona->interno,
+                     'email' => $persona->email,
+                     'tipo' => 'persona'
+                 ];
+             });
+
+         // Obtener oficinas
+         $oficinas = Oficina::with('departamento')
+             ->activas()
+             ->search($search)
+             ->whereHas('departamento', function($query) {
+                 $query->where('guia', true);
+             })
+             ->limit(5)
+             ->get()
+             ->map(function ($oficina) {
+                 return [
+                     'id' => $oficina->id,
+                     'nombre' => $oficina->nombre,
+                     'cargo' => $oficina->descripcion_corta,
+                     'departamento' => $oficina->departamento->nombre ?? '',
+                     'interno' => $oficina->interno,
+                     'email' => $oficina->email,
+                     'tipo' => 'oficina'
+                 ];
+             });
+
+         // Combinar resultados
+         $resultados = $personas->concat($oficinas)->take(10);
+
+         return response()->json($resultados);
      }
 
-}
-
-public function store(Request $request){
-
-    try {
-        $request->validate([
-            'numero' => 'required|min:4',
-            'grado_cat' => 'required|min:10',
-            'apellido_nombre' => 'required|min:50',
-            'cargo_puesto' => 'required|min:50',
-            'id_departamento' => 'required',
-        ]);
-        DB::beginTransaction();
-
-    $registro = new GuiaTelefonica;
-    $registro->numero = $request->input('numero');
-    $registro->grado_cat = $request->input('grado_cat');
-    $registro->apellido_nombre = $request->input('apellido_nombre');
-    $registro->cargo_puesto = $request->input('cargo_puesto');
-    $registro->id_departamento = $request->input('id_departamento');
-
-
-    $registro->save();
-    DB::commit();
-
-
-
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        //
     }
-     catch (\Exception $e) {
-         DB::rollback();
-         dd($e->getMessage());
-         return back()->withErrors($e->getMessage());
-     }
-     //return redirect()->route('nombre.de.la.ruta.de.exito')->with('success', 'Registro guardado correctamente.');
-}
 
-public function destroy($id){
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        //
+    }
 
- $registro = GuiaTelefonica::find($id);
-
- $registro->delete();
-
- return redirect()->route('guiatelefonica.index');
-
-}
-
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        //
+    }
 }

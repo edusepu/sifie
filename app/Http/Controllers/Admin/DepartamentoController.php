@@ -72,9 +72,10 @@ class DepartamentoController extends Controller
     public function edit($id)
     {
       $data = Departamento::find($id);
+      $departamentosFormatted = Departamento::getHierarchicalForSelect();
       $titulo = 'Editar Departamento';
       $vista = "admin.departamentos.edit";
-      return view('layouts.modalEdit', compact('data', 'titulo', 'vista', 'id'));
+      return view('layouts.modalEdit', compact('data', 'titulo', 'vista', 'id', 'departamentosFormatted'));
     }
     /**
      * Show the form for editing the specified resource.
@@ -90,16 +91,28 @@ class DepartamentoController extends Controller
          $request->validate([
             'descripcion' => 'required|string|max:255',
             'abreviatura' => 'nullable|string|max:20',
+            'parent_id' => 'nullable|exists:departamentos,id',
          ]);
          try {
              DB::beginTransaction();
              $dpto = Departamento::find($id);
+
+             // Validar que no se haga padre de sí mismo
+             if ($request->parent_id && $request->parent_id == $id) {
+                 return back()->withErrors(['parent_id' => 'Un departamento no puede ser padre de sí mismo']);
+             }
 
              // Asegúrate de que los valores de los checkboxes se manejen correctamente
              $data = $request->all();
              $data['activo'] = $request->has('activo') ? 1 : 0;
              $data['guia'] = $request->has('guia') ? 1 : 0;
              $data['novedades'] = $request->has('novedades') ? 1 : 0;
+
+             // Manejar el campo parent_id (convertir string vacío a null)
+             if ($request->parent_id === '') {
+                 $data['parent_id'] = null;
+             }
+
              $dpto->update($data);
 
              DB::commit();

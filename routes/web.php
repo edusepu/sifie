@@ -158,3 +158,18 @@ Route::group(['prefix' => 'salida-guarnicion', 'middleware' => ['auth']], functi
     Route::get('/tabla-ajax', [SalidaGuarnicionController::class, 'tablaAjax'])->name('salida-guarnicion.tablaAjax');
 });
 
+//Rutas para la guia telefonica
+Route::prefix('guia-telefonica')->name('guia-telefonica.')->group(function () {
+    Route::get('/', [GuiaTelefonicaController::class, 'index'])->name('index');
+    Route::get('/exportar-pdf', [GuiaTelefonicaController::class, 'exportarPDF'])->name('exportar-pdf');
+    //Route::get('/crear', [GuiaTelefonicaController::class, 'create'])->name('create');
+    //Route::post('/', [GuiaTelefonicaController::class, 'store'])->name('store');
+    Route::get('/{persona}', [GuiaTelefonicaController::class, 'show'])->name('show');
+    //Route::get('/{persona}/editar', [GuiaTelefonicaController::class, 'edit'])->name('edit');
+   // Route::put('/{persona}', [GuiaTelefonicaController::class, 'update'])->name('update');
+    //Route::delete('/{persona}', [GuiaTelefonicaController::class, 'destroy'])->name('destroy');
+    //Route::post('/importar', [GuiaTelefonicaController::class, 'importarExcel'])->name('importar');
+
+    // API para búsqueda rápida
+    Route::get('/api/busqueda-rapida', [GuiaTelefonicaController::class, 'busquedaRapida'])->name('api.busqueda-rapida');
+});

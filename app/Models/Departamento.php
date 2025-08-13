@@ -16,6 +16,11 @@ class Departamento extends Model
         return $this->hasMany(Persona::class);
     }
 
+    public function oficinas()
+    {
+        return $this->hasMany(Oficina::class);
+    }
+
     public function parent()
     {
         return $this->belongsTo(Departamento::class, 'parent_id');

@@ -428,6 +428,10 @@ return [
                     'url'  => 'admin/personas',
                 ],
                 [
+                    'text' => 'Guia Telefonica',
+                    'url'  => 'admin/oficinas',
+                ],
+                [
                     'text' => 'Carreras',
                     'url'  => 'admin/carreras',
                 ],
@@ -491,6 +495,13 @@ return [
             'can' => 'salida-guarnicion.ver'
         ],
 
+        ['header' => 'Guia Telefonica'],
+        [
+            'text'    => 'Guia Telefonica',
+            'icon'    => 'fa fa-id-card',
+            'route'  => 'guia-telefonica.index',
+           /*  'can' => 'guia-telefonica.ver' */
+        ],
        /*  ['header' => 'labels'],
         [
             'text'       => 'important',

@@ -27,7 +27,7 @@ class PersonaController extends Controller
     }
 
     public function ordenar()
-    {     
+    {
         //   $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
      //   $departamentos = DB::table('departamentos')->where('activo', 1)->get()->pluck("descripcion", "id");
       //  $armas = Armas::where('activo', 1)->get()->pluck("descripcion", "id");
@@ -50,11 +50,11 @@ class PersonaController extends Controller
     {
         $personaId = $request->persona_id;
         $direccion = $request->direccion;
-    
+
         // Obtener la persona actual para conocer su antigüedad y grado_id
         $persona = Persona::findOrFail($personaId);
         $gradoId = $persona->grado_id;
-    
+
         // Buscar la persona con el mismo grado_id y con el valor de antigüedad más cercano en la dirección indicada
         if ($direccion === 'up') {
             // Buscar el registro con antigüedad inmediatamente menor y el mismo grado_id
@@ -69,24 +69,24 @@ class PersonaController extends Controller
                                   ->orderBy('antiguedad', 'asc')
                                   ->first();
         }
-    
+
         // Verificar que se encontró otra persona para el intercambio
         if ($otraPersona) {
             // Intercambiar los valores de antigüedad
             $tempAntiguedad = $persona->antiguedad;
             $persona->antiguedad = $otraPersona->antiguedad;
             $otraPersona->antiguedad = $tempAntiguedad;
-    
+
             // Guardar los cambios en la base de datos
             $persona->save();
             $otraPersona->save();
-    
+
             return response()->json(['success' => true]);
         }
-    
+
         return response()->json(['success' => false, 'message' => 'No se encontró una persona para intercambiar']);
     }
-    
+
 
 
 
@@ -98,7 +98,8 @@ class PersonaController extends Controller
         $grados = Grado::where('activo', 1)->get()->pluck("descripcion", "id");
         $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
         $departamentos = DB::table('departamentos')->where('activo', 1)->get()->pluck("descripcion", "id");
-        return view('admin.personas.create', compact('grados', 'tipoPersonas', 'departamentos'));
+        $armas = Armas::where('activo', 1)->get()->pluck("descripcion", "id");
+        return view('admin.personas.create', compact('grados', 'tipoPersonas', 'departamentos', 'armas'));
     }
 
     /**
@@ -133,7 +134,6 @@ class PersonaController extends Controller
         $tipoPersonas = TipoPersona::where('activo', 1)->get()->pluck("descripcion", "id");
         $departamentos = DB::table('departamentos')->where('activo', 1)->get()->pluck("descripcion", "id");
         $armas = Armas::where('activo', 1)->get()->pluck("descripcion", "id");
-//        return view('admin.personas.edit', compact('persona', 'grados', 'tipoPersonas', 'departamentos', 'armas'));
         $titulo = 'Información Persona';
         $vista = "admin.personas.show";
         return view('layouts.modalEdit', compact('data', 'titulo', 'vista', 'id', 'grados', 'tipoPersonas', 'departamentos', 'armas'));

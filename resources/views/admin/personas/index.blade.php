@@ -40,6 +40,7 @@
                         <th class="p-3">{{ __('Email') }}</th>
                         <th class="p-3">{{ __('Cargo') }}</th>
                         <th class="p-3">{{ __('Estado') }}</th>
+                        <th class="p-3">{{ __('Guía Telefónica') }}</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -57,6 +58,13 @@
                                 <span class="badge badge-danger">Eliminado</span>
                             @else
                                 <span class="badge badge-success">Activo</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if($data->guia_telefonica == 1)
+                                <span class="badge badge-success">Sí</span>
+                            @else
+                                <span class="badge badge-warning">No</span>
                             @endif
                         </td>
                         <td class="text-right">

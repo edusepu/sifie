@@ -64,8 +64,13 @@
             {!! Form::label('cargo', 'Cargo:') !!}
             {!! Form::text('cargo', null, ['class' => 'form-control']) !!}
         </div>
+    </div>
 
-
+    <div class="row">
+        <div class="col-6">
+            {!! Form::label('guia_telefonica', 'Aparece en Guía Telefónica:') !!}
+            {!! Form::select('guia_telefonica', [1 => 'Sí', 0 => 'No'], null, ['class' => 'form-control']) !!}
+        </div>
     </div>
 
         <div class="text-right">
