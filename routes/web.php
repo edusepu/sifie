@@ -162,6 +162,7 @@ Route::group(['prefix' => 'salida-guarnicion', 'middleware' => ['auth']], functi
 Route::prefix('guia-telefonica')->name('guia-telefonica.')->group(function () {
     Route::get('/', [GuiaTelefonicaController::class, 'index'])->name('index');
     Route::get('/exportar-pdf', [GuiaTelefonicaController::class, 'exportarPDF'])->name('exportar-pdf');
+    Route::get('/descargar-pdf', [GuiaTelefonicaController::class, 'descargarPDF'])->name('descargar-pdf');
     //Route::get('/crear', [GuiaTelefonicaController::class, 'create'])->name('create');
     //Route::post('/', [GuiaTelefonicaController::class, 'store'])->name('store');
     Route::get('/{persona}', [GuiaTelefonicaController::class, 'show'])->name('show');

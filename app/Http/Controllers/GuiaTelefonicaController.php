@@ -212,8 +212,136 @@ class GuiaTelefonicaController extends Controller
             'enable_remote' => false
         ]);
 
-        // Descargar el PDF
-        return $pdf->download('guia_telefonica_' . date('Y-m-d') . '.pdf');
+        // Mostrar PDF en el navegador (funciona sin extensión GD)
+        return $pdf->stream('guia_telefonica_' . date('Y-m-d') . '.pdf');
+    }
+
+    /**
+     * Descargar guía telefónica a PDF (requiere extensión GD)
+     */
+    public function descargarPDF()
+    {
+        // Verificar permiso específico
+        $this->authorize('guia-telefonica.ver');
+
+        // Obtener solo departamentos padre principales (sin parent_id) que aparecen en la guía
+        $departamentosPrincipales = Departamento::where('activo', 1)
+            ->where('guia', true)
+            ->whereNull('parent_id') // Solo departamentos padre principales
+            ->with(['children' => function($query) {
+                $query->where('activo', 1)
+                    ->where('guia', true);
+            }])
+            ->orderBy('descripcion', 'asc')
+            ->get();
+
+        // Para cada departamento principal, consolidar todas las personas y oficinas
+        // El ordenamiento final respeta la jerarquía: escalafón → grado → antigüedad → nombre
+        foreach ($departamentosPrincipales as $departamentoPrincipal) {
+            // Obtener personas del departamento principal
+            $personasPrincipales = Persona::with(['grado', 'tipoArma'])
+                ->leftJoin('grados', 'personas.grado_id', '=', 'grados.id')
+                ->select('personas.*', 'grados.escalafon')
+                ->where('departamento_id', $departamentoPrincipal->id)
+                ->activas()
+                ->enGuiaTelefonica()
+                ->deDepartamentosEnGuia()
+                ->orderByRaw('COALESCE(grados.escalafon, 999) ASC')
+                ->orderByRaw('COALESCE(personas.grado_id, 0) DESC')
+                ->orderByRaw('COALESCE(personas.antiguedad, 999) ASC')
+                ->orderBy('personas.nombre', 'asc')
+                ->get();
+
+            // Obtener oficinas del departamento principal
+            $oficinasPrincipales = Oficina::where('departamento_id', $departamentoPrincipal->id)
+                ->activas()
+                ->orderBy('orden', 'asc')
+                ->orderBy('nombre', 'asc')
+                ->get();
+
+            // Obtener personas de todos los subdepartamentos
+            $personasSubdepartamentos = collect();
+            $oficinasSubdepartamentos = collect();
+
+            foreach ($departamentoPrincipal->children as $subdepartamento) {
+                $personasSub = Persona::with(['grado', 'tipoArma'])
+                    ->leftJoin('grados', 'personas.grado_id', '=', 'grados.id')
+                    ->select('personas.*', 'grados.escalafon')
+                    ->where('departamento_id', $subdepartamento->id)
+                    ->activas()
+                    ->enGuiaTelefonica()
+                    ->deDepartamentosEnGuia()
+                    ->orderByRaw('COALESCE(grados.escalafon, 999) ASC')
+                    ->orderByRaw('COALESCE(personas.grado_id, 0) DESC')
+                    ->orderByRaw('COALESCE(personas.antiguedad, 999) ASC')
+                    ->orderBy('personas.nombre', 'asc')
+                    ->get();
+
+                $oficinasSub = Oficina::where('departamento_id', $subdepartamento->id)
+                    ->activas()
+                    ->orderBy('orden', 'asc')
+                    ->orderBy('nombre', 'asc')
+                    ->get();
+
+                $personasSubdepartamentos = $personasSubdepartamentos->merge($personasSub);
+                $oficinasSubdepartamentos = $oficinasSubdepartamentos->merge($oficinasSub);
+            }
+
+            // Combinar y ordenar todas las personas y oficinas del departamento principal
+            // Ordenamiento: escalafón (asc) → grado_id (desc) → antigüedad (asc) → nombre (asc)
+            // Las personas sin grado van al final (escalafón = 999)
+            $departamentoPrincipal->todasPersonas = $personasPrincipales->merge($personasSubdepartamentos)
+                ->sortBy(function($persona) {
+                    // Primero por escalafón (ascendente) - usar el campo directo de la consulta
+                    $escalafon = $persona->escalafon ?? 999;
+
+                    // Luego por grado_id (descendente - mayor grado primero)
+                    $gradoId = $persona->grado_id ?? 0;
+
+                    // Luego por antigüedad (ascendente - menor antigüedad primero)
+                    $antiguedad = $persona->antiguedad ?? 999;
+
+                    // Finalmente por nombre (ascendente)
+                    $nombre = strtolower($persona->nombre ?? '');
+
+                    return [$escalafon, -$gradoId, $antiguedad, $nombre];
+                });
+
+            $departamentoPrincipal->todasOficinas = $oficinasPrincipales->merge($oficinasSubdepartamentos)
+                ->sortBy(function($oficina) {
+                    // Primero por orden (ascendente)
+                    $orden = $oficina->orden ?? 999;
+
+                    // Luego por nombre (ascendente)
+                    $nombre = strtolower($oficina->nombre ?? '');
+
+                    return [$orden, $nombre];
+                });
+        }
+
+        // Generar PDF
+        $pdf = Pdf::loadView('guia_telefonica.pdf', compact('departamentosPrincipales'));
+
+        // Configurar el PDF con opciones robustas
+        $pdf->setPaper('A4', 'portrait');
+        $pdf->setOptions([
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => false,
+            'defaultFont' => 'Arial',
+            'dpi' => 120,
+            'chroot' => public_path(),
+            'enable_php' => false,
+            'enable_javascript' => false,
+            'enable_remote' => false
+        ]);
+
+        // Intentar descargar el PDF (puede fallar si no hay extensión GD)
+        try {
+            return $pdf->download('guia_telefonica_' . date('Y-m-d') . '.pdf');
+        } catch (\Exception $e) {
+            // Si falla la descarga, mostrar en el navegador
+            return $pdf->stream('guia_telefonica_' . date('Y-m-d') . '.pdf');
+        }
     }
 
     /**

@@ -12,10 +12,16 @@
             <small class="text-muted">{{ $resultados->total() }} entidades en el directorio</small>
         </div>
         <div>
-            <a href="{{ route('guia-telefonica.exportar-pdf') }}" class="btn btn-success" title="Exportar a PDF">
-                <i class="fas fa-file-pdf mr-1"></i>
-                Exportar PDF
-            </a>
+            <div class="btn-group" role="group">
+                <a href="{{ route('guia-telefonica.exportar-pdf') }}" class="btn btn-success" title="Ver PDF en el navegador" target="_blank">
+                    <i class="fas fa-eye mr-1"></i>
+                    Ver PDF
+                </a>
+                <a href="{{ route('guia-telefonica.descargar-pdf') }}" class="btn btn-primary" title="Descargar PDF (requiere extensión GD)">
+                    <i class="fas fa-download mr-1"></i>
+                    Descargar PDF
+                </a>
+            </div>
         </div>
     </div>
 @stop
@@ -437,7 +443,7 @@
     background: #f4f6f9 !important;
 }
 
-    /* Contenedor de personas - Lista elegante */
+/* Contenedor de personas - Lista elegante */
 .persons-container {
     border-top: 1px solid #dee2e6;
 }
