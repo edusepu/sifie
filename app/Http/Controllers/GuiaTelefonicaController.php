@@ -87,6 +87,26 @@ class GuiaTelefonicaController extends Controller
             ->orderBy('nombre_completo', 'asc')
             ->paginate(20);
 
+        // Recargar las relaciones para las personas después del union
+        $personasIds = $resultados->where('tipo_entidad', 'persona')->pluck('id');
+        if ($personasIds->count() > 0) {
+            $personasConRelaciones = Persona::with(['grado', 'departamento', 'tipoArma'])
+                ->whereIn('id', $personasIds)
+                ->get()
+                ->keyBy('id');
+
+            // Agregar las relaciones a los resultados
+            $resultados->getCollection()->transform(function ($item) use ($personasConRelaciones) {
+                if ($item->tipo_entidad === 'persona' && isset($personasConRelaciones[$item->id])) {
+                    $persona = $personasConRelaciones[$item->id];
+                    $item->grado = $persona->grado;
+                    $item->departamento = $persona->departamento;
+                    $item->tipoArma = $persona->tipoArma;
+                }
+                return $item;
+            });
+        }
+
         // Obtener todos los departamentos para el filtro
         $departamentos = Departamento::where('activo', 1)
             ->where('guia', true) // Solo departamentos que aparecen en la guía
