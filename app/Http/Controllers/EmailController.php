@@ -28,6 +28,7 @@ class EmailController extends Controller
         $user = User::where('id', auth()->id())->first();
         if (!$user->hasRole('usuario')) {
             $user->assignRole('usuario');
+            $user->assignRole('Planta Permanente');
         }
         $user->mail = $request->input('email');
         $user->email = $request->input('email');

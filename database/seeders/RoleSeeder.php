@@ -104,6 +104,8 @@ class RoleSeeder extends Seeder
         Permission::firstOrCreate(['name' => 'salida-guarnicion.rechazar'])->syncRoles([$role23, $role24, $role25]);
         Permission::firstOrCreate(['name' => 'salida-guarnicion.eliminar'])->syncRoles([$role23]);
 
+        $role23 = Role::firstOrCreate(['name' => 'Planta Permanente']);
+        Permission::firstOrCreate(['name' => 'guia-telefonica.ver'])->syncRoles([$role23]);
 
 
 

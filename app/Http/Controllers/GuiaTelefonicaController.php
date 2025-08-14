@@ -8,14 +8,23 @@ use App\Models\Oficina;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Spatie\Permission\Models\Permission;
 
 class GuiaTelefonicaController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:guia-telefonica.ver');
+    }
+
     /**
      * Display a listing of the resource.
      */
-        public function index(Request $request)
+    public function index(Request $request)
     {
+        // Verificar permiso específico
+        $this->authorize('guia-telefonica.ver');
+
         $search = $request->get('search');
         $departamento_id = $request->get('departamento');
 
@@ -87,8 +96,11 @@ class GuiaTelefonicaController extends Controller
     /**
      * Exportar guía telefónica a PDF
      */
-        public function exportarPDF()
+    public function exportarPDF()
     {
+        // Verificar permiso específico
+        $this->authorize('guia-telefonica.ver');
+
         // Obtener solo departamentos padre principales (sin parent_id) que aparecen en la guía
         $departamentosPrincipales = Departamento::where('activo', 1)
             ->where('guia', true)
@@ -150,7 +162,7 @@ class GuiaTelefonicaController extends Controller
 
                 $personasSubdepartamentos = $personasSubdepartamentos->merge($personasSub);
                 $oficinasSubdepartamentos = $oficinasSubdepartamentos->merge($oficinasSub);
-            }
+    }
 
             // Combinar y ordenar todas las personas y oficinas del departamento principal
             // Ordenamiento: escalafón (asc) → grado_id (desc) → antigüedad (asc) → nombre (asc)
@@ -185,10 +197,20 @@ class GuiaTelefonicaController extends Controller
         }
 
                 // Generar PDF
-        $pdf = PDF::loadView('guia_telefonica.pdf', compact('departamentosPrincipales'));
+        $pdf = Pdf::loadView('guia_telefonica.pdf', compact('departamentosPrincipales'));
 
-        // Configurar el PDF
+        // Configurar el PDF con opciones robustas
         $pdf->setPaper('A4', 'portrait');
+        $pdf->setOptions([
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => false,
+            'defaultFont' => 'Arial',
+            'dpi' => 120,
+            'chroot' => public_path(),
+            'enable_php' => false,
+            'enable_javascript' => false,
+            'enable_remote' => false
+        ]);
 
         // Descargar el PDF
         return $pdf->download('guia_telefonica_' . date('Y-m-d') . '.pdf');
@@ -215,29 +237,35 @@ class GuiaTelefonicaController extends Controller
      */
     public function show(Persona $persona)
     {
+        // Verificar permiso específico
+        $this->authorize('guia-telefonica.ver');
+
         $persona->load(['grado', 'departamento', 'tipoArma']);
         return view('guia_telefonica.show', compact('persona'));
     }
 
-          // API para búsqueda rápida (opcional)
-     public function busquedaRapida(Request $request)
-     {
-         $search = $request->get('q');
+     // API para búsqueda rápida (opcional)
+    public function busquedaRapida(Request $request)
+    {
+        // Verificar permiso específico
+        $this->authorize('guia-telefonica.ver');
+
+        $search = $request->get('q');
 
          // Obtener personas
-         $personas = Persona::with(['grado', 'departamento'])
-             ->activas()
+        $personas = Persona::with(['grado', 'departamento'])
+            ->activas()
              ->enGuiaTelefonica()
-             ->search($search)
+            ->search($search)
              ->limit(5)
-             ->get()
-             ->map(function ($persona) {
-                 return [
-                     'id' => $persona->id,
-                     'nombre' => $persona->nombre_con_grado,
-                     'cargo' => $persona->cargo,
-                     'departamento' => $persona->departamento->nombre ?? '',
-                     'interno' => $persona->interno,
+            ->get()
+            ->map(function ($persona) {
+                return [
+                    'id' => $persona->id,
+                    'nombre' => $persona->nombre_con_grado,
+                    'cargo' => $persona->cargo,
+                    'departamento' => $persona->departamento->nombre ?? '',
+                    'interno' => $persona->interno,
                      'email' => $persona->email,
                      'tipo' => 'persona'
                  ];
@@ -261,14 +289,14 @@ class GuiaTelefonicaController extends Controller
                      'interno' => $oficina->interno,
                      'email' => $oficina->email,
                      'tipo' => 'oficina'
-                 ];
-             });
+                ];
+            });
 
          // Combinar resultados
          $resultados = $personas->concat($oficinas)->take(10);
 
          return response()->json($resultados);
-     }
+    }
 
     /**
      * Show the form for editing the specified resource.

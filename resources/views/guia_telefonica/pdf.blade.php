@@ -7,7 +7,7 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            font-size: 10px;
+            font-size: 11px;
             line-height: 1.2;
             margin: 0;
             padding: 20px;
@@ -62,14 +62,14 @@
             padding: 6px;
             text-align: center;
             font-weight: bold;
-            font-size: 10px;
+            font-size: 11px;
         }
 
         .table td {
             border: 1px solid #333;
             padding: 4px 6px;
             text-align: left;
-            font-size: 9px;
+            font-size: 10px;
             vertical-align: middle;
         }
 
@@ -82,7 +82,7 @@
             font-size: 12px;
             text-align: center;
             border: 1px solid #333;
-            padding: 10px;
+            padding: 8px;
             color: #333;
             text-transform: uppercase;
         }
