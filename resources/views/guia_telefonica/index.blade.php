@@ -15,12 +15,12 @@
             <div class="btn-group" role="group">
                 <a href="{{ route('guia-telefonica.exportar-pdf') }}" class="btn btn-success" title="Ver PDF en el navegador" target="_blank">
                     <i class="fas fa-eye mr-1"></i>
-                    Ver PDF
+                    Descargar Guía
                 </a>
-                <a href="{{ route('guia-telefonica.descargar-pdf') }}" class="btn btn-primary" title="Descargar PDF (requiere extensión GD)">
+                {{-- <a href="{{ route('guia-telefonica.descargar-pdf') }}" class="btn btn-primary" title="Descargar PDF (requiere extensión GD)">
                     <i class="fas fa-download mr-1"></i>
                     Descargar PDF
-                </a>
+                </a> --}}
             </div>
         </div>
     </div>

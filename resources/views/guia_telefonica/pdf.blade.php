@@ -7,7 +7,7 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            font-size: 11px;
+            font-size: 12px;
             line-height: 1.2;
             margin: 0;
             padding: 20px;
@@ -32,14 +32,14 @@
 
         .header h1 {
             margin: 0;
-            font-size: 20px;
+            font-size: 21px;
             font-weight: bold;
             color: #333;
             line-height: 1.2;
         }
 
         .header .subtitle {
-            font-size: 12px;
+            font-size: 13px;
             color: #666;
             margin-top: 8px;
         }
@@ -62,14 +62,14 @@
             padding: 6px;
             text-align: center;
             font-weight: bold;
-            font-size: 11px;
+            font-size: 12px;
         }
 
         .table td {
             border: 1px solid #333;
             padding: 4px 6px;
             text-align: left;
-            font-size: 10px;
+            font-size: 11px;
             vertical-align: middle;
         }
 
@@ -79,7 +79,7 @@
         .department-header {
             background-color: #e8e8e8;
             font-weight: bold;
-            font-size: 12px;
+            font-size: 13px;
             text-align: center;
             border: 1px solid #333;
             padding: 8px;
@@ -125,7 +125,7 @@
         .footer {
             margin-top: 30px;
             text-align: center;
-            font-size: 8px;
+            font-size: 9px;
             color: #666;
             border-top: 1px solid #ccc;
             padding-top: 10px;
