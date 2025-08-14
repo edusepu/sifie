@@ -113,14 +113,37 @@
                         <div class="person-item{{--  {{ $entidad->tipo_entidad === 'oficina' ? 'office-item' : '' }} --}}">
                             <div class="person-details">
                                 <div class="person-main-info">
-                                    <h4 class="person-name">
-                                        @if($entidad->tipo_entidad === 'oficina')
-                                           {{--  <i class="fas fa-building mr-2 text-primary"></i> --}}
-                                            {{ $entidad->nombre_completo }}
-                                        @else
-                                            {{ $entidad->fullName }}
-                                        @endif
-                                    </h4>
+                                    <!-- Foto de la persona -->
+                                    @if($entidad->tipo_entidad === 'persona' && $entidad->dni)
+                                        <div class="person-photo">
+                                            @if(file_exists(public_path('storage/fotos/' . $entidad->dni . '.jpg')))
+                                                <img src="{{ asset('storage/fotos/'.$entidad->dni.'.jpg') }}"
+                                                     alt="Foto de {{ $entidad->nombre_completo }}"
+                                                     class="person-avatar">
+                                            @else
+                                                <img src="{{ asset('imagenes/usuario.png') }}"
+                                                     alt="Usuario"
+                                                     class="person-avatar">
+                                            @endif
+                                        </div>
+                                    @else
+                                        <div class="person-photo">
+                                            <img src="{{ asset('imagenes/usuario.png') }}"
+                                                 alt="Usuario"
+                                                 class="person-avatar">
+                                        </div>
+                                    @endif
+
+                                    <div class="person-text-info">
+                                        <h4 class="person-name">
+                                            @if($entidad->tipo_entidad === 'oficina')
+                                               {{--  <i class="fas fa-building mr-2 text-primary"></i> --}}
+                                                {{ $entidad->nombre_completo }}
+                                            @else
+                                                {{ $entidad->fullName }}
+                                            @endif
+                                        </h4>
+                                    </div>
                                 </div>
                             </div>
 
@@ -475,6 +498,26 @@
 
 .person-main-info {
     margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.person-photo {
+    flex-shrink: 0;
+}
+
+.person-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #dee2e6;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.person-text-info {
+    flex: 1;
 }
 
 .person-name {

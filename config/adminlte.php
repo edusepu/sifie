@@ -495,12 +495,12 @@ return [
             'can' => 'salida-guarnicion.ver'
         ],
 
-        ['header' => 'Guia Telefonica'],
+        ['header' => 'Guia Telefonica', 'can' => 'guia-telefonica.ver'],
         [
             'text'    => 'Guia Telefonica',
             'icon'    => 'fa fa-id-card',
             'route'  => 'guia-telefonica.index',
-           /*  'can' => 'guia-telefonica.ver' */
+            'can' => 'guia-telefonica.ver'
         ],
        /*  ['header' => 'labels'],
         [

@@ -198,6 +198,7 @@
         .icon-salida::before { content: "🚪"; }
         .icon-efectos::before { content: "📦"; }
         .icon-guardia::before { content: "🛡️"; }
+        .icon-guia::before { content: "📞"; }
 
         .no-seleccionable {
             -webkit-user-select: none;
@@ -234,25 +235,6 @@
                     </div>
                 @endcan
 
-                <!-- Tarjetas de Ingreso -->
-                @can('tarjetas.ver')
-                <a href="{{ route('solicitudTarjeta.index') }}" class="card-link">
-                    <div class="card">
-                        <div class="card-icon icon-tarjetas"></div>
-                        <div class="card-body">TARJETAS DE INGRESO</div>
-                        <div class="card-description">Administra las tarjetas de acceso y permisos de entrada a la facultad</div>
-                        <div class="card-arrow">→</div>
-                    </div>
-                </a>
-                @else
-                    <div class="card disabled-link">
-                        <div class="card-icon icon-tarjetas"></div>
-                        <div class="card-body">TARJETAS DE INGRESO</div>
-                        <div class="card-description">Administra las tarjetas de acceso y permisos de entrada a la facultad</div>
-                        <div class="disabled-lock">🔒</div>
-                    </div>
-                @endcan
-
                 <!-- Tickets (con permiso) -->
                 @can('tickets.ver')
                 <a href="{{ route('tickets.index') }}" class="card-link">
@@ -263,6 +245,25 @@
                         <div class="card-arrow">→</div>
                     </div>
                 </a>
+                @endcan
+
+                <!-- Guía Telefónica -->
+                @can('guia-telefonica.ver')
+                <a href="{{ route('guia-telefonica.index') }}" class="card-link">
+                    <div class="card">
+                        <div class="card-icon icon-guia"></div>
+                        <div class="card-body">GUÍA TELEFÓNICA</div>
+                        <div class="card-description">Directorio telefónico institucional con personal y oficinas de la facultad</div>
+                        <div class="card-arrow">→</div>
+                    </div>
+                </a>
+                @else
+                    <div class="card disabled-link">
+                        <div class="card-icon icon-guia"></div>
+                        <div class="card-body">GUÍA TELEFÓNICA</div>
+                        <div class="card-description">Directorio telefónico institucional con personal y oficinas de la facultad</div>
+                        <div class="disabled-lock">🔒</div>
+                    </div>
                 @endcan
 
                 <!-- Salida de Guarnición -->
@@ -280,6 +281,25 @@
                         <div class="card-icon icon-salida"></div>
                         <div class="card-body">SALIDA DE GUARNICIÓN</div>
                         <div class="card-description">Procesa las solicitudes de salida de guarnición del personal militar</div>
+                        <div class="disabled-lock">🔒</div>
+                    </div>
+                @endcan
+
+                <!-- Tarjetas de Ingreso -->
+                @can('tarjetas.ver')
+                <a href="{{ route('solicitudTarjeta.index') }}" class="card-link">
+                    <div class="card">
+                        <div class="card-icon icon-tarjetas"></div>
+                        <div class="card-body">TARJETAS DE INGRESO</div>
+                        <div class="card-description">Administra las tarjetas de acceso y permisos de entrada a la facultad</div>
+                        <div class="card-arrow">→</div>
+                    </div>
+                </a>
+                @else
+                    <div class="card disabled-link">
+                        <div class="card-icon icon-tarjetas"></div>
+                        <div class="card-body">TARJETAS DE INGRESO</div>
+                        <div class="card-description">Administra las tarjetas de acceso y permisos de entrada a la facultad</div>
                         <div class="disabled-lock">🔒</div>
                     </div>
                 @endcan
