@@ -86,7 +86,7 @@ class ParteNovedadesController extends Controller
                 $parteNovedad->save();
 
                 // Crear los detalles del parte para este departamento
-                $this->crearDetallesParte($departamento->id, $departamentosIds, $today, $parteNovedad->id);
+                $this->crearDetallesParte($departamento->id, $departamentosIds, $today, $parteNovedad->id, $user->id);
             }
 
              // parte novedades tarde
@@ -927,7 +927,7 @@ class ParteNovedadesController extends Controller
     /**
      * Crear detalles del parte para un departamento específico
      */
-    private function crearDetallesParte($departamentoId, $departamentosIds, $fecha, $parteId)
+    private function crearDetallesParte($departamentoId, $departamentosIds, $fecha, $parteId, $userId = null)
     {
         // Obtener personal por escalafón
         $oficiales = Persona::whereHas('grado', function ($query) {
@@ -962,7 +962,7 @@ class ParteNovedadesController extends Controller
                 'persona_id' => $persona->id,
                 'escalafon' => 1,
                 'novedad' => "",
-                'create_by' => 1, // Usuario sistema (ID 1)
+                'create_by' => $userId ?? auth()->id(),
             ]);
         }
 
@@ -975,7 +975,7 @@ class ParteNovedadesController extends Controller
                 'persona_id' => $persona->id,
                 'escalafon' => 2,
                 'novedad' => "",
-                'create_by' => 1, // Usuario sistema (ID 1)
+                'create_by' => $userId ?? auth()->id(),
             ]);
         }
 
@@ -988,7 +988,7 @@ class ParteNovedadesController extends Controller
                 'persona_id' => $persona->id,
                 'escalafon' => 3,
                 'novedad' => "",
-                'create_by' => 1, // Usuario sistema (ID 1)
+                'create_by' => $userId ?? auth()->id(),
             ]);
         }
 
@@ -1001,7 +1001,7 @@ class ParteNovedadesController extends Controller
                 'persona_id' => $persona->id,
                 'escalafon' => 0,
                 'novedad' => "",
-                'create_by' => 1, // Usuario sistema (ID 1)
+                'create_by' => $userId ?? auth()->id(),
             ]);
         }
     }
