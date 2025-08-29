@@ -292,15 +292,16 @@ class ParteNovedadesController extends Controller
         $departamento = Departamento::find($dpto);
         $departamentosIds = [$dpto];
 
-        // Agregar IDs solo de subdepartamentos que NO tienen novedades=1
+        // Agregar IDs de todos los subdepartamentos (sin filtrar por novedades)
         if ($departamento) {
             $subdepartamentos = $departamento->allChildren()->get();
             foreach ($subdepartamentos as $subdepartamento) {
-                if ($subdepartamento->novedades != 1) {
-                    $departamentosIds[] = $subdepartamento->id;
-                }
+                $departamentosIds[] = $subdepartamento->id;
             }
         }
+
+        // Log para debugging (opcional)
+       // \Log::info("Departamentos consultados para parte: " . implode(', ', $departamentosIds));
 
                 // Los detalles ya se crean automáticamente en el index, solo consultamos
         $parteNovedad = ParteNovedadDetalle::where('departamento_id',$dpto)->whereDate('fecha', $fecha)->first();
@@ -339,7 +340,26 @@ class ParteNovedadesController extends Controller
         $soldados = $data->where('escalafon', 3);
         $civiles = $data->whereIn('escalafon', [0, null]);
 
-        return view('parteNovedades.confeccionarParte', compact('parte','oficiales','suboficiales','soldados' ,'civiles','data','departamento','parteId', 'soloFecha', 'fecha_seleccionada'));
+        // Información adicional para debugging y transparencia
+        $totalPersonas = $data->count();
+        $departamentosIncluidos = count($departamentosIds);
+        $subdepartamentosIncluidos = $departamentosIncluidos - 1; // Restamos el departamento principal
+
+        return view('parteNovedades.confeccionarParte', compact(
+            'parte',
+            'oficiales',
+            'suboficiales',
+            'soldados',
+            'civiles',
+            'data',
+            'departamento',
+            'parteId',
+            'soloFecha',
+            'fecha_seleccionada',
+            'totalPersonas',
+            'departamentosIncluidos',
+            'subdepartamentosIncluidos'
+        ));
 
 
     }
