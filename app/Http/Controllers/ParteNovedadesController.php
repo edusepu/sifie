@@ -73,6 +73,7 @@ class ParteNovedadesController extends Controller
                             });
                     })
                     ->count();
+
                 $parteNovedad = new ParteNovedad();
                 $parteNovedad->fecha = $today;
                 // Establecer valores específicos para cada departamento
@@ -84,6 +85,8 @@ class ParteNovedadesController extends Controller
 
                 $parteNovedad->save();
 
+                // Crear los detalles del parte para este departamento
+                $this->crearDetallesParte($departamento->id, $departamentosIds, $today, $parteNovedad->id);
             }
 
              // parte novedades tarde
@@ -285,9 +288,7 @@ class ParteNovedadesController extends Controller
             $parte->Civiles_Presente = 0;
             $parte->save();
         }
-        $parteNovedad = ParteNovedadDetalle::where('departamento_id',$dpto)->whereDate('fecha', $fecha)->first();
-
-                // Obtener IDs del departamento principal y sus subdepartamentos
+        // Obtener IDs del departamento principal y sus subdepartamentos
         $departamento = Departamento::find($dpto);
         $departamentosIds = [$dpto];
 
@@ -301,81 +302,14 @@ class ParteNovedadesController extends Controller
             }
         }
 
-                $oficiales = Persona::whereHas('grado', function ($query) {
-            $query->where('escalafon', 1);
-        })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->orderbyDesc('grado_id')->orderBy('antiguedad', 'asc')->get();
-        $suboficiales = Persona::whereHas('grado', function ($query) {
-            $query->where('escalafon', 2);
-        })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->orderbyDesc('grado_id')->orderBy('antiguedad', 'asc')->get();
-        $soldados = Persona::whereHas('grado', function ($query) {
-            $query->where('escalafon', 3);
-        })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->orderbyDesc('grado_id')->orderBy('antiguedad', 'asc')->get();
+                // Los detalles ya se crean automáticamente en el index, solo consultamos
+        $parteNovedad = ParteNovedadDetalle::where('departamento_id',$dpto)->whereDate('fecha', $fecha)->first();
 
-         // Obtener civiles con grado null (No incluye retirados)
-            $civiles = Persona::whereIn('departamento_id', $departamentosIds)
-            ->where('activo', 1)
-            ->where(function($query) {
-                $query->whereDoesntHave('grado')
-                    ->orWhereHas('grado', function($subQuery) {
-                        $subQuery->where('escalafon', 0)
-                        ->orWhere('escalafon', 4);
-                    });
-            })
-            ->get();
+        // NOTA: Los detalles del parte se crean automáticamente en el método index()
+        // cuando se accede por primera vez al día, independientemente de qué departamento ingrese.
+        // Esto garantiza que todos los departamentos tengan sus detalles creados desde el inicio.
 
-
-        //dd(auth()->user());
-        //dd($parteNovedad);
-        //dd($parteNovedad->count()
-        // dd($parteNovedad);
-        if (!$parteNovedad) {
-            foreach ($oficiales as $persona) {
-                $parteNovedad = new ParteNovedadDetalle();
-                $parteNovedad->fecha = $fecha;
-                $parteNovedad->parte_novedades_id = $parteId;
-                $parteNovedad->departamento_id = $persona->departamento_id; // Usar el departamento real de la persona
-                $parteNovedad->persona_id = $persona->id;
-                $parteNovedad->escalafon = 1;
-                $parteNovedad->novedad = "";
-                $parteNovedad->create_by = auth()->user()->id;
-                $parteNovedad->save();
-            }
-
-            foreach ($suboficiales as $persona) {
-                $parteNovedad = new ParteNovedadDetalle();
-                $parteNovedad->fecha = $fecha;
-                $parteNovedad->parte_novedades_id = $parteId;
-                $parteNovedad->departamento_id = $persona->departamento_id; // Usar el departamento real de la persona
-                $parteNovedad->persona_id = $persona->id;
-                $parteNovedad->escalafon = 2;
-                $parteNovedad->novedad = "";
-                $parteNovedad->create_by = auth()->user()->id;
-                $parteNovedad->save();
-            }
-            foreach ($soldados as $persona) {
-                $parteNovedad = new ParteNovedadDetalle();
-                $parteNovedad->fecha = $fecha;
-                $parteNovedad->parte_novedades_id = $parteId;
-                $parteNovedad->departamento_id = $persona->departamento_id; // Usar el departamento real de la persona
-                $parteNovedad->persona_id = $persona->id;
-                $parteNovedad->escalafon = 3;
-                $parteNovedad->novedad = "";
-                $parteNovedad->create_by = auth()->user()->id;
-                $parteNovedad->save();
-            }
-            foreach ($civiles as $persona) {
-                $parteNovedad = new ParteNovedadDetalle();
-                $parteNovedad->fecha = $fecha;
-                $parteNovedad->parte_novedades_id = $parteId;
-                $parteNovedad->departamento_id = $persona->departamento_id; // Usar el departamento real de la persona
-                $parteNovedad->persona_id = $persona->id;
-                $parteNovedad->escalafon = 0;
-                $parteNovedad->novedad = "";
-                $parteNovedad->create_by = auth()->user()->id;
-                $parteNovedad->save();
-            }
-        }
-                //   dd($parteNovedad);
+        //   dd($parteNovedad);
         $data = ParteNovedadDetalle::whereIn('departamento_id', $departamentosIds)
             ->where('fecha', $request->input('fecha'))
             ->with('persona.grado')
@@ -398,6 +332,13 @@ class ParteNovedadesController extends Controller
             });
 
         $departamento = Departamento::where('id', $dpto)->first();
+
+        // Crear las variables separadas por escalafón para la vista
+        $oficiales = $data->where('escalafon', 1);
+        $suboficiales = $data->where('escalafon', 2);
+        $soldados = $data->where('escalafon', 3);
+        $civiles = $data->whereIn('escalafon', [0, null]);
+
         return view('parteNovedades.confeccionarParte', compact('parte','oficiales','suboficiales','soldados' ,'civiles','data','departamento','parteId', 'soloFecha', 'fecha_seleccionada'));
 
 
@@ -961,5 +902,87 @@ class ParteNovedadesController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    /**
+     * Crear detalles del parte para un departamento específico
+     */
+    private function crearDetallesParte($departamentoId, $departamentosIds, $fecha, $parteId)
+    {
+        // Obtener personal por escalafón
+        $oficiales = Persona::whereHas('grado', function ($query) {
+            $query->where('escalafon', 1);
+        })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->orderbyDesc('grado_id')->orderBy('antiguedad', 'asc')->get();
+
+        $suboficiales = Persona::whereHas('grado', function ($query) {
+            $query->where('escalafon', 2);
+        })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->orderbyDesc('grado_id')->orderBy('antiguedad', 'asc')->get();
+
+        $soldados = Persona::whereHas('grado', function ($query) {
+            $query->where('escalafon', 3);
+        })->whereIn('departamento_id', $departamentosIds)->where('activo', 1)->orderbyDesc('grado_id')->orderBy('antiguedad', 'asc')->get();
+
+        $civiles = Persona::whereIn('departamento_id', $departamentosIds)
+            ->where('activo', 1)
+            ->where(function($query) {
+                $query->whereDoesntHave('grado')
+                    ->orWhereHas('grado', function($subQuery) {
+                        $subQuery->where('escalafon', 0)
+                        ->orWhere('escalafon', 4);
+                    });
+            })
+            ->get();
+
+        // Crear detalles para oficiales
+        foreach ($oficiales as $persona) {
+            ParteNovedadDetalle::create([
+                'fecha' => $fecha,
+                'parte_novedades_id' => $parteId,
+                'departamento_id' => $persona->departamento_id,
+                'persona_id' => $persona->id,
+                'escalafon' => 1,
+                'novedad' => "",
+                'create_by' => 1, // Usuario sistema (ID 1)
+            ]);
+        }
+
+        // Crear detalles para suboficiales
+        foreach ($suboficiales as $persona) {
+            ParteNovedadDetalle::create([
+                'fecha' => $fecha,
+                'parte_novedades_id' => $parteId,
+                'departamento_id' => $persona->departamento_id,
+                'persona_id' => $persona->id,
+                'escalafon' => 2,
+                'novedad' => "",
+                'create_by' => 1, // Usuario sistema (ID 1)
+            ]);
+        }
+
+        // Crear detalles para soldados
+        foreach ($soldados as $persona) {
+            ParteNovedadDetalle::create([
+                'fecha' => $fecha,
+                'parte_novedades_id' => $parteId,
+                'departamento_id' => $persona->departamento_id,
+                'persona_id' => $persona->id,
+                'escalafon' => 3,
+                'novedad' => "",
+                'create_by' => 1, // Usuario sistema (ID 1)
+            ]);
+        }
+
+        // Crear detalles para civiles
+        foreach ($civiles as $persona) {
+            ParteNovedadDetalle::create([
+                'fecha' => $fecha,
+                'parte_novedades_id' => $parteId,
+                'departamento_id' => $persona->departamento_id,
+                'persona_id' => $persona->id,
+                'escalafon' => 0,
+                'novedad' => "",
+                'create_by' => 1, // Usuario sistema (ID 1)
+            ]);
+        }
     }
 }
