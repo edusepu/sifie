@@ -324,7 +324,7 @@ class ParteNovedadesController extends Controller
                     3 => 3, // Soldados/Voluntarios
                     default => 4 // Civiles (escalafon 0 o null)
                 };
-
+////
                 $gradoId = $detalle->persona->grado ? $detalle->persona->grado->id : 0;
                 $antiguedad = $detalle->persona->antiguedad ?: 0;
 
