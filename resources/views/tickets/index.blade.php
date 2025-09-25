@@ -369,9 +369,9 @@
                                                                                         </a>
                                                                                     </div>
                                                                                 @else
-                                                                                    <a href="{{ asset('storage/' . $adjunto->archivo) }}" download>
-                                                                                        <img src="{{ asset('storage/' . $adjunto->archivo) }}" class="img-fluid rounded" style="cursor: pointer;" title="Haz clic para descargar">
-                                                                                    </a>
+                                                                                <a href="{{ asset('storage/' . $adjunto->archivo) }}" download>
+                                                                                    <img src="{{ asset('storage/' . $adjunto->archivo) }}" class="img-fluid rounded" style="cursor: pointer;" title="Haz clic para descargar">
+                                                                                </a>
                                                                                 @endif
                                                                             </div>
                                                                         @endforeach

@@ -25,13 +25,13 @@ class TicketComentarioController extends Controller
         DB::beginTransaction();
 
         try {
-            $comentario = new TicketComentario([
-                'comentario' => $request->comentario,
-                'usuario_id' => Auth::id(),
-                'ticket_id' => $ticket->id
-            ]);
+        $comentario = new TicketComentario([
+            'comentario' => $request->comentario,
+            'usuario_id' => Auth::id(),
+            'ticket_id' => $ticket->id
+        ]);
 
-            $comentario->save();
+        $comentario->save();
 
             // Guardar Adjuntos (si hay)
             if ($request->hasFile('imagenes')) {
@@ -59,34 +59,34 @@ class TicketComentarioController extends Controller
             DB::commit();
 
             // Enviar notificaciones (fuera de la transacción)
-            $rol = match($ticket->tipo) {
-                1, "1" => 'Soporte Tickets',
-                2, "2" => 'Mantenimiento Tickets',
-                3, "3" => 'SIU Tickets',
-                4, "4" => 'Planes y Programas Tickets',
-                default => 'Soporte Tickets'
-            };
+        $rol = match($ticket->tipo) {
+            1, "1" => 'Soporte Tickets',
+            2, "2" => 'Mantenimiento Tickets',
+            3, "3" => 'SIU Tickets',
+            4, "4" => 'Planes y Programas Tickets',
+            default => 'Soporte Tickets'
+        };
 
-            $usuariosSoporte = User::role($rol)->get();
-            $usuarioActual = Auth::user();
-            $mensaje = "Nuevo comentario en el ticket Nro: " . $ticket->id . " - " . $ticket->titulo;
+        $usuariosSoporte = User::role($rol)->get();
+        $usuarioActual = Auth::user();
+        $mensaje = "Nuevo comentario en el ticket Nro: " . $ticket->id . " - " . $ticket->titulo;
 
-            if ($usuarioActual->id === $ticket->usuario_id) {
-                // El que comenta es el dueño: notificar a los usuarios de soporte
-                foreach ($usuariosSoporte as $usuario) {
-                    if ($usuario->mail != null) {
-                        Mail::to($usuario->mail)->queue(new TicketComentarioMailable($ticket, $mensaje));
-                    }
-                }
-            } else {
-                // El que comenta NO es el dueño: notificar solo al dueño del ticket
-                $duenio = User::find($ticket->usuario_id);
-                if ($duenio && $duenio->mail != null) {
-                    Mail::to($duenio->mail)->queue(new TicketComentarioMailable($ticket, $mensaje));
+        if ($usuarioActual->id === $ticket->usuario_id) {
+            // El que comenta es el dueño: notificar a los usuarios de soporte
+            foreach ($usuariosSoporte as $usuario) {
+                if ($usuario->mail != null) {
+                    Mail::to($usuario->mail)->queue(new TicketComentarioMailable($ticket, $mensaje));
                 }
             }
+        } else {
+            // El que comenta NO es el dueño: notificar solo al dueño del ticket
+            $duenio = User::find($ticket->usuario_id);
+            if ($duenio && $duenio->mail != null) {
+                Mail::to($duenio->mail)->queue(new TicketComentarioMailable($ticket, $mensaje));
+            }
+        }
 
-            return redirect()->back()->with('success', 'Comentario agregado correctamente');
+        return redirect()->back()->with('success', 'Comentario agregado correctamente');
 
         } catch (\Exception $e) {
             DB::rollBack();

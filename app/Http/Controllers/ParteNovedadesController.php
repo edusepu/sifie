@@ -263,13 +263,28 @@ class ParteNovedadesController extends Controller
 
     public function confeccionarParte(Request $request)
     {
+      //  dd($request->input());
         $dpto = $request->input('departamento_id');
         $parteId = $request->input('id');
         $fecha = $request->input('fecha');
+
+        // Validar que la fecha no sea null
+        if (!$fecha) {
+            $fecha = Carbon::today()->toDateString();
+        }
+
+        // Validar que el departamento_id no sea null
+        if (!$dpto) {
+            return redirect()->back()->with('error', 'Departamento no válido.');
+        }
+
         $soloFecha = Carbon::parse($fecha)->toDateString();
         $fecha_seleccionada = $fecha." 00:00:00";//Carbon::createFromFormat('Y-m-d H:i:s', $fecha);
 
         $parte = ParteNovedad::where('departamento_id',$dpto)->whereDate('fecha', $fecha)->first();
+     /*    dump($fecha);
+        dump($dpto);
+        dd($parte); */
         if(!$parte){
             $parte = new ParteNovedad();
             $parte->fecha = $fecha;
@@ -311,7 +326,7 @@ class ParteNovedadesController extends Controller
         // Esto garantiza que todos los departamentos tengan sus detalles creados desde el inicio.
 
         //   dd($parteNovedad);
-        $data = ParteNovedadDetalle::whereIn('departamento_id', $departamentosIds)
+        $data = ParteNovedadDetalle::where('departamento_id', $dpto)
             ->where('fecha', $request->input('fecha'))
             ->with('persona.grado')
             ->get()
@@ -592,13 +607,21 @@ class ParteNovedadesController extends Controller
             $file = $request->file('certificado');
             $nombre = $registro->id . '.' . $file->getClientOriginalExtension();
             $file->move(storage_path('app/public/certificados'), $nombre);
-            dump($nombre);
-            dump(storage_path('app/public/certificados'));
+            //dump($nombre);
+            //dump(storage_path('app/public/certificados'));
         }
        // dd($registro);
         $registro->update_by = auth()->user()->id;
         $registro->save();
-        return redirect()->route('parte-novedades.confeccionarParte', ['id' => $registro->parte_novedades_id, 'departamento_id' => $registro->departamento_id, 'fecha' => $registro->fecha])->with('success', 'Causa modificada con éxito.');
+
+        // Asegurar que la fecha esté en el formato correcto
+        $fecha = $registro->fecha ? Carbon::parse($registro->fecha)->toDateString() : Carbon::today()->toDateString();
+
+        return redirect()->route('parte-novedades.confeccionarParte', [
+            'id' => $registro->parte_novedades_id,
+            'departamento_id' => $registro->departamento_id,
+            'fecha' => $fecha
+        ])->with('success', 'Causa modificada con éxito.');
     }
 
     public function modificarCausaTarde(Request $request, $id)
@@ -958,7 +981,7 @@ class ParteNovedadesController extends Controller
             ParteNovedadDetalle::create([
                 'fecha' => $fecha,
                 'parte_novedades_id' => $parteId,
-                'departamento_id' => $persona->departamento_id,
+                'departamento_id' => $departamentoId, // Usar el departamento padre, no el original de la persona
                 'persona_id' => $persona->id,
                 'escalafon' => 1,
                 'novedad' => "",
@@ -971,7 +994,7 @@ class ParteNovedadesController extends Controller
             ParteNovedadDetalle::create([
                 'fecha' => $fecha,
                 'parte_novedades_id' => $parteId,
-                'departamento_id' => $persona->departamento_id,
+                'departamento_id' => $departamentoId, // Usar el departamento padre, no el original de la persona
                 'persona_id' => $persona->id,
                 'escalafon' => 2,
                 'novedad' => "",
@@ -984,7 +1007,7 @@ class ParteNovedadesController extends Controller
             ParteNovedadDetalle::create([
                 'fecha' => $fecha,
                 'parte_novedades_id' => $parteId,
-                'departamento_id' => $persona->departamento_id,
+                'departamento_id' => $departamentoId, // Usar el departamento padre, no el original de la persona
                 'persona_id' => $persona->id,
                 'escalafon' => 3,
                 'novedad' => "",
@@ -997,7 +1020,7 @@ class ParteNovedadesController extends Controller
             ParteNovedadDetalle::create([
                 'fecha' => $fecha,
                 'parte_novedades_id' => $parteId,
-                'departamento_id' => $persona->departamento_id,
+                'departamento_id' => $departamentoId, // Usar el departamento padre, no el original de la persona
                 'persona_id' => $persona->id,
                 'escalafon' => 0,
                 'novedad' => "",

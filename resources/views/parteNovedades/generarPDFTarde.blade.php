@@ -97,14 +97,14 @@
                         <tr>
                             <td style="text-align: center">{{ $index + 1 }}</td>
                             <td style="text-align: center">{{ $parte_novedad->persona->grado ? $parte_novedad->persona->grado->abreviatura : '' }}</td>
-                            <td style="display:none">{{ $parte_novedad->persona->arma }}</td>
+                            <td style="display:none">{{ $parte_novedad->persona->tipoArma }}</td>
                             <td>{{ $parte_novedad->persona->apellido }}, {{ $parte_novedad->persona->nombre }} </td>
                             <td style="text-align: center">{{ $parte_novedad->presente==1 ? 'P' : 'A' }}</td>
                             <td>{{ $parte_novedad->novedad }}</td>
                         </tr>
                     @endforeach
 
-                   
+
                 </tbody>
             </table>
         </div>

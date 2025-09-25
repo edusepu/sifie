@@ -126,7 +126,7 @@
                     <tr>
                         <td style="text-align: center">{{ $index + 1 }}</td>
                         <td style="text-align: center">{{ $parte_novedad->cursante->persona->grado->abreviatura }}</td>
-                        <td style="display:none">{{ $parte_novedad->cursante->persona->arma }}</td>
+                        <td style="display:none">{{ $parte_novedad->cursante->persona->tipoArma }}</td>
                         <td>{{ $parte_novedad->cursante->persona->apellido }}, {{ $parte_novedad->cursante->persona->nombre }} </td>
                         <td style="text-align: center">{{ $parte_novedad->presente == 1 ? 'P' : 'A' }}</td>
                         <td>{{ $parte_novedad->novedad }}</td>

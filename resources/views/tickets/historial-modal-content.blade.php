@@ -62,7 +62,7 @@
                         <tr>
                             <td colspan="3" class="text-center">No hay historial disponible</td>
                         </tr>
-                    @endforelse
+                    @endforelse 
                 </tbody>
             </table>
         </div>

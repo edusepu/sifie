@@ -259,33 +259,57 @@
                                         <td @if ($datos->turno_tarde == 1) style="opacity: 0.5; pointer-events: none;" @endif class="text-center">
                                             {{$datos->novedad}}
                                         </td>
-                                        <td @if ($datos->turno_tarde == 1) style="opacity: 0.5; pointer-events: none;" @endif>
+                                        <td>
                                             @php
                                             $extensions = ['jpg', 'png', 'pdf', 'jpeg'];
                                             $fileExists = false;
-                                            foreach ($extensions as $extension) {
-                                              //  @dump(public_path('storage/certificados/' . $datos->id . '.' . $extension));
-                                               /* if (file_exists(public_path('storage/certificados/' . $datos->id . '.' . $extension))) {
-                                                    $fileExists = true;
-                                                    $filePath = 'storage/certificados/' . $datos->id . '.' . $extension;
-                                                    break;
-                                                }*/
+                                            $filePath = '';
+                                            $isTardeFile = false;
+                                            $tardeDetalle = null;
 
+                                            // Buscar primero en certificados/ con el ID actual
+                                            foreach ($extensions as $extension) {
                                                 $path = 'certificados/' .  $datos->id . '.' . $extension;
                                                 if (Storage::disk('public')->exists($path)) {
                                                     $fileExists = true;
                                                     $filePath = $path;
-
+                                                    $isTardeFile = false;
                                                     break;
+                                                }
+                                            }
+
+                                            // Si no se encuentra en certificados/, buscar en certificadosTarde/
+                                            // usando el ID del registro correspondiente en ParteNovedadesTardeDetalle
+                                            if (!$fileExists) {
+                                                $tardeDetalle = \App\Models\ParteNovedadesTardeDetalle::where('persona_id', $datos->persona_id)
+                                                    ->whereDate('fecha', $datos->fecha)
+                                                    ->first();
+
+                                                if ($tardeDetalle) {
+                                                    foreach ($extensions as $extension) {
+                                                        $path = 'certificadosTarde/' .  $tardeDetalle->id . '.' . $extension;
+                                                        if (Storage::disk('public')->exists($path)) {
+                                                            $fileExists = true;
+                                                            $filePath = $path;
+                                                            $isTardeFile = true;
+                                                            break;
+                                                        }
+                                                    }
                                                 }
                                             }
                                         @endphp
 
                                         @if($fileExists)
                                             <div>
-                                                <a href="{{ route('descargar.certificado', ['id' => $datos->id]) }}" title="Descargar Certificado">
-                                                    <img height="30px" src="{{ asset('imagenes/boton_descarga.png') }}" alt="Descargar Certificado"/>
-                                                </a>
+                                                @if($isTardeFile && $tardeDetalle)
+                                                    <a href="{{ route('descargar.certificado.tarde', ['id' => $tardeDetalle->id]) }}" title="Descargar Certificado">
+                                                        <img height="30px" src="{{ asset('imagenes/boton_descarga.png') }}" alt="Descargar Certificado"/>
+                                                    </a>
+                                                @else
+                                                    <a href="{{ route('descargar.certificado', ['id' => $datos->id]) }}" title="Descargar Certificado">
+                                                        <img height="30px" src="{{ asset('imagenes/boton_descarga.png') }}" alt="Descargar Certificado"/>
+                                                    </a>
+                                                @endif
                                             </div>
                                         @endif
                                         </td>
