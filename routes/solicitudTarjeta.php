@@ -20,6 +20,7 @@ use App\Models\tarjetasIngreso\SolicitudTarjeta;
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('solicitudTarjeta', SolicitudTarjetaController::class);
+    Route::get('buscar-persona-dni', [SolicitudTarjetaController::class, 'buscarPersonaPorDni'])->name('buscar.persona.dni');
     Route::get('tarjeta.impresion', [SolicitudTarjetaController::class, 'impresion'])->name('tarjeta.impresion');
     Route::post('tarjeta/imprimir', [SolicitudTarjetaController::class, 'imprimir'])->name('tarjeta.imprimir');
   /*   Route::get('tarjeta.elevar/{id}', [SolicitudTarjetaController::class,'elevar'])->name('tarjeta.elevar'); */

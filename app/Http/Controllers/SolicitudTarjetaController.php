@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Mail\NotificacionTarjetas;
 use App\Mail\SolicitanteTarjeta;
 use App\Models\Grado;
+use App\Models\Persona;
 use App\Models\TipoPersona;
 use App\Models\tarjetasIngreso\SolicitudTarjeta;
 use App\Models\User;
@@ -506,6 +507,50 @@ class SolicitudTarjetaController extends Controller
 
         // Generar el PDF
        // $dompdf->stream("tarjetas_seleccionadas.pdf");
+    }
+
+    /**
+     * Buscar persona por DNI via AJAX
+     */
+    public function buscarPersonaPorDni(Request $request)
+    {
+        $dni = $request->input('dni');
+
+        if (strlen($dni) < 8) {
+            return response()->json([
+                'encontrado' => false,
+                'mensaje' => 'El DNI debe tener 8 dígitos'
+            ]);
+        }
+
+        $persona = Persona::where('dni', $dni)
+            ->where('activo', 1)
+            ->with(['grado', 'departamento'])
+            ->first();
+
+        if ($persona) {
+            return response()->json([
+                'encontrado' => true,
+                'persona' => [
+                    'id' => $persona->id,
+                    'nombre' => $persona->nombre,
+                    'apellido' => $persona->apellido,
+                    'dni' => $persona->dni,
+                    'email' => $persona->email,
+                    'grado_id' => $persona->grado_id,
+                    'grado_nombre' => $persona->grado ? $persona->grado->descripcion : null,
+                    'departamento_id' => $persona->departamento_id,
+                    'departamento_nombre' => $persona->departamento ? $persona->departamento->nombre : null,
+                    'cargo' => $persona->cargo,
+                    'interno' => $persona->interno
+                ]
+            ]);
+        } else {
+            return response()->json([
+                'encontrado' => false,
+                'mensaje' => 'No se encontró una persona con ese DNI'
+            ]);
+        }
     }
 
 }

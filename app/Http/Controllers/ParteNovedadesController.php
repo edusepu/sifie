@@ -119,10 +119,22 @@ class ParteNovedadesController extends Controller
 
             return view('parteNovedades.index', compact('datos', 'listo', 'totalesPorTipo', 'today', 'listoTarde'));
         }elseif($user->hasAnyRole(['Jefe de Departamento', 'Encargado de Departamento'])) {
-            $parteId = ParteNovedad::whereDate('fecha', $today)->where('departamento_id', $dpto)->value('id');
+            // Obtener el departamento del usuario
+            $departamentoUsuario = Departamento::find($dpto);
+
+            // Encontrar el departamento que maneja novedades
+            $departamentoNovedades = $this->encontrarDepartamentoConNovedades($departamentoUsuario);
+
+            if (!$departamentoNovedades) {
+                return redirect()->back()->with('error', 'No se encontró un departamento superior con novedades habilitadas.');
+            }
+
+            $dptoNovedades = $departamentoNovedades->id;
+
+            $parteId = ParteNovedad::whereDate('fecha', $today)->where('departamento_id', $dptoNovedades)->value('id');
             $request = Request::create('/dummy-route', 'POST', [
                 'id' => $parteId,
-                'departamento_id' => $dpto,
+                'departamento_id' => $dpto, // Mantener el departamento original del usuario
                 'fecha' => Carbon::today()->toDateString(),
             ]);
 
@@ -278,17 +290,28 @@ class ParteNovedadesController extends Controller
             return redirect()->back()->with('error', 'Departamento no válido.');
         }
 
+        // Encontrar el departamento que debe manejar las novedades
+        $departamentoOriginal = Departamento::find($dpto);
+        $departamentoNovedades = $this->encontrarDepartamentoConNovedades($departamentoOriginal);
+
+        if (!$departamentoNovedades) {
+            return redirect()->back()->with('error', 'No se encontró un departamento superior con novedades habilitadas.');
+        }
+
+        // Usar el departamento que maneja novedades para el parte
+        $dptoNovedades = $departamentoNovedades->id;
+
         $soloFecha = Carbon::parse($fecha)->toDateString();
         $fecha_seleccionada = $fecha." 00:00:00";//Carbon::createFromFormat('Y-m-d H:i:s', $fecha);
 
-        $parte = ParteNovedad::where('departamento_id',$dpto)->whereDate('fecha', $fecha)->first();
+        $parte = ParteNovedad::where('departamento_id',$dptoNovedades)->whereDate('fecha', $fecha)->first();
      /*    dump($fecha);
         dump($dpto);
         dd($parte); */
         if(!$parte){
             $parte = new ParteNovedad();
             $parte->fecha = $fecha;
-            $parte->departamento_id = $dpto;
+            $parte->departamento_id = $dptoNovedades;
             $parte->of_FE = 0;
             $parte->subof_FE = 0;
             $parte->SV_FE = 0;
@@ -303,51 +326,77 @@ class ParteNovedadesController extends Controller
             $parte->Civiles_Presente = 0;
             $parte->save();
         }
-        // Obtener IDs del departamento principal y sus subdepartamentos
-        $departamento = Departamento::find($dpto);
-        $departamentosIds = [$dpto];
 
-        // Agregar IDs de todos los subdepartamentos (sin filtrar por novedades)
-        if ($departamento) {
-            $subdepartamentos = $departamento->allChildren()->get();
-            foreach ($subdepartamentos as $subdepartamento) {
-                $departamentosIds[] = $subdepartamento->id;
+        // Si el departamento original no tiene novedades habilitadas,
+        // necesitamos incluir todas las personas de departamentos sin novedades
+        // bajo el departamento que sí maneja novedades
+        if ($departamentoOriginal->novedades != 1) {
+            // El departamento original no maneja novedades,
+            // así que verificamos si ya existen detalles para este departamento
+            $existenDetalles = ParteNovedadDetalle::where('departamento_id', $dptoNovedades)
+                ->whereDate('fecha', $fecha)
+                ->exists();
+
+            if (!$existenDetalles) {
+                // Crear detalles para el departamento que maneja novedades
+                $this->crearDetallesParaDepartamentoConNovedades($dptoNovedades, $fecha, $parte->id);
             }
         }
 
         // Log para debugging (opcional)
-       // \Log::info("Departamentos consultados para parte: " . implode(', ', $departamentosIds));
+       // \Log::info("Departamento novedades usado: " . $dptoNovedades);
 
                 // Los detalles ya se crean automáticamente en el index, solo consultamos
-        $parteNovedad = ParteNovedadDetalle::where('departamento_id',$dpto)->whereDate('fecha', $fecha)->first();
+        $parteNovedad = ParteNovedadDetalle::where('departamento_id',$dptoNovedades)->whereDate('fecha', $fecha)->first();
 
         // NOTA: Los detalles del parte se crean automáticamente en el método index()
         // cuando se accede por primera vez al día, independientemente de qué departamento ingrese.
         // Esto garantiza que todos los departamentos tengan sus detalles creados desde el inicio.
 
         //   dd($parteNovedad);
-        $data = ParteNovedadDetalle::where('departamento_id', $dpto)
-            ->where('fecha', $request->input('fecha'))
-            ->with('persona.grado')
-            ->get()
-                        ->sortBy(function ($detalle) {
-                // Ordenamiento consistente: escalafón → grado → antigüedad
-                $escalafon = $detalle->escalafon;
-                $ordenEscalafon = match($escalafon) {
-                    1 => 1, // Oficiales
-                    2 => 2, // Suboficiales
-                    3 => 3, // Soldados/Voluntarios
-                    default => 4 // Civiles (escalafon 0 o null)
-                };
+
+        // Si el departamento original no tiene novedades, filtrar solo las personas relevantes
+        if ($departamentoOriginal->novedades != 1) {
+            // Obtener IDs del departamento original y sus subdepartamentos
+            $departamentosRelevantes = [$dpto];
+            $subdepartamentos = $departamentoOriginal->allChildren()->get();
+            foreach ($subdepartamentos as $subdepartamento) {
+                $departamentosRelevantes[] = $subdepartamento->id;
+            }
+
+            $data = ParteNovedadDetalle::where('departamento_id', $dptoNovedades)
+                ->where('fecha', $request->input('fecha'))
+                ->whereHas('persona', function($query) use ($departamentosRelevantes) {
+                    $query->whereIn('departamento_id', $departamentosRelevantes);
+                })
+                ->with('persona.grado')
+                ->get();
+        } else {
+            // Si el departamento sí maneja novedades, mostrar todas las personas del parte
+            $data = ParteNovedadDetalle::where('departamento_id', $dptoNovedades)
+                ->where('fecha', $request->input('fecha'))
+                ->with('persona.grado')
+                ->get();
+        }
+
+        $data = $data->sortBy(function ($detalle) {
+            // Ordenamiento consistente: escalafón → grado → antigüedad
+            $escalafon = $detalle->escalafon;
+            $ordenEscalafon = match($escalafon) {
+                1 => 1, // Oficiales
+                2 => 2, // Suboficiales
+                3 => 3, // Soldados/Voluntarios
+                default => 4 // Civiles (escalafon 0 o null)
+            };
 ////
-                $gradoId = $detalle->persona->grado ? $detalle->persona->grado->id : 0;
-                $antiguedad = $detalle->persona->antiguedad ?: 0;
+            $gradoId = $detalle->persona->grado ? $detalle->persona->grado->id : 0;
+            $antiguedad = $detalle->persona->antiguedad ?: 0;
 
-                // Ordenamiento consistente para todos: escalafón asc, grado desc, antigüedad asc
-                return sprintf('%d_%04d_%04d', $ordenEscalafon, 9999-$gradoId, $antiguedad);
-            });
+            // Ordenamiento consistente para todos: escalafón asc, grado desc, antigüedad asc
+            return sprintf('%d_%04d_%04d', $ordenEscalafon, 9999-$gradoId, $antiguedad);
+        });
 
-        $departamento = Departamento::where('id', $dpto)->first();
+        $departamento = Departamento::where('id', $dptoNovedades)->first();
 
         // Crear las variables separadas por escalafón para la vista
         $oficiales = $data->where('escalafon', 1);
@@ -357,8 +406,8 @@ class ParteNovedadesController extends Controller
 
         // Información adicional para debugging y transparencia
         $totalPersonas = $data->count();
-        $departamentosIncluidos = count($departamentosIds);
-        $subdepartamentosIncluidos = $departamentosIncluidos - 1; // Restamos el departamento principal
+        $departamentosIncluidos = 1; // Solo el departamento que maneja novedades
+        $subdepartamentosIncluidos = 0; // Para este flujo no hay subdepartamentos
 
         return view('parteNovedades.confeccionarParte', compact(
             'parte',
@@ -1026,6 +1075,54 @@ class ParteNovedadesController extends Controller
                 'novedad' => "",
                 'create_by' => $userId ?? auth()->id(),
             ]);
+        }
+    }
+
+    private function encontrarDepartamentoConNovedades($departamento)
+    {
+        if ($departamento->novedades == 1) {
+            return $departamento;
+        }
+
+        if ($departamento->parent_id) {
+            return $this->encontrarDepartamentoConNovedades(Departamento::find($departamento->parent_id));
+        }
+
+        return null; // No se encontró un departamento con novedades habilitadas
+    }
+
+    /**
+     * Crear detalles para un departamento que maneja novedades incluyendo
+     * todas las personas de departamentos subordinados sin novedades
+     */
+    private function crearDetallesParaDepartamentoConNovedades($departamentoNovedadesId, $fecha, $parteId)
+    {
+        $departamentoNovedades = Departamento::find($departamentoNovedadesId);
+
+        // Obtener todos los departamentos que deben incluirse:
+        // 1. El departamento que maneja novedades
+        // 2. Todos sus subdepartamentos que NO tienen novedades habilitadas
+        $departamentosIncluidos = [$departamentoNovedadesId];
+
+        $this->agregarDepartamentosSinNovedades($departamentoNovedades, $departamentosIncluidos);
+
+        // Crear detalles para todas las personas de estos departamentos
+        $this->crearDetallesParte($departamentoNovedadesId, $departamentosIncluidos, $fecha, $parteId);
+    }
+
+    /**
+     * Agregar recursivamente departamentos sin novedades habilitadas
+     */
+    private function agregarDepartamentosSinNovedades($departamento, &$departamentosIncluidos)
+    {
+        $subdepartamentos = $departamento->children()->where('activo', 1)->get();
+
+        foreach ($subdepartamentos as $subdepartamento) {
+            if ($subdepartamento->novedades != 1) {
+                $departamentosIncluidos[] = $subdepartamento->id;
+                // Recursivamente agregar subdepartamentos
+                $this->agregarDepartamentosSinNovedades($subdepartamento, $departamentosIncluidos);
+            }
         }
     }
 }
